@@ -105,7 +105,7 @@
 **/sessions/
 **/research/
 **/profile/
-**/storage/
+/build/storage/
 **/*.tar.gz
 **/*.zip
 **/*.xlsx

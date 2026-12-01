@@ -1,0 +1,13 @@
+node_modules/
+deploy/vendor/
+deploy/.local/
+deploy/*.tar.gz
+dist/
+config/local.json
+.env
+.env.*
+!.env.example
+/storage/
+/research/
+runtime/profile/
+runtime/sessions/
