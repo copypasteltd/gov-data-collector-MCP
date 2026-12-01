@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="政策挖掘">
+  <rect width="64" height="64" rx="14" fill="#163544"/>
+  <path d="M18 42V20h8v22h-8Zm10 0V14h8v28h-8Zm10 0V25h8v17h-8Z" fill="#f4f7fb"/>
+  <path d="M14 48h36" stroke="#45b7a5" stroke-width="4" stroke-linecap="round"/>
+</svg>

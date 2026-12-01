@@ -1,0 +1,52 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8790,
+    "public_base_url": null,
+    "anonymous_public_read": true,
+    "poll_interval_ms": 2500
+  },
+  "database": {
+    "connection_env": "POLICY_DATABASE_URL",
+    "pool_max": 8,
+    "connection_timeout_ms": 5000,
+    "idle_timeout_ms": 30000,
+    "statement_timeout_ms": 15000,
+    "application_name": "policy-harness"
+  },
+  "paths": {
+    "research_dir": "research"
+  },
+  "api_keys": [
+    {
+      "user_id": "owner",
+      "key_env": "POLICY_OWNER_API_KEY",
+      "admin": true
+    }
+  ],
+  "defaults": {
+    "max_runtime_seconds": 900,
+    "max_turns": 30
+  },
+  "ceilings": {
+    "max_runtime_seconds": 3600,
+    "max_turns": 100
+  },
+  "harness": {
+    "kind": "jsonrpc-stdio",
+    "command": "",
+    "args": [],
+    "cwd": "runtime",
+    "profileDir": "runtime/profile",
+    "sessionDir": "runtime/profile/sessions",
+    "env": {},
+    "requestTimeoutMs": 30000,
+    "startTimeoutMs": 30000,
+    "initialize": {
+      "provider": "REPLACE_WITH_CONFIGURED_PROVIDER",
+      "model": "REPLACE_WITH_CONFIGURED_MODEL",
+      "userQuestions": true,
+      "approvalRequests": false
+    }
+  }
+}

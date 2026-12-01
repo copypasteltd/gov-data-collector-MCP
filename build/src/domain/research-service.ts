@@ -1,0 +1,327 @@
+import { mkdir, open, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { AppError } from './errors.js';
+import { buildResearchPrompt } from './prompt.js';
+import { researchResult, startInput } from './validation.js';
+import type { AppConfig } from '../config.js';
+import type { Repository } from '../storage/repository.js';
+import type { HarnessAdapter, HarnessObservation, Principal, ResearchRecord, ResearchResult, ResearchView } from './types.js';
+const terminal = new Set(['completed', 'failed', 'cancelled']);
+const MAX_RESULT_BYTES = 5_000_000;
+export function researchView(record: ResearchRecord): ResearchView {
+  const { user_id: _owner, idempotency_key: _key, input_hash: _hash, workdir: _dir, submit_started: _sent, result_path: _path, result: _result, ...view } = record;
+  return view;
+}
+export class ResearchService {
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = true;
+  private acceptingWrites = false;
+  private closing = false;
+  private tickCompletion: Promise<void> | null = null;
+  private readonly operations = new Map<string, Promise<unknown>>();
+  private lastWorkerError: string | null = null;
+  private readonly partialDigests = new Map<string, string>();
+  private readonly lastObservations = new Map<string, HarnessObservation>();
+  constructor(private readonly repository: Repository, private readonly harness: HarnessAdapter, private readonly config: AppConfig, private readonly systemContext?: (region: string | null) => Promise<unknown | null>) {}
+  runtimeInfo() { return this.harness.info(); }
+  stopAccepting(): void { this.closing = true; this.acceptingWrites = false; this.stopped = true; if (this.timer) clearTimeout(this.timer); }
+  private requireAccepting(): void {
+    if (!this.acceptingWrites || this.stopped) throw new AppError('runtime_unavailable', '服务尚未就绪或正在关闭，未受理新操作。', 503);
+  }
+  health() { return { worker_error: this.lastWorkerError, accepting_research: this.acceptingWrites, storage: 'postgresql', runtime: this.harness.info(), origin: 'real' as const }; }
+  async start(): Promise<void> {
+    if (this.closing) throw new AppError('runtime_unavailable', '关闭已开始，不再启动任务调度。', 503);
+    this.stopped = false;
+    for (const record of await this.repository.listUnsettled()) {
+      if (!record.harness_session_id) {
+        await this.repository.updateResearch(record.research_id, record.submit_started
+          ? { status: 'interrupted', stage: 'interrupted', error: { code: 'runtime_unavailable', message: '原生会话映射不完整；未重复提交研究。' } }
+          : { status: 'failed', stage: 'launch_incomplete', finished_at: new Date().toISOString(), error: { code: 'runtime_unavailable', message: '目标尚未提交，启动阶段中断；不会自动重开该研究。' } }, [record.status], { kind: 'recovery', message: '启动阶段中断，未重新提交研究目标。' });
+      } else {
+        await this.repository.addEvent(record.research_id, 'recovery', '重新接管原会话，仅观察，不自动重新提交目标。');
+      }
+    }
+    if (this.stopped) throw new AppError('runtime_unavailable', '初始化期间执行归属已失效。', 503);
+    this.acceptingWrites = true;
+    this.schedule(0);
+  }
+  private schedule(delay = this.config.pollIntervalMs): void {
+    if (this.stopped) return;
+    this.timer = setTimeout(() => {
+      const completion = this.tick(); this.tickCompletion = completion;
+      void completion.finally(() => { if (this.tickCompletion === completion) this.tickCompletion = null; this.schedule(); });
+    }, delay);
+    this.timer.unref();
+  }
+  private async serial<T>(id: string, operation: () => Promise<T>): Promise<T> {
+    const previous = this.operations.get(id) ?? Promise.resolve();
+    const current = previous.catch(() => undefined).then(operation); this.operations.set(id, current);
+    try { return await current; } finally { if (this.operations.get(id) === current) this.operations.delete(id); }
+  }
+  async startResearch(principal: Principal, value: unknown) {
+    this.requireAccepting();
+    const { input, idempotencyKey } = startInput(value, this.config.defaults, this.config.ceilings);
+    const { record, reused } = await this.repository.createResearch(principal.user_id, input, idempotencyKey, researchId => join(this.config.researchDir, researchId));
+    const info = this.harness.info();
+    const warnings = [...(!info.configured ? ['Harness未配置，任务将明确失败，不执行合成研究。'] : []), ...(!info.supports_max_turns ? ['当前Harness接口未提供max_turns硬限制，此值只作为研究说明。'] : []), ...(!info.supports_cancel ? ['当前Harness没有已证实的单会话取消；提交后的取消保留cancel_pending直至真实终结。'] : [])];
+    return { research: researchView(record), reused, warnings };
+  }
+  async get(principal: Principal, researchId: string, view: string, afterSequence = 0) {
+    const record = await this.repository.getResearch(principal.user_id, researchId);
+    if (view === 'events') return { research_id: record.research_id, ...await this.repository.events(principal.user_id, researchId, afterSequence) };
+    if (view === 'result') {
+      if (!record.result) throw new AppError('not_ready', '尚无结构化研究结果。请查询status；未返回空数组冒充无政策。', 409);
+      return { research: researchView(record), result: record.result };
+    }
+    return { research: researchView(record), next_poll_seconds: Math.ceil(this.config.pollIntervalMs / 1000) };
+  }
+  async reply(principal: Principal, researchId: string, questionId: string, answer: string, key: string) {
+    this.requireAccepting();
+    return this.serial(researchId, async () => {
+      this.requireAccepting();
+      const record = await this.repository.getResearch(principal.user_id, researchId);
+      const reservation = await this.repository.reserveReply(principal.user_id, researchId, questionId, key, answer);
+      if (reservation.reused) return { research: researchView(record), reused: true, delivery_state: reservation.state };
+      if (!['needs_input', 'cancel_pending'].includes(record.status) || !record.question || record.question.question_id !== questionId || record.question.answered || !record.harness_session_id) {
+        await this.repository.releaseUnsentReply(principal.user_id, researchId, questionId, key);
+        throw new AppError('invalid_state', '当前没有这个待答问题。未创建或继续其他会话。', 409);
+      }
+      try {
+        this.requireAccepting();
+        await this.harness.reply({ sessionId: record.harness_session_id, questionId, answer });
+      } catch (error) {
+        if (error instanceof AppError && (error.code === 'invalid_input' || error.code === 'not_ready')) {
+          await this.repository.releaseUnsentReply(principal.user_id, researchId, questionId, key); throw error;
+        }
+        await this.repository.settleReply(principal.user_id, researchId, questionId, key, 'unknown');
+        throw error;
+      }
+      const updated = await this.repository.settleReply(principal.user_id, researchId, questionId, key, 'submitted');
+      return { research: researchView(updated), reused: false, delivery_state: 'submitted', warnings: updated.status === 'cancel_pending' ? ['当前仍是cancel_pending。答复可能使原生会话继续收尾，不等于取消已成功。'] : [] };
+    });
+  }
+  async cancel(principal: Principal, researchId: string) {
+    this.requireAccepting();
+    return this.serial(researchId, async () => {
+      this.requireAccepting();
+      const record = await this.repository.getResearch(principal.user_id, researchId);
+      if (terminal.has(record.status)) return { research: researchView(record), confirmed: record.status === 'cancelled' };
+      if (record.status === 'queued' && !record.submit_started && !record.harness_session_id) {
+        const changed = await this.repository.updateResearch(researchId, { status: 'cancelled', stage: 'cancelled', finished_at: new Date().toISOString(), cancel_reason: 'user_cancelled' }, ['queued'], { kind: 'cancel', message: '排队任务已取消，未提交Harness。' });
+        const latest = changed ?? await this.repository.getResearch(principal.user_id, researchId);
+        return { research: researchView(latest), confirmed: latest.status === 'cancelled' };
+      }
+      if (record.status === 'cancel_pending') return { research: researchView(record), confirmed: false };
+      return this.requestCancellation(record, 'user_cancelled');
+    });
+  }
+  private async requestCancellation(record: ResearchRecord, reason: string) {
+    const pending = await this.repository.updateResearch(record.research_id, { status: 'cancel_pending', stage: 'cancel_pending', cancel_reason: reason }, [record.status], { kind: 'cancel_pending', message: '取消请求已登记；原生停止状态尚未确认。' });
+    if (!pending) {
+      const latest = await this.repository.getInternal(record.research_id);
+      if (!latest) throw new AppError('not_found', '研究不存在。', 404);
+      return { research: researchView(latest), confirmed: latest.status === 'cancelled' };
+    }
+    if (!record.harness_session_id) {
+      await this.repository.addEvent(record.research_id, 'cancel_pending', '启动效果不明，尚无可确认停止的会话；没有自动再提交。');
+      return { research: researchView(pending), confirmed: false };
+    }
+    let stopped: { confirmed: boolean; reason?: string };
+    try { this.requireAccepting(); stopped = await this.harness.cancel({ sessionId: record.harness_session_id }); }
+    catch { stopped = { confirmed: false, reason: '原生取消响应未确认；未杀共享内核进程。' }; }
+    if (stopped.confirmed) {
+      const finished = await this.repository.updateResearch(record.research_id, { status: 'cancelled', stage: 'cancelled', finished_at: new Date().toISOString(), error: null, question: null }, ['cancel_pending'], { kind: 'cancel', message: 'Harness已确认该会话停止。' });
+      return { research: researchView(finished ?? pending), confirmed: !!finished };
+    }
+    await this.repository.addEvent(record.research_id, 'cancel_pending', stopped.reason ?? 'Harness尚未确认停止。');
+    return { research: researchView(pending), confirmed: false };
+  }
+  private async tick(): Promise<void> {
+    if (this.stopped) return;
+    try {
+      const active = await this.repository.listUnsettled();
+      if (active.length) {
+        for (const task of active) { if (this.stopped) break; await this.serial(task.research_id, () => this.observe(task.research_id)); }
+      } else {
+        const queued = await this.repository.nextQueued();
+        if (queued && !this.stopped) await this.serial(queued.research_id, () => this.launch(queued.research_id));
+      }
+      this.lastWorkerError = null;
+    } catch (error) { this.lastWorkerError = error instanceof AppError ? error.code : 'worker_error'; }
+  }
+  private async launch(id: string): Promise<void> {
+    const record = await this.repository.getInternal(id);
+    if (!record || record.status !== 'queued' || this.stopped) return;
+    // Only active research needs in-memory material fingerprints; native history and PG results persist.
+    for (const previous of this.partialDigests.keys()) if (previous !== id) this.partialDigests.delete(previous);
+    for (const previous of this.lastObservations.keys()) if (previous !== id) this.lastObservations.delete(previous);
+    const info = this.harness.info();
+    if (!info.configured) {
+      await this.repository.updateResearch(id, { status: 'failed', stage: 'configuration_missing', error: { code: 'runtime_unavailable', message: info.message }, finished_at: new Date().toISOString() }, ['queued'], { kind: 'failed', message: info.message }); return;
+    }
+    try {
+      const starting = await this.repository.updateResearch(id, { status: 'starting', stage: 'creating_session', started_at: new Date().toISOString(), error: null }, ['queued'], { kind: 'starting', message: '任务已认领，正在创建原生会话。' });
+      if (!starting) return;
+      await mkdir(starting.workdir, { recursive: true });
+      await writeFile(join(starting.workdir, 'input.json'), JSON.stringify(starting.input, null, 2), { encoding: 'utf8', flag: 'wx' });
+      const context = await this.systemContext?.(starting.input.region) ?? null;
+      if (context) {
+        const encoded = JSON.stringify(context, null, 2);
+        if (Buffer.byteLength(encoded) > 160000) throw new AppError('invalid_input', '系统地区研究上下文超出上限。');
+        await writeFile(join(starting.workdir, 'research-context.json'), encoded, {encoding:'utf8',flag:'wx'});
+        await this.repository.addEvent(id, 'system_context', '已加载系统登记的地区方法与待核线索；它们不是本次新核实的政策结论。');
+      }
+      this.requireAccepting();
+      const session = await this.harness.createSession({ researchId: id, workdir: starting.workdir });
+      const mapped = await this.repository.updateResearch(id, { harness_session_id: session.sessionId, stage: 'submitting', submit_started: true }, ['starting']);
+      if (!mapped) return;
+      this.requireAccepting();
+      // Persist BEFORE dispatch. An uncertain delivery must never automatically re-prompt.
+      await this.harness.submit({ sessionId: session.sessionId, prompt: buildResearchPrompt(mapped, context), resultFile: join(mapped.workdir, 'policy-result.json'), limits: mapped.input.limits });
+      await this.repository.updateResearch(id, { status: 'running', stage: 'researching' }, ['starting'], { kind: 'started', message: '目标已交给独立Harness会话，没有业务层Agent循环。' });
+    } catch (error) {
+      const current = await this.repository.getInternal(id);
+      if (!current || terminal.has(current.status)) return;
+      const uncertain = current.submit_started;
+      await this.repository.updateResearch(id, { status: uncertain ? 'interrupted' : 'failed', stage: uncertain ? 'submission_uncertain' : 'launch_failed', error: { code: error instanceof AppError ? error.code : 'runtime_unavailable', message: uncertain ? 'Harness受理效果未确认，保留映射且未自动重发。' : '未能创建独立会话，请检查内核配置。' }, finished_at: uncertain ? null : new Date().toISOString() }, [current.status], { kind: uncertain ? 'interrupted' : 'failed', message: uncertain ? '启动或提交效果不明，执行槽保留防双执行。' : '启动失败，没有生成演示结果。' });
+    }
+  }
+  private async observe(id: string): Promise<void> {
+    const record = await this.repository.getInternal(id);
+    if (!record || terminal.has(record.status) || this.stopped) return;
+    if (!record.harness_session_id) {
+      if (!record.submit_started) {
+        await this.repository.updateResearch(id, { status: record.status === 'cancel_pending' ? 'cancelled' : 'failed', stage: 'launch_incomplete', finished_at: new Date().toISOString(), error: { code: 'runtime_unavailable', message: '启动未完成且目标尚未提交原生会话；不会重复提交。' } }, [record.status], { kind: 'launch_incomplete', message: '目标尚未提交且无原生会话，不自动重新提交。' });
+      } else if (record.status !== 'interrupted' && record.status !== 'cancel_pending') {
+        await this.repository.updateResearch(id, { status: 'interrupted', stage: 'session_mapping_missing', error: { code: 'runtime_unavailable', message: '提交效果不明且原生映射缺失，未自动再研究。' } }, [record.status], { kind: 'interrupted', message: '提交效果不明且会话映射缺失，保留执行槽。' });
+      }
+      return;
+    }
+    const startedAt = record.started_at ? Date.parse(record.started_at) : NaN;
+    if (Number.isFinite(startedAt) && (Date.now() - startedAt) / 1000 > record.input.limits.max_runtime_seconds && record.status !== 'cancel_pending') await this.requestCancellation(record, 'runtime_limit_reached');
+    const latest = await this.repository.getInternal(id); if (!latest || this.stopped) return;
+    let observed: HarnessObservation;
+    const cursor = await this.repository.getRuntimeCursor(id);
+    try { observed = await this.harness.observe({ sessionId: record.harness_session_id, afterSequence: cursor }); }
+    catch {
+      await this.savePartial(latest, this.lastObservations.get(id) ?? { state: 'unknown', events: [], next_sequence: 0 });
+      if (latest.status !== 'cancel_pending' && latest.status !== 'interrupted') {
+        await this.repository.updateResearch(id, { status: 'interrupted', stage: 'observation_unavailable', error: { code: 'runtime_unavailable', message: '暂无法确认原会话，不会重新提交研究。' } }, [latest.status], { kind: 'interrupted', message: '会话观察失败，保留原会话和执行槽。' });
+      }
+      return;
+    }
+    this.lastObservations.set(id, observed);
+    if (observed.events.length || observed.next_sequence > cursor) await this.repository.ingestRuntimeEvents(id, observed.events, observed.next_sequence);
+    const current = await this.repository.getInternal(id); if (!current || this.stopped || terminal.has(current.status)) return;
+    if (observed.state === 'completed') { await this.finish(current, observed); return; }
+    if (observed.state === 'cancelled') {
+      await this.savePartial(current, observed);
+      await this.repository.updateResearch(id, { status: 'cancelled', stage: 'cancelled', finished_at: new Date().toISOString(), question: null, error: null }, [current.status], { kind: 'cancelled', message: '原生会话停止已确认。' }); return;
+    }
+    if (observed.state === 'failed') {
+      await this.savePartial(current, observed);
+      await this.repository.updateResearch(id, { status: 'failed', stage: 'runtime_failed', finished_at: new Date().toISOString(), error: { code: 'runtime_unavailable', message: observed.message ?? 'Harness执行失败，已有部分结果保留。' }, question: null }, [current.status], { kind: 'failed', message: observed.message ?? 'Harness执行失败，已保存可读部分成果。' }); return;
+    }
+    if (observed.state === 'unknown') {
+      await this.savePartial(current, observed);
+      await this.updateObservation(current, { status: current.status === 'cancel_pending' ? 'cancel_pending' : 'interrupted', stage: current.status === 'cancel_pending' ? 'cancel_pending_state_unknown' : 'state_unknown', question: null, error: { code: 'runtime_unavailable', message: observed.message ?? '无法确认原生状态，未重新提交。' } });
+      return;
+    }
+    // Keep native pending question visible even after cancellation. Answering never erases cancel intent.
+    if (current.status === 'cancel_pending') {
+      await this.savePartial(current, observed);
+      const question = observed.state === 'needs_input' ? observed.question ?? null : null;
+      await this.updateObservation(current, { question, stage: question ? 'cancel_pending_needs_input' : 'cancel_pending' }); return;
+    }
+    if (observed.state === 'needs_input' && observed.question) {
+      await this.savePartial(current, observed);
+      await this.updateObservation(current, { status: 'needs_input', stage: 'needs_input', question: observed.question, error: null });
+    }
+    else if (observed.state === 'running') await this.updateObservation(current, { status: 'running', stage: observed.stage ?? 'researching', question: null, error: null });
+  }
+  private async updateObservation(record: ResearchRecord, patch: Parameters<Repository['updateResearch']>[1]): Promise<void> {
+    const same = Object.entries(patch).every(([key, value]) => {
+      if (key === 'question') {
+        const next = value as ResearchRecord['question'];
+        return !next ? next === record.question : !!record.question && next.question_id === record.question.question_id && next.text === record.question.text && next.answered === record.question.answered;
+      }
+      if (key === 'error') {
+        const next = value as ResearchRecord['error'];
+        return !next ? next === record.error : !!record.error && next.code === record.error.code && next.message === record.error.message;
+      }
+      return record[key as keyof ResearchRecord] === value;
+    });
+    if (!same) {
+      const event = patch.status !== undefined && patch.status !== record.status ? { kind: patch.status, message: '研究状态更新为' + patch.status + '；阶段：' + (patch.stage ?? record.stage) + '。' } : undefined;
+      await this.repository.updateResearch(record.research_id, patch, [record.status], event);
+    }
+  }
+  private async rawResult(record: ResearchRecord, observed: HarnessObservation): Promise<unknown> {
+    if (observed.result !== undefined) return observed.result;
+    const handle = await open(join(record.workdir, 'policy-result.json'), 'r');
+    try {
+      const metadata = await handle.stat();
+      if (!metadata.isFile() || metadata.size > MAX_RESULT_BYTES) throw new AppError('invalid_input', '研究结果文件类型或大小不符合约定。');
+      const buffer = Buffer.alloc(MAX_RESULT_BYTES + 1); let total = 0;
+      while (total < buffer.length) { const { bytesRead } = await handle.read(buffer, total, buffer.length - total, null); if (!bytesRead) break; total += bytesRead; }
+      if (total > MAX_RESULT_BYTES) throw new AppError('invalid_input', '研究结果文件超过大小限制。');
+      return JSON.parse(buffer.subarray(0, total).toString('utf8'));
+    } finally { await handle.close(); }
+  }
+  private async persistNativeOutput(record: ResearchRecord, observed: HarnessObservation): Promise<string[]> {
+    if (!observed.raw_output) return [];
+    try { await writeFile(join(record.workdir, 'raw-output.txt'), observed.raw_output.slice(0, MAX_RESULT_BYTES), 'utf8'); return []; }
+    catch { return ['原生文本材料副本未能写入；数据库结果不受该副本缺失替代。']; }
+  }
+  private async persistResultFile(record: ResearchRecord, result: ResearchResult): Promise<string | null> {
+    const file = join(record.workdir, 'result.json'), temporary = file + '.' + randomUUID() + '.tmp';
+    try {
+      await writeFile(temporary, JSON.stringify(result, null, 2), { encoding: 'utf8', flag: 'wx' });
+      await rename(temporary, file); return file;
+    } catch {
+      result.partial = true;
+      const gap = '结构化结果材料副本未能写入；可读权威结果保存在PostgreSQL。';
+      if (!result.gaps.includes(gap)) result.gaps.push(gap);
+      return null;
+    }
+  }
+  private async savePartial(record: ResearchRecord, observed: HarnessObservation): Promise<ResearchResult | null> {
+    const materialGaps = await this.persistNativeOutput(record, observed);
+    let result: ResearchResult;
+    try { result = researchResult(await this.rawResult(record, observed), record.research_id); } catch { return null; }
+    result.partial = true;
+    result.gaps = [...new Set([...result.gaps, ...materialGaps])];
+    const digest = createHash('sha256').update(JSON.stringify(result)).digest('hex');
+    if (this.partialDigests.get(record.research_id) === digest) return result;
+    const file = await this.persistResultFile(record, result);
+    const saved = await this.repository.updateResearch(record.research_id, { result, result_path: file }, [record.status]);
+    if (saved && file !== null) this.partialDigests.set(record.research_id, digest);
+    return result;
+  }
+  private async finish(record: ResearchRecord, observed: HarnessObservation): Promise<void> {
+    const materialGaps = await this.persistNativeOutput(record, observed);
+    let result: ResearchResult;
+    try { result = researchResult(await this.rawResult(record, observed), record.research_id); }
+    catch {
+      await this.repository.updateResearch(record.research_id, { status: 'failed', stage: 'result_format_error', error: { code: 'invalid_input', message: '原生执行已结束，但结构化结果缺失或不符合约定；未返回假政策。' }, finished_at: new Date().toISOString(), question: null }, [record.status], { kind: 'result_format_error', message: '保留原输出；请核研究结果结构约定。' }); return;
+    }
+    result.gaps = [...new Set([...result.gaps, ...materialGaps])];
+    if (materialGaps.length) result.partial = true;
+    // Material copies are optional; PostgreSQL failures still propagate rather than masquerading as bad model JSON.
+    const file = await this.persistResultFile(record, result);
+    await this.repository.updateResearch(record.research_id, { status: 'completed', stage: 'completed', result, result_path: file, question: null, error: null, finished_at: new Date().toISOString() }, [record.status], { kind: 'completed', message: record.status === 'cancel_pending' ? '原生研究已自然完成，未伪造取消成功。' : '原生结果已保存，未自动公开。' });
+  }
+  async stop(): Promise<void> {
+    this.stopAccepting();
+    if (this.tickCompletion) await this.tickCompletion;
+    await Promise.allSettled([...this.operations.values()]);
+    try {
+      for (const record of await this.repository.listUnsettled()) await this.savePartial(record, this.lastObservations.get(record.research_id) ?? { state: 'unknown', events: [], next_sequence: 0 });
+    } catch (error) {
+      // A snapshot is best effort; failed PG writes must never prevent native process cleanup.
+      this.lastWorkerError = error instanceof AppError ? error.code : 'partial_snapshot_failed';
+    }
+    await this.harness.close();
+  }
+}

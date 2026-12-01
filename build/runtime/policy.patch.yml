@@ -1,0 +1,17 @@
+# Project-only native Harness overlay; do not attach to a personal/shared DSH instance.
+# One business research is one native execution interval, without later automatic wakeups.
+- id: goal-round-driver
+  disabled: true
+- id: tool-goal
+  disabled: true
+- id: command-goal
+  disabled: true
+- id: schedule
+  disabled: true
+- id: tool-schedule
+  disabled: true
+# Native sessions remain JSONL. This optional derived query index must never open a database.
+- id: session-query-sqlite
+  config:
+    path: ':memory:'
+    openAt: never

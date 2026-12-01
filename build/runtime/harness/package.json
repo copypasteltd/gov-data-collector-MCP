@@ -1,0 +1,9 @@
+{
+  "name": "policy-harness-runtime",
+  "private": true,
+  "type": "module",
+  "description": "Dedicated optional DeepSeek Harness runtime distribution; dependencies are declared only, not installed",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.2.2-rc.5"
+  }
+}
