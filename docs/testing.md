@@ -6,13 +6,17 @@
 
 | Check | Evidence and limits |
 | --- | --- |
-| Current implementation DB-free run (integration-owner report) | **97 passed** in the final reported DB-free run. No live DB in this count; this documentation pass did not rerun it or invent a new category breakdown. |
-| Current maintenance real PostgreSQL run (integration-owner report) | **9 isolated maintenance PG cases passed**, including ETag rollback; synthetic test data, not policy findings. Documentation author did not connect to a DB. |
+| R2 implementation DB-free run (integration-owner report) | **151 passed**: prior 97 plus 34 window, 7 TLS, 12 queue and 1 private-window service test. This is the actual reported total, not a projected count; documentation author did not rerun it. |
+| R2 real PostgreSQL runs (integration-owner report) | **29 passed**: 3 public-service cases (including 240 JS/SQL boundary comparisons), 15 core cases rerun with updated expectations, and 11 isolated maintenance cases. The 240 comparisons are within the 3 cases, not 240 additional tests. All fixtures are synthetic, not policy findings. |
+| R2 deployed/browser/live source | Original service migrated to version 5, HTTP health confirmed, UTC budget preserved. Fourteen live desktop/mobile checks passed, including explicit scope publication then withdrawal, unchanged quote and Key-memory/logout. The ordinary strict-TLS source inspector returned 200 on the Linux host; no certificate bypass. |
+| R2 real MCP client | All seven tools and published 67-quote detail were read; non-admin management and owner-private access were denied, while the client retained access to its own existing study. |
+| R2 real URL-free study | Non-admin MCP research with empty seed_urls completed autonomously: one official Shenzhen policy, 27/27 quotations matched to an independent official fetch, partial=true and application dates unknown rather than fabricated. It stayed private. |
+| Previous continuous-service verification | Historical **97 DB-free / 9 maintenance PG passed**, including ETag rollback; superseded totals, not added again. |
 | Earlier staged-checkout run | Historical 71 passes; superseded for the DB-free total above, not added again. |
-| Actual maintenance console/browser (integration-owner report) | Desktop/mobile, owner Key/no browser storage, edit/save/pause, new theme disabled and logout passed. Unchecked approval sent 0 approve requests; four explicit confirmations then sent 1 approval and created managed version 1. Bounded checks only, not all-requirements acceptance. |
-| Actual first incremental result (integration-owner report) | Nansha result had 67/67 quotations matched to sources and owner-reviewed version 1; still partial, legal effect unknown. |
-| Validator and restart budgets (integration-owner report) | Actual native launch verified the per-task pure format validator; configured UTC 240-check/2-admission usage remained consumed after restart. Quantity limits are not fee caps. |
-| Actual independent non-admin MCP client | Seven tools discovered; reviewed public search/detail with 67 quotes succeeded; admin 403 and owner-private 404/MCP failure were verified. A bounded real private research completed with one exact quotation, ran the per-task format validator, and remained unpublished. |
+| Previous maintenance console/browser (integration-owner report) | Desktop/mobile, owner Key/no browser storage, edit/save/pause, new theme disabled and logout passed. Unchecked approval sent 0 approve requests; four explicit confirmations then sent 1 approval and created managed version 1. Bounded checks only, not all-requirements acceptance. |
+| Previous first incremental result (integration-owner report) | Nansha result had 67/67 quotations matched to sources and owner-reviewed version 1; still partial, legal effect unknown. |
+| Previous validator and restart budgets (integration-owner report) | Actual native launch verified the per-task pure format validator; configured UTC 240-check/2-admission usage remained consumed after restart. Quantity limits are not fee caps. |
+| Previous independent non-admin MCP client | Seven tools discovered; reviewed public search/detail with 67 quotes succeeded; admin 403 and owner-private 404/MCP failure were verified. A bounded real private research completed with one exact quotation, ran the per-task format validator, and remained unpublished. |
 | Prior real PostgreSQL deployment | 15 PostgreSQL integration tests actually verified previously |
 | Prior geography deployment | 12 checks: 11 DB-backed + 1 pure; not a current local PG run |
 | Prior system-content deployment | 7 real content integration checks actually verified previously |
@@ -71,15 +75,19 @@ With only the corresponding variable configured, run each suite separately:
 
 ~~~bash
 npm run test:postgres
+node --test tests/public-service-reliability.integration.test.mjs
 node --test tests/geography.integration.test.mjs
 node --test tests/geography-content.integration.test.mjs
 node --test tests/maintenance.integration.test.mjs
 ~~~
 
+The r2 public-service suite uses the same explicit POLICY_TEST_DATABASE_URL guard as the core suite;
+run those separately, not concurrently against one database. No fifth test-DB variable is implied.
 These tests write synthetic fixtures and exercise real transactions/locks. Even a fixture marked
 origin=real **inside the guarded test DB** is not an authentic policy. Never import it into production.
 The suites do not start PostgreSQL, a service, native Harness, SSH, Docker, WSL, or external collection.
 Relevant evidence: [PostgreSQL suite](<../build/tests/postgres.integration.test.mjs>),
+[public-service/window parity suite](<../build/tests/public-service-reliability.integration.test.mjs>),
 [geography suite](<../build/tests/geography.integration.test.mjs>),
 [content suite](<../build/tests/geography-content.integration.test.mjs>),
 [maintenance suite](<../build/tests/maintenance.integration.test.mjs>).
@@ -92,8 +100,8 @@ source generation/leases, owner review, privacy/gap/source-change acknowledgemen
 replacement and public-only history. Inspect the actual test summary/source before extending claims.
 A fixture tagged origin=real is still synthetic test data, not evidence of an actual policy approval.
 
-The integration owner separately exercised the actual desktop/mobile UI and first explicit approval
-as recorded above. That is not exhaustive accessibility, cross-client, legal-validity or all-scope
+The integration owner previously exercised the actual desktop/mobile UI and first explicit approval
+as recorded above; these observations do not validate the new r2 UI. That is not exhaustive accessibility, cross-client, legal-validity or all-scope
 acceptance. Continue checking permission negatives, rejection and further replacement/history cases
 when applicable; an implemented immutable history mechanism is not evidence of every UI test scenario.
 This documentation pass used no browser, SSH, credentials, databases or live requests. A later invalid
@@ -112,7 +120,8 @@ citations, saved partial/result, current-question handling, and explicit publica
 with reviewed non-sensitive output. Do not claim a hard cancellation or hard cost-cap test that the
 native protocol cannot implement. Future CI/results belong in this evidence table only after execution.
 
-中文简注：最终报告97项DB-free、9项维护真PG（含ETag回滚）通过；文档作者未连接DB重跑。
-真实桌面/移动及未勾选0请求、4确认后1批准已观察；67/67引用核对，版本1仍partial，效力未知。
-旧15PG/12geo/7content是历史，不累加冒充本轮；新独立非admin客户端真测尚不宣称完成。
+中文简注：r2主报告151项DB-free；真PG为公开3（内含240组parity）+核心15+维护11=29通过。
+文档作者未连DB或执行这些测试；r2部署/新UI/普通fetcher真实TLS通过待主最终报告。
+旧97/9、桌面移动与0请求/4确认1批准、独立非admin客户端、67/67引用和版本1均为历史，仍partial、效力未知。
+旧12geo/7content亦是历史，不累加冒充本轮。
 PDF缺原生依赖时10 core＋1 skip，不是11全过。四个DB变量须为显式隔离测试库；skip不算通过，CI未执行不称绿。

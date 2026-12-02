@@ -9,7 +9,7 @@ export function fields(value: Record<string, unknown>, allowed: readonly string[
   if (Object.keys(value).some(key => !allowed.includes(key))) throw new AppError('invalid_input', '包含不支持的字段。');
 }
 /** Validate source text without rewriting whitespace, line breaks or Unicode. */
-function sourceText(value: unknown, name: string, max: number, required = false): string {
+export function sourceText(value: unknown, name: string, max: number, required = false): string {
   if (value === undefined || value === null) { if (required) throw new AppError('invalid_input', name + '不能为空。'); return ''; }
   if (typeof value !== 'string' || value.length > max) throw new AppError('invalid_input', name + '必须是有界文本。');
   if (required && !value.trim()) throw new AppError('invalid_input', name + '不能为空。');
@@ -41,7 +41,7 @@ export function sourceUrl(value: unknown): string | null {
   catch { throw new AppError('invalid_input', '来源链接格式不正确。'); }
 }
 /** Preserve source precision. Do not invent a day, time or timezone. */
-function dateValue(value: unknown, name: string): string | null {
+export function dateValue(value: unknown, name: string): string | null {
   const raw = sourceText(value, name, 80), s = raw.trim(); if (!s) return null;
   const match = /^([0-9]{4})(?:-([0-9]{2})(?:-([0-9]{2}))?)?$/.exec(s);
   const validDate = (year: number, month: number, day: number) => {

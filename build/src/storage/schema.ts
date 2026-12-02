@@ -3,6 +3,8 @@
 import { GEOGRAPHY_SQL } from './geography-schema.js';
 import { GEOGRAPHY_CONTENT_SQL } from './geography-content.js';
 import { MAINTENANCE_SQL } from '../maintenance/schema.js';
+import { MAINTENANCE_RELIABILITY_SQL } from '../maintenance/reliability-schema.js';
+import { PUBLIC_SERVICE_RELIABILITY_SQL } from './public-service-schema.js';
 
 export const ADVISORY_NAMESPACE = 1347374169;
 export const MIGRATION_LOCK_KEY = 1;
@@ -88,4 +90,5 @@ export const MIGRATIONS: readonly { version: number; name: string; sql: string }
   { version: 2, name: 'postgres_geography_snapshots', sql: GEOGRAPHY_SQL },
   { version: 3, name: 'postgres_geography_system_content', sql: GEOGRAPHY_CONTENT_SQL },
   { version: 4, name: 'postgres_policy_maintenance', sql: MAINTENANCE_SQL },
+  { version: 5, name: 'postgres_policy_service_reliability', sql: MAINTENANCE_RELIABILITY_SQL + PUBLIC_SERVICE_RELIABILITY_SQL },
 ];

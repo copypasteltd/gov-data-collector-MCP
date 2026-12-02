@@ -1,13 +1,40 @@
 # Repository publication verification / 仓库发布验证
 
-## Continuous service verification — 2026-12-02
+## R2 reliability verification — 2026-12-02
 
-This later integration pass supersedes the historical DB-free count below, not its earlier diagram
-provenance. It ran against the authorized HTTP service and separate PostgreSQL verification databases:
+Implementation descriptions are source-backed; results below are reports from the integration owner,
+not reruns by the documentation author. The integration owner additionally verified the deployed
+process, real browser flow and ordinary strict source fetch below. Private IDs, hosts and credentials
+are not included.
+
+| R2 check | Reported result / remaining boundary |
+| --- | --- |
+| DB-free suite | **151 passed**: prior 97 + 34 window + 7 TLS + 12 queue + 1 private-window service. Not a live-runtime, DB or deployment claim. |
+| Public-service PG | **3 passed**, including 240 JS/SQL boundary comparisons, read-only evidence and publication scope isolation. Comparisons are inside the three cases. |
+| Core PG rerun | **15 passed**, after updating two old fixture expectations for assessed windows. |
+| Maintenance PG rerun | **11 passed**, including fresh seed baseline and approved review context; combined current isolated PG count is **29**, not 29 plus 240. |
+| Migration | Migration **5** applied to the original service DB; prior migrations 1–4 stayed immutable. Original publications/watches and UTC 240/2 usage were preserved. No private-scope auto-backfill or stored-window rewrite. |
+| Staging / deployed process / service API | Verified HTTP health and migration 5 after a runtime-file preflight. A first incomplete release was rolled back before correction; it is not counted as a successful activation. |
+| New desktop/mobile UI and copy | 14 bounded live checks passed: actual usage/backlog/waiting, current versus recorded windows, explicitly published scope, unchanged quote, owner Key memory/logout, mobile width, and explicit withdrawal of the temporary real-study copy. |
+| Live ordinary source TLS fetch | Ordinary inspectSource returned 200 with title/content hash on the authorized Linux host using strict certificate verification and one exact EC-point compatibility retry. Source compatibility does not deploy service HTTPS/Cloudflare. |
+| Real MCP client / zero-seed research | Seven-tool/public/private isolation rerun passed. A new URL-free private study autonomously found the official Shenzhen notice and completed with 27/27 quotations matched to a separate full-text fetch. It kept partial and unknown unified application dates and remained unpublished. |
+| Hosted CI | Not claimed green until actual execution is inspected. |
+
+The already-reviewed 67-quote version 1 is not silently replaced by the later invalid-date study; that
+study remains nonpublic unless explicit evidence-gated recovery and separate review succeed.
+Scope remains seven MCP tools, scoped HTTP owner publication, PostgreSQL-only storage and maintenance
+safe defaults off/120 checks; no Docker/WSL, external ingress or new account platform.
+See [API](<api.md>), [operations](<operations.md>) and [test boundaries](<testing.md>).
+
+## Previous continuous service verification — 2026-12-02
+
+This earlier integration pass superseded the original repository DB-free count below, not its diagram
+provenance. The following **historical v1 evidence** came from the authorized HTTP service and
+separate PostgreSQL verification databases; it is not a new r2 deployment/browser run:
 
 | Check | Observed result and boundary |
 | --- | --- |
-| Current build and DB-free suite | TypeScript build, 97 checks passed; database bodies are separate |
+| Previous build and DB-free suite | TypeScript build, 97 checks passed; database bodies are separate |
 | Maintenance PostgreSQL | 9 guarded cases passed, including UTC budgets/restart leases, ETag rollback, immutable review/version, replacement rollback, explicit region links and same-topic cooldown |
 | Native result contract | Staged pure validator was executed during a real non-admin client's bounded research; the result completed with one quotation, partial=true and no automatic publication |
 | Real incremental publication | Official notification and archived ZIP/DOCX extracts supported 67/67 exact quotations; real owner UI sent no approval before acknowledgements, then one explicit approval creating managed version 1 |

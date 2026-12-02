@@ -2,6 +2,17 @@
 
 ## Continuous service update — 2026-12-02
 
+### R2 — current-window and submission reliability
+
+- Added read-only JS/PG calendar window assessment with recorded status, assessment time/basis, fixed Asia/Shanghai day boundaries and non-live/non-legal-validity notices; filters, summaries and facets share the assessed snapshot. Stored evidence remains unchanged. Partial/invalid/mixed dates stay unknown; only a complete expired end may conservatively close a null-start window.
+- Added separate nullable publication public_scope/as_of through append-only migration 5, leaving migrations 1–4 immutable. Ordinary owners supply public context explicitly; no private scope auto-copy/backfill. Privacy-checked managed approval publishes the approved scope/as_of into public-only history.
+- Gated reserved new submissions on all four current global/watch enable/auto switches, while allowing accepted same-key attachment/terminal reconciliation. Persisted full StartInput/limits and 60s→1h exponential backoff isolate run failures without duplicate admissions or automatic unknown re-creation. Stale seed baselines cannot reserve.
+- Exposed actual UTC used/remaining/reset and backlog fields, with distinct waiting-next-cycle, paused, budget-exhausted and never-checked UI meanings; no fabricated metrics.
+- Kept source certificate verification/TLS1.2 minimum. A narrowly classified bad-EC-point handshake can use one pinned-address prime256v1 retry within the original deadline across all redirects; no generic-network/certificate retry, HTTP fallback or service HTTPS deployment is implied.
+- Verified **151 DB-free checks; 29 real isolated PG cases (3 public-service including 240 JS/SQL comparisons + 15 core + 11 maintenance)**, production migration 5 with preserved budgets, 14 desktop/mobile scope/quote/withdrawal checks, real seven-tool client isolation and strict ordinary TLS source retrieval. A URL-free private study autonomously found the official notice and completed with 27/27 independently matched quotes, keeping partial/unknown windows and staying unpublished. A migration-five backup restored successfully; hosted CI is checked separately after push.
+
+### V1 — earlier continuous-service evidence
+
 - Added PostgreSQL-backed official-source monitoring, conditional checks, canonical/body fingerprints, bounded discovery, durable UTC admission budgets and lease-protected writeback.
 - Reused the native single research slot for controlled incremental work; pinned submission inputs and same-topic cooldown prevent replay/duplicate storms. Uncertain native work is not automatically re-prompted.
 - Added the in-memory owner-Key console, private review queue, explicit privacy/gap/source-change/publication acknowledgements, immutable managed publication history and bounded duplicate hints.

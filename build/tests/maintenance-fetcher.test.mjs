@@ -9,6 +9,16 @@ import { inspectSource } from '../dist/maintenance/fetcher.js';
 const SOURCE = 'https://synthetic.gov.cn/policy/index.html';
 const publicDns = async () => [{ address: '93.184.215.14', family: 4 }];
 const sha = value => createHash('sha256').update(value).digest('hex');
+const transportError = code => Object.assign(new Error('SYNTHETIC secret host/password/raw peer error'), {code, host:'secret.host', opensslErrorStack:['secret'], cert:{raw:'secret'}});
+function strictTls(options, host = 'synthetic.gov.cn') {
+  assert.equal(options.agent,false); assert.equal(options.rejectUnauthorized,true); assert.equal(options.minVersion,'TLSv1.2'); assert.equal(options.servername,host);
+  for (const key of ['ciphers','maxVersion','secureOptions','secureProtocol','checkServerIdentity','ca','cert','key','pfx']) assert.equal(options[key],undefined,key);
+}
+function safeError(error, expected, failure) {
+  assert.equal(code(expected)(error),true); assert.equal(error.tls_failure,failure);
+  assert.equal(error.cause,undefined); assert.equal(error.host,undefined); assert.equal(error.cert,undefined); assert.equal(error.opensslErrorStack,undefined);
+  assert.doesNotMatch(error.message+' '+JSON.stringify(error),/secret|password|raw peer/); return true;
+}
 function mock(responses, seen = []) {
   return (url, options, callback) => {
     const spec = responses.shift(); assert.ok(spec, 'Unexpected synthetic request');
@@ -16,7 +26,7 @@ function mock(responses, seen = []) {
     req.destroy = () => { req.destroyed = true; return req; };
     const item = { url: url.href, options, req }; seen.push(item);
     req.end = () => queueMicrotask(() => {
-      if (spec.error) { req.emit('error', new Error(spec.error)); return; }
+      if (spec.error) { req.emit('error', typeof spec.error === 'string' ? new Error(spec.error) : spec.error); return; }
       if (spec.stallHeaders) return;
       const response = spec.stream ?? Readable.from(spec.chunks ?? [Buffer.from(spec.body ?? '<html><body><main>SYNTHETIC policy</main></body></html>')]);
       response.statusCode = spec.status ?? 200;
@@ -72,13 +82,74 @@ test('request pins one validated DNS address and preserves Host/SNI, strict TLS,
   await inspectSource(SOURCE, opts([{}], seen, {resolver:async (host, options) => {
     dns++; assert.equal(host,'synthetic.gov.cn'); assert.deepEqual(options,{all:true,verbatim:true}); return publicDns();
   },etag:'"v1"',last_modified:'Tue, 01 Dec 2026 00:00:00 GMT'}));
-  const o = seen[0].options;
+  const o = seen[0].options; strictTls(o); assert.equal(o.ecdhCurve,undefined);
   assert.equal(dns,1); assert.equal(o.agent,false); assert.equal(o.method,'GET'); assert.equal(o.rejectUnauthorized,true); assert.equal(o.servername,'synthetic.gov.cn');
   assert.match(o.headers['User-Agent'],/Maintenance/); assert.equal(o.headers['Accept-Encoding'],'identity'); assert.equal(o.headers.Cookie,undefined); assert.equal(o.headers.Authorization,undefined);
   assert.equal(o.headers['If-None-Match'],'"v1"'); assert.equal(o.headers['If-Modified-Since'],'Tue, 01 Dec 2026 00:00:00 GMT');
   o.lookup('synthetic.gov.cn',{},(err,ip,family)=> {assert.equal(err,null);assert.equal(ip,'93.184.215.14');assert.equal(family,4);});
   o.lookup('synthetic.gov.cn',{all:true},(err,records)=> {assert.equal(err,null);assert.deepEqual(records,[{address:'93.184.215.14',family:4}]);});
   assert.equal(dns,1); assert.equal(seen[0].response.destroyed,true);
+});
+
+test('only structured bad EC point triggers one strict P-256 retry on the same public pin and deadline', async () => {
+  let dns = 0; const seen = [];
+  const result = await inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{}],seen,{resolver:async()=>{dns++;return publicDns();}}));
+  assert.equal(result.status,200); assert.equal(dns,1); assert.equal(seen.length,2); assert.equal(seen[0].req.destroyed,true);
+  assert.equal(seen[0].url,SOURCE); assert.equal(seen[1].url,SOURCE); assert.equal(seen[0].options.ecdhCurve,undefined); assert.equal(seen[1].options.ecdhCurve,'prime256v1');
+  assert.equal(seen[0].options.signal,seen[1].options.signal);
+  for (const {options} of seen) { strictTls(options); options.lookup('synthetic.gov.cn',{},(err,ip,family)=>{assert.equal(err,null);assert.equal(ip,'93.184.215.14');assert.equal(family,4);}); }
+});
+
+test('certificate failures never retry, including after a compatibility attempt; TLS errors remain safe classified evidence', async () => {
+  for (const certificate of ['CERT_HAS_EXPIRED','CERT_NOT_YET_VALID','CERT_REVOKED','ERR_TLS_CERT_ALTNAME_INVALID',
+    'DEPTH_ZERO_SELF_SIGNED_CERT','SELF_SIGNED_CERT_IN_CHAIN','UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY','CA_MD_TOO_WEAK']) {
+    for (const fallback of [false,true]) {
+      const seen = [], specs = [...(fallback ? [{error:transportError('ERR_SSL_BAD_ECPOINT')}] : []),{error:transportError(certificate)},{}];
+      await assert.rejects(inspectSource(SOURCE,opts(specs,seen)),error=>safeError(error,'TLS_CERTIFICATE_ERROR','certificate'));
+      assert.equal(seen.length,fallback?2:1); assert.equal(specs.length,1); assert.ok(seen.every(({req})=>req.destroyed));
+      for(const {options} of seen) strictTls(options);
+    }
+  }
+  for (const raw of ['ERR_SSL_WRONG_VERSION_NUMBER','ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE','ERR_TLS_DH_PARAM_SIZE']) {
+    const seen=[]; await assert.rejects(inspectSource(SOURCE,opts([{error:transportError(raw)},{}],seen)),error=>safeError(error,'TLS_ERROR','handshake')); assert.equal(seen.length,1);
+  }
+});
+
+test('fallback is never message-based, HTTP-based or an unbounded retry, even across redirects', async () => {
+  const seen = [];
+  await assert.rejects(inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{error:transportError('ERR_SSL_BAD_ECPOINT')},{}],seen)),error=>safeError(error,'TLS_ERROR','bad_ec_point'));
+  assert.equal(seen.length,2);
+  for (const error of [new Error('ERR_SSL_BAD_ECPOINT SSL routines::bad ecpoint'),transportError('ECONNRESET'),transportError('ERR_SSL_BAD_ECPOINT secret'),{code:{toString(){throw new Error('Must not coerce');}}}]) {
+    const attempts=[]; await assert.rejects(inspectSource(SOURCE,opts([{error},{}],attempts)),failure=>safeError(failure,'NETWORK_ERROR',null)); assert.equal(attempts.length,1);
+  }
+  const http=[]; await assert.rejects(inspectSource(SOURCE.replace('https:','http:'),opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{}],http)),code('NETWORK_ERROR')); assert.equal(http.length,1);
+  const hops=[]; let dns=0;
+  await assert.rejects(inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{status:302,headers:{location:'https://next.gov.cn/target'}},{error:transportError('ERR_SSL_BAD_ECPOINT')},{}],hops,{resolver:async()=>{dns++;return publicDns();}})),error=>safeError(error,'TLS_ERROR','bad_ec_point'));
+  assert.equal(dns,2); assert.equal(hops.length,3); assert.equal(hops[2].options.ecdhCurve,undefined); strictTls(hops[2].options,'next.gov.cn');
+});
+
+test('retry preserves full public DNS validation and redirect checks, without address fallback', async () => {
+  const blocked=[];
+  await assert.rejects(inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{}],blocked,{resolver:async()=>[{address:'8.8.8.8',family:4},{address:'127.0.0.1',family:4}]})),code('UNSAFE_DNS')); assert.equal(blocked.length,0);
+  const seen=[]; let dns=0;
+  await assert.rejects(inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{status:302,headers:{location:'/next'}}],seen,{resolver:async()=>++dns===1?publicDns():[{address:'127.0.0.1',family:4}]})),code('UNSAFE_DNS'));
+  assert.equal(seen.length,2); assert.equal(dns,2); assert.equal(seen[1].response.destroyed,true);
+  const ips=[]; await inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{}],ips,{resolver:async()=>[{address:'8.8.8.8',family:4},{address:'1.1.1.1',family:4}]}));
+  for(const {options} of ips) options.lookup('synthetic.gov.cn',{},(err,ip)=>{assert.equal(err,null);assert.equal(ip,'8.8.8.8');});
+});
+
+test('synchronous TLS failures use the same safe single-retry classification', async () => {
+  const seen=[]; const success=mock([{}],seen); let attempts=0;
+  const request_transport=(...args)=>{if(++attempts===1)throw transportError('ERR_SSL_BAD_ECPOINT');return success(...args);};
+  assert.equal((await inspectSource(SOURCE,{resolver:publicDns,request_transport})).status,200); assert.equal(attempts,2); strictTls(seen[0].options); assert.equal(seen[0].options.ecdhCurve,'prime256v1');
+  attempts=0; await assert.rejects(inspectSource(SOURCE,{resolver:publicDns,request_transport(){attempts++;throw transportError('ERR_TLS_CERT_ALTNAME_INVALID');}}),error=>safeError(error,'TLS_CERTIFICATE_ERROR','certificate')); assert.equal(attempts,1);
+});
+
+test('compatibility retry spends the original deadline and aborts a stalled fresh request', async () => {
+  const seen=[];
+  await assert.rejects(inspectSource(SOURCE,opts([{error:transportError('ERR_SSL_BAD_ECPOINT')},{stallHeaders:true}],seen,{timeout_ms:15})),code('TIMEOUT'));
+  assert.equal(seen.length,2); assert.equal(seen[0].req.destroyed,true); assert.equal(seen[1].req.destroyed,true);
+  assert.equal(seen[0].options.signal,seen[1].options.signal); assert.equal(seen[1].options.signal.aborted,true);
 });
 
 test('every redirect repeats URL and all-DNS checks; rebinding and external/mutation redirects fail closed', async () => {
@@ -190,4 +261,10 @@ test('200 challenge pages are not policy changes; safe errors omit transport sec
   assert.equal(value.error_code,'challenge_detected');assert.equal(value.content_sha256,null);assert.deepEqual(value.links,[]);assert.match(value.text_excerpt,/未绕过/);
   await assert.rejects(inspectSource(SOURCE,opts([{error:'secret password full-body https://u:secret@somewhere'}])),error=>code('NETWORK_ERROR')(error)&&!/secret|password|full-body/.test(error.message));
   await assert.rejects(inspectSource(SOURCE,opts([{body:'<div>'.repeat(260)+'deep'+'</div>'.repeat(260)}])),code('HTML_LIMIT'));
+});
+
+test('the exact local OpenSSL EPROTO EC-point marker permits one verified retry, not arbitrary EPROTO text',async()=>{
+ const local=Object.assign(Error('write EPROTO ABC:error:0A000132:SSL routines:tls_process_ske_ecdhe:bad ecpoint:source.c:2422:'),{code:'EPROTO'}),seen=[];
+ const result=await inspectSource(SOURCE,opts([{error:local},{}],seen));assert.equal(result.status,200);assert.equal(seen.length,2);assert.equal(seen[1].options.ecdhCurve,'prime256v1');for(const attempt of seen)strictTls(attempt.options);
+ for(const message of ['bad ecpoint','write EPROTO error:0A000132:SSL routines:other:bad ecpoint:','ERR_SSL_BAD_ECPOINT']){const calls=[];await assert.rejects(inspectSource(SOURCE,opts([{error:Object.assign(Error(message),{code:'EPROTO'})},{}],calls)),code('NETWORK_ERROR'));assert.equal(calls.length,1);}
 });

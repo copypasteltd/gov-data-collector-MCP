@@ -165,6 +165,7 @@ function windowValue(value: unknown): PolicyWindow {
     start: publicNullableText(source.start, 'window.start'),
     end: publicNullableText(source.end, 'window.end'),
     note: publicNullableText(source.note, 'window.note'),
+    ...(typeof source.recorded_status==='string'&&['open','closed','upcoming','unknown','not_applicable'].includes(source.recorded_status)?{recorded_status:source.recorded_status as PolicyWindow['status'],assessed_at:typeof source.assessed_at==='string'?source.assessed_at:undefined,assessment_basis:source.assessment_basis as PolicyWindow['assessment_basis'],timezone:'Asia/Shanghai' as const,notice:typeof source.notice==='string'?source.notice:undefined}:{}),
   };
 }
 
@@ -216,7 +217,7 @@ function publicPolicy(value: unknown, publicId: string, index: number): Policy {
 const POLICY_BASE = `
   WITH policies AS (
     SELECT publication.public_id, publication.origin, publication.updated_at,
-           item.policy, item.ordinality AS policy_index,
+           jsonb_set(item.policy,'{window}',policy_window_assessment(item.policy->'window',CURRENT_TIMESTAMP),true) AS policy, item.ordinality AS policy_index,
            'pub-policy-' || publication.public_id || '-' || (item.ordinality - 1)::text AS policy_id
     FROM publications AS publication
     CROSS JOIN LATERAL jsonb_array_elements(publication.policies_json) WITH ORDINALITY AS item(policy, ordinality)
@@ -554,12 +555,12 @@ export class Repository {
     });
   }
 
-  async publishResearch(userId: string, id: string, title?: string): Promise<Publication> {
-    return this.transaction(client => this.publishResearchInTransaction(client, userId, id, title));
+  async publishResearch(userId: string, id: string, title?: string, publicContext?:{public_scope?:string|null;as_of?:string|null}): Promise<Publication> {
+    return this.transaction(client => this.publishResearchInTransaction(client, userId, id, title,publicContext));
   }
 
   /** Called only within an already lock-gated write transaction, including managed review approval. */
-  public async publishResearchInTransaction(client: PoolClient, userId: string, id: string, title?: string): Promise<Publication> {
+  public async publishResearchInTransaction(client: PoolClient, userId: string, id: string, title?: string, publicContext?:{public_scope?:string|null;as_of?:string|null}): Promise<Publication> {
       const row = await this.one('SELECT * FROM research WHERE research_id = $1 AND user_id = $2 FOR UPDATE', [id, userId], client);
       if (!row) throw new AppError('not_found', '研究不存在。');
       const result = parsedNullable<ResearchResult>(row.result_json, 'result_json');
@@ -575,11 +576,11 @@ export class Repository {
       const publicationTitle = title !== undefined ? title : existing ? text(existing.title, 'title') : '政策研究';
       const updated = now();
       const publication = await this.one(
-        'INSERT INTO publications (public_id, research_id, user_id, title, published_at, updated_at, origin, policies_json, evidence_json, review_note, partial, gaps_json) ' +
-        'VALUES ($1, $2, $3, $4, $5::timestamptz, $5::timestamptz, $6, $7::jsonb, $8::jsonb, $9, $10::bool, $11::jsonb) ' +
-        'ON CONFLICT (research_id) DO UPDATE SET title = EXCLUDED.title, updated_at = EXCLUDED.updated_at, origin = EXCLUDED.origin, policies_json = EXCLUDED.policies_json, evidence_json = EXCLUDED.evidence_json, review_note = EXCLUDED.review_note, partial = EXCLUDED.partial, gaps_json = EXCLUDED.gaps_json ' +
+        'INSERT INTO publications (public_id, research_id, user_id, title, published_at, updated_at, origin, policies_json, evidence_json, review_note, partial, gaps_json, public_scope, as_of) ' +
+        'VALUES ($1, $2, $3, $4, $5::timestamptz, $5::timestamptz, $6, $7::jsonb, $8::jsonb, $9, $10::bool, $11::jsonb, $12, $13) ' +
+        'ON CONFLICT (research_id) DO UPDATE SET title = EXCLUDED.title, updated_at = EXCLUDED.updated_at, origin = EXCLUDED.origin, policies_json = EXCLUDED.policies_json, evidence_json = EXCLUDED.evidence_json, review_note = EXCLUDED.review_note, partial = EXCLUDED.partial, gaps_json = EXCLUDED.gaps_json, public_scope = EXCLUDED.public_scope, as_of = EXCLUDED.as_of ' +
         'WHERE publications.user_id = EXCLUDED.user_id RETURNING *',
-        [publicId, id, userId, publicationTitle, updated, result.origin, json(policies), json(evidence), result.review_note, result.partial, json(gaps)], client,
+        [publicId, id, userId, publicationTitle, updated, result.origin, json(policies), json(evidence), result.review_note, result.partial, json(gaps),publicContext?.public_scope===undefined?(existing?.public_scope??null):publicContext.public_scope,publicContext?.as_of===undefined?(existing?.as_of??null):publicContext.as_of], client,
       );
       if (!publication) throw new AppError('invalid_state', '发布后无法读取公共副本。');
       return this.publicationValue(publication);
@@ -909,6 +910,7 @@ export class Repository {
       public_id: publicId, research_id: text(row.research_id, 'research_id'), user_id: text(row.user_id, 'user_id'), title: text(row.title, 'title'),
       published_at: timestamp(row.published_at, 'published_at'), updated_at: timestamp(row.updated_at, 'updated_at'), origin: row.origin,
       policies: policies.map((policy, index) => publicPolicy(policy, publicId, index)), evidence: evidence.map(evidenceValue),
+      public_scope:nullableText(row.public_scope??null,'public_scope'),as_of:nullableText(row.as_of??null,'as_of'),
       review_note: text(row.review_note, 'review_note'), partial: booleanValue(row.partial, 'partial'), gaps: stringArray(parsed<unknown>(row.gaps_json, 'gaps_json')),
     };
   }

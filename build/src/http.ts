@@ -206,9 +206,9 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
           if (managed.rows.length) throw new AppError('invalid_state','持续维护成果须从审核待办确认后发布，不能绕过版本审核。',409);
         }
         if (req.method === 'DELETE') { json(res, 200, success(await policies.unpublish(principal, researchId))); return; }
-        const input = object(await body(req)); fields(input, ['confirm_public', 'title']);
+        const input = object(await body(req)); fields(input, ['confirm_public', 'title','public_scope','as_of']);
         if (input.confirm_public !== true) throw new AppError('invalid_input', '公开研究须明确confirm_public=true。');
-        json(res, 200, success(await policies.publish(principal, researchId, string(input.title, 'title', 500) || undefined))); return;
+        json(res, 200, success(await policies.publish(principal, researchId, string(input.title, 'title', 500) || undefined,{public_scope:input.public_scope,as_of:input.as_of}))); return;
       }
       const privateResult = new RegExp('^/api/research/([^/]+)$').exec(path);
       if (privateResult) {

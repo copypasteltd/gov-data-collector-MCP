@@ -125,3 +125,8 @@ test('failure envelope does not expose a raw error with arbitrary private detail
   const known = failure(new AppError('not_ready', 'Bounded message'));
   assert.deepEqual(known, { ok: false, error: { code: 'not_ready', message: 'Bounded message' } });
 });
+
+test('current private-window filtering is conservative and never rewrites stored dates or quotes',async()=>{
+ const task=record();task.result.policies[0].window={status:'open',start:'2026-12-01',end:'2026-12-02',note:'Original date-only notice'};const original=structuredClone(task);const service=new PolicyService({getResearch:async()=>task},undefined,()=>new Date('2026-12-02T16:00:00Z'));
+ const closed=await service.search(principal,{collection:'research',research_id:task.research_id,window:'closed'});assert.equal(closed.total,1);assert.equal(closed.items[0].window.recorded_status,'open');assert.equal((await service.search(principal,{collection:'research',research_id:task.research_id,window:'open'})).total,0);const detail=await service.get(principal,'policy_1','research',task.research_id);assert.equal(detail.policy.window.status,'closed');assert.equal(detail.policy.evidence[0].quote,task.result.policies[0].evidence[0].quote);assert.deepEqual(task,original);
+});

@@ -241,8 +241,19 @@
     + '<aside class="distribution-panel panel"><div class="distribution-title"><h3>如何读这张总览</h3><span>统计口径</span></div><ul class="note-list"><li>图表和数据表来自后端完整匹配集合，不随分页缩减。</li><li>地区标签不等于行政地区数量或行政覆盖；同一政策可有多个标签。</li><li>一条政策可以有多个主题，分组相加不等于政策总数。</li><li>窗口状态描述办理窗口，不等于政策当前是否适用。</li><li>最近标注时间按匹配集合的来源时间标记排序，保留原始精度与时区；不代表全库最近实际审定。</li><li>点击分组可在政策目录中继续筛选。</li></ul></aside></div>';
   const chipsMarkup = (topics) => '<span class="chip-row">' + (stringArray(topics).length
     ? stringArray(topics).map((topic) => '<span class="topic-chip">' + escapeHtml(topic) + '</span>').join('') : '<span class="muted small">主题未标注</span>') + '</span>';
-  const windowBadge = (window) => '<span class="topic-chip window-chip window-' + (['open', 'closed', 'upcoming', 'unknown', 'not_applicable'].includes(window && window.status) ? window.status : 'unknown')
-    + '">' + escapeHtml(windowLabel(window && window.status)) + '</span>';
+  const recordedWindowStatus = (info) => info.recorded_status === undefined && !info.assessment_basis ? info.status : info.recorded_status;
+  const windowBasis = (info) => ({ calendar_only: '日历判断', recorded_only: '研究记录（非实时）', insufficient_precision: '精度不足，待确认' }[info?.assessment_basis] || '研究记录（非实时）');
+  const windowBadge = (info) => '<span class="topic-chip window-chip window-' + (['open', 'closed', 'upcoming', 'unknown', 'not_applicable'].includes(info?.status) ? info.status : 'unknown')
+    + '">' + escapeHtml(windowBasis(info)) + ' · ' + escapeHtml(windowLabel(info?.status)) + '</span>';
+  const windowMetadata = (info = {}) => windowBadge(info) + '<dl class="metadata-list"><dt>研究记录状态</dt><dd>' + text(windowLabel(recordedWindowStatus(info)))
+    + '</dd><dt>开始（原文）</dt><dd>' + dateMarkup(info.start) + '</dd><dt>结束（原文）</dt><dd>' + dateMarkup(info.end)
+    + '</dd><dt>窗口说明（原文）</dt><dd class="preserve-lines">' + text(info.note, '暂无窗口说明') + '</dd>'
+    + (info.assessed_at ? '<dt>判断时点 as_at</dt><dd>' + dateMarkup(info.assessed_at) + '</dd>' : '')
+    + (info.timezone ? '<dt>判断时区</dt><dd>' + text(info.timezone) + '</dd>' : '') + '</dl><p class="muted small preserve-lines">'
+    + text(info.notice, '窗口仅依据已记录信息，不代表此刻实时读取或确认申报门户开放；办理窗口与政策适用性不同。') + '</p>';
+  const publicScopeMarkup = (data) => '<section class="panel panel-pad maintenance-record"><h2>已公开研究范围</h2><p class="preserve-lines">'
+    + text(data.public_scope, '未单独确认公开范围，不推定全面覆盖。') + '</p><p class="small">已公开研究基准时点：'
+    + dateMarkup(data.as_of, '未单独确认公开基准时点') + '</p>' + (data.scope_notice ? '<p class="muted small preserve-lines">' + text(data.scope_notice) + '</p>' : '') + '</section>';
   const policyCardMarkup = (item, query) => '<a class="policy-card" href="' + policyHref(item, query) + '"><div class="card-top"><div><h3>'
     + text(item.title, '未命名事项') + '</h3><div class="origin-line">' + originBadge(item.origin) + '<span>' + text(item.region, '地区未标注') + '</span></div></div>' + windowBadge(item.window)
     + '</div><p class="card-summary">' + text(item.summary, '暂无摘要。') + '</p><div class="card-meta"><span>标注时间：' + dateMarkup(item.checked_at, '未标注时间')
@@ -897,10 +908,14 @@
       '地区：' + raw(policy.region), '主题：' + (stringArray(policy.topics).join('、') || '未标注'),
       '适用时点 as_of（原值）：' + raw(policy.as_of), '检查时间标注 checked_at（原值，非审定）：' + raw(policy.checked_at),
       '发布于（原值）：' + raw(data.published_at), '更新于（原值）：' + raw(data.updated_at),
+      '已公开研究范围：' + raw(data.public_scope, '未单独确认公开范围，不推定全面覆盖。'), '已公开研究基准时点：' + raw(data.as_of, '未单独确认公开基准时点'),
+      '公开范围提醒：' + raw(data.scope_notice, '不从私有目标或摘要推断研究覆盖。'),
       '', '【政策摘要】', raw(policy.summary, '尚未提供摘要。'), '', '【适用条件】', list(policy.conditions, '未提供条件说明，不代表没有限制。'),
       '', '【例外情况】', list(policy.exceptions, '未提供例外说明，不代表不存在例外。'), '', '【办理与下一步】', raw(policy.next_step, '暂无明确步骤，请回原文核实。'),
-      '', '【办理窗口】', '状态：' + windowLabel(windowInfo.status), '开始（原值）：' + raw(windowInfo.start), '结束（原值）：' + raw(windowInfo.end),
-      '说明：' + raw(windowInfo.note), '窗口状态不等于政策适用性；日期未补精度或转换时区。', '', '【来源文档】'];
+      '', '【办理窗口】', windowBasis(windowInfo) + '：' + windowLabel(windowInfo.status), '研究记录状态：' + windowLabel(recordedWindowStatus(windowInfo)),
+      '开始（原值）：' + raw(windowInfo.start), '结束（原值）：' + raw(windowInfo.end), '说明：' + raw(windowInfo.note),
+      '判断时点 as_at：' + raw(windowInfo.assessed_at), '判断时区：' + raw(windowInfo.timezone), '判断提醒：' + raw(windowInfo.notice, '不是实时申报门户核验。'),
+      '窗口状态不等于政策适用性；日期未补精度或转换时区。', '', '【来源文档】'];
     if (!docs.length) lines.push('尚未公开来源文档，不代表不存在相关文件。');
     docs.forEach((doc, index) => {
       lines.push(String(index + 1) + '. ' + raw(doc.title), 'document_id：' + raw(doc.document_id), '类型：' + kindLabel(doc.kind),
@@ -1007,12 +1022,11 @@
         + '<header class="detail-header"><div><p class="eyebrow">' + text(policy.region, '地区未标注') + '</p><h1>' + text(policy.title) + '</h1><p class="lead preserve-lines">' + text(policy.summary, '尚未提供摘要。') + '</p>' + chipsMarkup(policy.topics)
         + '</div><dl class="detail-aside"><dt>最近标注时间</dt><dd>' + dateMarkup(policy.checked_at, '未标注时间') + '</dd><dt>适用时点 as_of</dt><dd>' + dateMarkup(policy.as_of, '未标注适用时点')
         + '</dd><dt>发布于</dt><dd>' + dateMarkup(data.published_at) + '</dd><dt>更新于</dt><dd>' + dateMarkup(data.updated_at) + '</dd></dl></header>'
-        + maintenanceMetadata(data.maintenance || policy.maintenance) + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
+        + publicScopeMarkup(data) + maintenanceMetadata(data.maintenance || policy.maintenance) + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
         + '<h3>例外情况</h3>' + bulletMarkup(policy.exceptions, '未提供例外说明；不代表不存在例外。') + '<h3>办理与下一步</h3><div class="callout preserve-lines">' + nextStepMarkup + '</div></section>'
         + '<section class="content-block panel"><h2>主文、细则、通知与附件</h2><p class="muted small">只连接文档中实际声明的父子关系。缩进表示关系层级；未提供的文件与关系不会被补造。</p>' + documentsMarkup(policy, route) + '</section>'
         + '<section class="content-block panel"><h2>回到引用证据</h2><p class="muted small">以下片段保留 Policy.evidence 的原始文字。定位信息缺失时明确标注，不由页面补写。</p>' + evidenceMarkup(policy) + '</section></div>'
-        + '<aside class="detail-side"><section class="content-block panel"><h2>办理窗口</h2>' + windowBadge(window) + '<dl class="metadata-list"><dt>开始</dt><dd>' + dateMarkup(window.start) + '</dd><dt>结束</dt><dd>' + dateMarkup(window.end)
-        + '</dd><dt>窗口说明</dt><dd class="preserve-lines">' + text(window.note, '暂无窗口说明') + '</dd></dl><p class="muted small">办理窗口与政策当前适用性不是同一个字段。</p></section>'
+        + '<aside class="detail-side"><section class="content-block panel"><h2>办理窗口</h2>' + windowMetadata(window) + '</section>'
         + '<section class="content-block panel" id="detail-gaps" tabindex="-1"><h2>仍需核实</h2><h3>当前事项缺口</h3>' + bulletMarkup(policy.gaps, '该事项没有列出额外缺口；不等于页面独立核实。')
         + '<h3>研究包整体缺口</h3><p class="muted small">以下来自同一研究包，可能涉及其他事项，不能只看当前事项的缺口数。</p>' + bulletMarkup(data.research_gaps, '研究包没有列出额外缺口，仍以原文与正式口径为准。')
         + (contentNotes.length ? '<h3>公开字段缺失提醒</h3><p class="muted small">仅提示当前公开字段能观察到的缺失，不代替原文核实或服务的研究结论。</p>' + bulletMarkup(contentNotes, '') : '')
@@ -1067,15 +1081,44 @@
     + '</p><p class="muted small">来源不可用不代表没有政策；页面内容变化不代表政策废止。复核仅对应已记录的结果与来源，不保证此刻法律适用性。</p></section>';
   const maintenanceShell = (admin, content) => '<div class="page"><div class="shell maintenance-page"><div class="section-head"><div><p class="eyebrow">来源 → 增量研究 → 人工复核</p><h1 class="catalog-title">' + (admin ? '运营控制台' : '来源维护状态') + '</h1></div><a class="button button-secondary" href="#/' + (admin ? 'maintenance' : 'admin') + '">' + (admin ? '查看公共状态' : '拥有者运营入口') + '</a></div>'
     + '<p class="lead">' + (admin ? '维护来源、检查增量与审核公开。登录不创建新账户，私有研究不会因进入此页而公开。' : '只读展示服务提供的维护记录，不触发来源抓取或模型研究。不把无法读取当作无政策。') + '</p>' + content + '</div></div>';
+  const actualObject = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  const actualCount = (value) => Number.isSafeInteger(value) && value >= 0;
+  const maintenanceHealth = (data) => {
+    const usage = actualObject(data.usage), backlog = actualObject(data.backlog);
+    const metrics = (info, labels) => Object.entries(labels).filter(([key]) => actualCount(info[key]))
+      .map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + count(info[key]) + '</dd></div>').join('');
+    const exhausted = usage ? ['checks_remaining', 'research_remaining'].filter(key => usage[key] === 0).map(key => key === 'checks_remaining' ? '来源检查' : '增量研究') : [];
+    return (!usage && !backlog) ? '' : '<section class="panel panel-pad maintenance-health"><h2>实际日用量与待处理队列</h2>'
+      + (usage ? '<h3>已记录日用量' + (usage.day ? ' · ' + text(usage.day) + '（UTC）' : '') + '</h3><dl class="maintenance-status">'
+        + metrics(usage, { checks: '检查实际已用', checks_remaining: '检查剩余', research: '研究实际已用', research_remaining: '研究剩余' }) + '</dl>'
+        + (usage.resets_at ? '<p class="small">下一 UTC 日恢复时点：' + dateMarkup(usage.resets_at) + '</p>' : '')
+        + (exhausted.length ? '<p class="callout">' + exhausted.join('、') + '预算已用尽，下一 UTC 日恢复，不是服务故障；另一类任务仍按自身预算与开关执行。</p>' : '') : '')
+      + (backlog ? '<h3>队列分项（按服务记录，不相加推断总量）</h3><dl class="maintenance-status">' + metrics(backlog, {
+        due_sources: '已到期来源', deferred_sources: '延期 / 退避来源', never_checked_sources: '从未检查来源', leased_sources: '检查中 / 租用来源',
+        paused_reserved_runs: '暂停保留的研究（不提交）', eligible_reserved_runs: '可调度保留研究' }) + '</dl>' : '')
+      + '<p class="muted small">仅展示 API 实际返回的字段；缺失不是零。从未检查、已到期、延期与暂停保留是不同状态。</p></section>';
+  };
   const maintenanceRuntime = (data) => {
-    const runtime = data.runtime || {}, budgets = runtime.budgets || {};
-    const flag = (value) => value === true ? '已启用' : value === false ? '未启用' : '未提供';
-    const totals = data.counts || {};
-    const labels = { sources: '来源记录', source_count: '来源记录', watches: '维护主题', watch_count: '维护主题', pending_reviews: '待审核', pending_review_count: '待审核', researches: '研究记录', research_count: '研究记录', checks_today: '今日检查', research_today: '今日研究', published: '已公开版本', active_watches: '启用主题', unavailable_sources: '异常来源', publications: '已公开版本' };
-    return '<section class="panel panel-pad"><h2>本次服务状态</h2>' + warningsMarkup(data._warnings) + '<dl class="maintenance-status"><div><dt>持续维护</dt><dd>' + flag(runtime.enabled) + '</dd></div><div><dt>受控增量研究</dt><dd>' + flag(runtime.auto_research)
-      + '</dd></div><div><dt>维护周期</dt><dd>' + (runtime.cycle_running === true ? '执行中' : runtime.cycle_running === false ? '当前未运行' : '未提供') + '</dd></div><div><dt>最近周期</dt><dd>' + dateMarkup(runtime.last_cycle_at) + '</dd></div><div><dt>日检查预算</dt><dd>' + count(budgets.checks_per_day)
-      + '</dd></div><div><dt>日研究预算</dt><dd>' + count(budgets.researches_per_day) + '</dd></div><div><dt>待审核上限</dt><dd>' + count(budgets.pending_review_limit) + '</dd></div>' + Object.entries(labels).filter(([key]) => typeof totals[key] === 'number').map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + count(totals[key]) + '</dd></div>').join('')
-      + '</dl><p class="small muted">来源最近检查 ' + dateMarkup(data.freshness?.last_checked_at) + ' · 最近变化 ' + dateMarkup(data.freshness?.last_changed_at) + '</p><p class="small">最近错误：' + text(runtime.last_error, '未报告错误（不等于已验证正常）') + '</p><p class="callout">' + text(runtime.notice || data.note, '数量预算不等于实际 token 费用硬上限；来源巡检和任务完成不等于政策核实。') + '</p></section>';
+    const runtime = data.runtime || {}, budgets = runtime.budgets || {}, totals = data.counts || {};
+    const state = runtime.stopped === true ? '服务已停' : runtime.enabled === false ? '维护暂停' : runtime.cycle_running === true ? '执行中' : runtime.cycle_running === false ? '等待下一周期' : '未提供';
+    const fields = { checks_per_day: '日检查预算', researches_per_day: '日研究预算', pending_review_limit: '待审核上限' };
+    const labels = { sources: '来源记录', source_count: '来源记录', watches: '维护主题', watch_count: '维护主题', pending_reviews: '待审核', pending_review_count: '待审核', researches: '研究记录', research_count: '研究记录', published: '已公开版本', active_watches: '启用主题', unavailable_sources: '异常来源', publications: '已公开版本' };
+    const metrics = (info, names) => Object.entries(names).filter(([key]) => actualCount(info[key])).map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + count(info[key]) + '</dd></div>').join('');
+    return '<section class="panel panel-pad"><h2>本次服务状态</h2>' + warningsMarkup(data._warnings) + '<dl class="maintenance-status"><div><dt>持续维护 / 周期</dt><dd>' + state
+      + '</dd></div><div><dt>受控增量研究</dt><dd>' + (runtime.auto_research === true ? '已启用' : runtime.auto_research === false ? '已暂停' : '未提供')
+      + '</dd></div><div><dt>最近周期</dt><dd>' + dateMarkup(runtime.last_cycle_at) + '</dd></div>' + (runtime.next_cycle_at ? '<div><dt>下一周期</dt><dd>' + dateMarkup(runtime.next_cycle_at) + '</dd></div>' : '')
+      + metrics(budgets, fields) + metrics(totals, labels) + '</dl><p class="small muted">来源最近检查 ' + dateMarkup(data.freshness?.last_checked_at) + ' · 最近变化 ' + dateMarkup(data.freshness?.last_changed_at)
+      + '</p><p class="small">最近错误：' + text(runtime.last_error, '未报告错误（不等于已验证正常）') + '</p><p class="callout">' + text(runtime.notice || data.note, '数量预算不等于实际 token 费用硬上限；来源巡检和任务完成不等于政策核实。') + '</p></section>' + maintenanceHealth(data);
+  };
+  const maintenanceRunMarkup = (item, runtime, watches) => {
+    const watch = watches.find(row => row.watch_id === item.watch_id);
+    const paused = item.status === 'reserved' && (runtime?.stopped === true || runtime?.enabled === false || runtime?.auto_research === false || watch?.enabled === false || watch?.auto_research === false);
+    const label = paused ? '已暂停保留，不提交' : ({ reserved: '已保留，等待调度', paused: '已暂停，不提交', paused_reserved: '已暂停保留，不提交', queued: '已排队', submitting: '提交中，未确认前不重发', failed: '失败', completed: '已完成' })[item.status] || item.status;
+    return '<p>' + text(item.research_id || item.run_id) + ' · ' + text(label) + ' · ' + text(item.error_code || item.error?.code || item.error?.message, '未报告错误')
+      + (actualCount(item.attempt_count) ? ' · 已尝试 ' + count(item.attempt_count) + ' 次' : '')
+      + (item.next_attempt_at ? ' · 退避 / 下一尝试 ' + dateMarkup(item.next_attempt_at) : '')
+      + (item.status === 'reserved' ? ' · 暂停时仅保留，不提交；满足开关、预算与退避条件才可调度' : '')
+      + (item.status === 'failed' ? ' <button class="button button-secondary" type="button" data-run-recover="' + escapeHtml(item.run_id) + '">按终结证据重收录</button>' : '') + '</p>';
   };
   const renderMaintenance = async () => {
     const request = startRequest(); main.innerHTML = maintenanceShell(false, loadingMarkup('正在读取公共维护记录…'));
@@ -1102,7 +1145,7 @@
     return '<article class="panel panel-pad maintenance-review"><h2>核对留存结果后再决定公开</h2><p class="callout">当前审核的是已记录结果，不是此刻重新读取的原文。' + (watch?.dirty === true ? '此主题有来源变化，需重新核对变化。' : '仍需核对结果产生后是否有来源变化。') + ' 来源异常不是无政策；内容变化不是废止结论。</p>' + warningsMarkup(review._warnings)
       + '<dl class="metadata-list"><dt>审核标识</dt><dd>' + text(review.review_id) + '</dd><dt>研究标识</dt><dd>' + text(review.research_id) + '</dd><dt>状态</dt><dd>' + text(review.status) + '</dd><dt>留存摘要 SHA-256</dt><dd>' + text(review.result_sha256) + '</dd><dt>研究范围</dt><dd>' + text(result.scope) + '</dd><dt>适用时点</dt><dd>' + dateMarkup(result.as_of) + '</dd></dl><p>' + originBadge(result.origin) + ' ' + (result.partial === true ? '部分结果，存在覆盖边界' : result.partial === false ? '未声明部分结果，不等于已核实' : '部分结果状态未提供，按缺口待核') + '</p><p class="preserve-lines">' + text(result.summary, '没有摘要') + '</p>'
       + (methodRows(review.duplicate_candidates).length ? '<section class="callout"><h3>可能重复的公开事项（需对照，不自动合并）</h3><p>' + text(review.duplicate_notice) + '</p>' + methodRows(review.duplicate_candidates).map(item=>'<p><a href="' + policyHref(item,new URLSearchParams()) + '">' + text(item.title) + ' →</a></p>').join('') + '</section>' : '')
-      + methodRows(result.policies).map(policy => '<section class="maintenance-review-policy"><h3>' + text(policy.title) + '</h3><p>' + text(policy.region) + '</p><p class="preserve-lines">' + text(policy.summary) + '</p><h4>适用条件</h4>' + bulletMarkup(policy.conditions, '未提供条件，不代表没有限制。') + '<h4>例外情况</h4>' + bulletMarkup(policy.exceptions, '未提供例外，不代表不存在例外。') + '<h4>办理窗口</h4>' + windowBadge(policy.window) + '<p>开始 ' + dateMarkup(policy.window?.start) + ' · 结束 ' + dateMarkup(policy.window?.end) + '</p><p>' + text(policy.window?.note) + '</p><h4>主文 / 通知 / 细则 / 附件与全部来源</h4>' + documentsMarkup(policy, { publicId: review.public_id || '', policyId: policy.policy_id || '', query: new URLSearchParams() }, false) + '<h4>全部原文引用</h4>' + reviewEvidenceMarkup(policy) + '<h4>事项缺口</h4>' + bulletMarkup(policy.gaps, '未列出缺口，不代表已经核实。') + '</section>').join('')
+      + methodRows(result.policies).map(policy => '<section class="maintenance-review-policy"><h3>' + text(policy.title) + '</h3><p>' + text(policy.region) + '</p><p class="preserve-lines">' + text(policy.summary) + '</p><h4>适用条件</h4>' + bulletMarkup(policy.conditions, '未提供条件，不代表没有限制。') + '<h4>例外情况</h4>' + bulletMarkup(policy.exceptions, '未提供例外，不代表不存在例外。') + '<h4>办理窗口</h4>' + windowMetadata(policy.window || {}) + '<h4>主文 / 通知 / 细则 / 附件与全部来源</h4>' + documentsMarkup(policy, { publicId: review.public_id || '', policyId: policy.policy_id || '', query: new URLSearchParams() }, false) + '<h4>全部原文引用</h4>' + reviewEvidenceMarkup(policy) + '<h4>事项缺口</h4>' + bulletMarkup(policy.gaps, '未列出缺口，不代表已经核实。') + '</section>').join('')
       + '<h3>研究包证据（含未关联项）</h3>' + reviewEvidenceMarkup(result) + '<h3>研究包缺口</h3>' + bulletMarkup(result.gaps, '未列出缺口，不代表穷尽。') + '<h3>整理说明</h3><p class="preserve-lines">' + text(result.review_note || review.review_note) + '</p>' + (review.status !== 'pending' ? '<p class="callout">此记录已不是待审核状态。请刷新列表，不重复提交。</p>' : '<form data-review-form><div class="field"><label for="review-note">本次复核 / 驳回说明</label><textarea id="review-note" name="note" rows="3" maxlength="2000" required></textarea></div><label class="maintenance-check"><input name="privacy_checked" type="checkbox">已核对全部内容不含私有目标、身份或敏感信息</label><label class="maintenance-check"><input name="acknowledge_gaps" type="checkbox">已核对部分结果、适用条件、窗口和全部缺口，接受明确保留的边界</label><label class="maintenance-check"><input name="acknowledge_source_change" type="checkbox">已核对留存结果后的来源变化；知悉批准不代表当前法定有效</label><label class="maintenance-check"><input name="confirm_public" type="checkbox">明确同意将此结果快照对外公开</label><div class="button-row"><button class="button button-primary" type="submit" name="decision" value="approve">确认审核并公开</button><button class="button button-secondary" type="submit" name="decision" value="reject">驳回（不公开）</button></div></form>') + '</article>';
   };
   const renderAdmin = async () => {
@@ -1116,7 +1159,7 @@
       const reviewData = await privateApi('/api/admin/maintenance/reviews?status=pending&limit=50', request.controller);
       if (!isCurrent(request) || !ownerKey) return;
       const watches = methodRows(watchData.items);
-      main.innerHTML = maintenanceShell(true, '<div class="button-row maintenance-toolbar"><button class="button button-secondary" data-owner-refresh>刷新运营记录</button><button class="button button-secondary" data-owner-research>查看拥有者研究状态</button><button class="button button-secondary" data-owner-logout>退出并清空 Key</button></div><p id="admin-feedback" role="status" aria-live="polite" class="small"></p>' + maintenanceRuntime(data) + (methodRows(data.recent_failures).length ? '<details class="panel panel-pad maintenance-editor"><summary>最近失败记录（不自动重试）</summary>' + methodRows(data.recent_failures).map(item => '<p>' + text(item.watch_name, '来源检查') + ' · HTTP ' + text(item.last_http_status, '未取得状态') + ' · ' + text(item.error_code || item.error?.code || item.error?.message) + '<br>' + externalAreaLink(item.url, item.url || item.source_id) + ' · ' + dateMarkup(item.last_checked_at) + '</p>').join('') + '</details>' : '')  + (methodRows(data.runs).length ? '<details class="panel panel-pad maintenance-editor" open><summary>维护研究运行与格式收录</summary><p class="muted small">不会自动重发不明研究。仅格式失败且已有真实原生 completed/wait 终结证据时可重新校验原结果；不执行新模型研究。</p>' + methodRows(data.runs).map(item => '<p>' + text(item.research_id || item.run_id) + ' · ' + text(item.status) + ' · ' + text(item.error_code, '未报告错误') + (item.status === 'failed' ? ' <button class="button button-secondary" type="button" data-run-recover="' + escapeHtml(item.run_id) + '">按终结证据重收录</button>' : '') + '</p>').join('') + '</details>' : '') + watchFormMarkup() + watchListMarkup(watches) + warningsMarkup(reviewData._warnings) + reviewListMarkup(methodRows(reviewData.items)) + '<div id="owner-research" class="section"></div>');
+      main.innerHTML = maintenanceShell(true, '<div class="button-row maintenance-toolbar"><button class="button button-secondary" data-owner-refresh>刷新运营记录</button><button class="button button-secondary" data-owner-research>查看拥有者研究状态</button><button class="button button-secondary" data-owner-logout>退出并清空 Key</button></div><p id="admin-feedback" role="status" aria-live="polite" class="small"></p>' + maintenanceRuntime(data) + (methodRows(data.recent_failures).length ? '<details class="panel panel-pad maintenance-editor"><summary>最近失败记录（不自动重试）</summary>' + methodRows(data.recent_failures).map(item => '<p>' + text(item.watch_name, '来源检查') + ' · HTTP ' + text(item.last_http_status, '未取得状态') + ' · ' + text(item.error_code || item.error?.code || item.error?.message) + '<br>' + externalAreaLink(item.url, item.url || item.source_id) + ' · ' + dateMarkup(item.last_checked_at) + '</p>').join('') + '</details>' : '')  + (methodRows(data.runs).length ? '<details class="panel panel-pad maintenance-editor" open><summary>维护研究运行与格式收录</summary><p class="muted small">暂停保留不提交；失败按已记录退避时间等待，不阻塞来源检查。不明 / 未确认研究不会自动重发。仅格式失败且已有真实原生 completed/wait 终结证据时可重新校验原结果；不执行新模型研究。</p>' + methodRows(data.runs).map(item => maintenanceRunMarkup(item, data.runtime, watches)).join('') + '</details>' : '') + watchFormMarkup() + watchListMarkup(watches) + warningsMarkup(reviewData._warnings) + reviewListMarkup(methodRows(reviewData.items)) + '<div id="owner-research" class="section"></div>');
       main.querySelector('[data-owner-logout]').addEventListener('click', logout); main.querySelector('[data-owner-refresh]').addEventListener('click', renderAdmin);
       const feedback = (message) => { if (isCurrent(request)) main.querySelector('#admin-feedback').textContent = message; };
       const failure = (error) => { if (error.name === 'AbortError' || !isCurrent(request)) return; if (!ownerKey) ownerLogin(error.message); else feedback(error.message); };

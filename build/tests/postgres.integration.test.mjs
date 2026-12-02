@@ -492,7 +492,7 @@ describe('Repository / real PostgreSQL integration (independent TEST DB only)', 
     const published = await repository.publishResearch(ctx.user, id);
     assert.equal(published.title, '政策研究');
     assert.equal(published.origin, 'demo');
-    assert.deepEqual(sortedKeys(published), ['public_id', 'research_id', 'user_id', 'title', 'published_at', 'updated_at', 'origin', 'policies', 'evidence', 'review_note', 'partial', 'gaps'].sort());
+    assert.deepEqual(sortedKeys(published), ['public_id', 'research_id', 'user_id', 'title', 'published_at', 'updated_at', 'origin', 'policies', 'evidence', 'review_note', 'partial', 'gaps','public_scope','as_of'].sort());
     const projected = published.policies[0];
     assert.equal(projected.policy_id, policyId(published, 0));
     assert.deepEqual(sortedKeys(projected), ['policy_id', 'title', 'region', 'topics', 'summary', 'conditions', 'exceptions', 'window', 'next_step', 'documents', 'evidence', 'gaps', 'as_of', 'checked_at'].sort());
@@ -548,7 +548,7 @@ describe('Repository / real PostgreSQL integration (independent TEST DB only)', 
     const south = m + '-South';
     const topicA = m + '-TopicA';
     const topicB = m + '-TopicB';
-    const first = policy({ title: m + '-first', region: north, topics: [topicA, topicA, topicB], window: { status: 'open', start: null, end: null, note: null }, checked_at: '2026-04', gaps: ['a', 'b'] });
+    const first = policy({ title: m + '-first', region: north, topics: [topicA, topicA, topicB], window: { status: 'open', start: '2000-01-01', end: '9999-12-31', note: 'SYNTHETIC complete calendar boundaries; no online acceptance claim' }, checked_at: '2026-04', gaps: ['a', 'b'] });
     first.documents.push({ ...first.documents[0], document_id: 'duplicate-url' }, { ...first.documents[0], document_id: 'no-url', source_url: null });
     const fixtures = [
       first,

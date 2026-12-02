@@ -158,10 +158,25 @@ examples, bounds, structured-result semantics, and HTTP publication routes.
 
 A completed execution is not policy approval. Review `partial`, `gaps`, `review_note`, dates,
 conditions, exceptions, windows, and quotations before relying on results.
+Ordinary publication accepts optional explicit `public_scope` and `as_of`; it never copies private
+research `scope` automatically. Historical/null public scope means **not separately confirmed**, not
+comprehensive coverage. Privacy-checked managed review publishes the approved result’s scope/as_of.
 The owner publishes with **POST /api/research/{research_id}/publication** and
 `{"confirm_public":true,"title":"Reviewed public title"}`; **DELETE** on the same route withdraws it.
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
+
+## Current application windows (r2)
+
+Search/detail reads project stored `open`/`upcoming` windows onto the current calendar without rewriting
+the stored record. Valid, ordered day/day or known-offset timestamp/timestamp boundaries yield
+`upcoming` before start, `open` through the inclusive end, and `closed` afterward. Day boundaries use
+fixed UTC+08:00 (`Asia/Shanghai`); year/month-only, mixed precision, invalid or unknown-offset dates
+are not expanded into invented days. A null start permits conservative closed only when a complete
+end has already passed; no start is filled. Stored `closed`, `unknown` and `not_applicable` never reopen.
+Returned windows retain `recorded_status`, `assessed_at`, `assessment_basis`, `timezone` and a notice;
+filters, summary and facets use the same read snapshot. Calendar projection is **not a live acceptance
+check or a legal-validity judgment**. See [API boundary rules](<docs/api.md>).
 
 ## Continuous maintenance: seven explicit stages
 
@@ -182,6 +197,16 @@ run an explicitly authorized bounded daily service; this is not a persistent Har
 Each task receives a pure result-format validator; an invalid format is not silently accepted. An owner-only
 confirmed recovery can revalidate a format-failed result only with persisted native completion/wait evidence,
 without retrying the research prompt. See [operations](<docs/operations.md>) and [API](<docs/api.md>).
+
+The r2 worker requires all four global/live-theme enable/auto-research gates before any new
+submission, including reserved-run recovery. Already accepted same-key work may still attach/reconcile.
+Full submission input (including limits) and bounded 60-second-to-one-hour exponential backoff persist
+in PostgreSQL; unknown submissions are never automatically recreated or charged another admission.
+Stale seed checks cannot reserve new research. Public/admin usage/backlog are actual stored counts,
+not inferred metrics. Source HTTPS keeps certificate verification and TLS ≥1.2; only the specific
+bad-EC-point handshake (`ERR_SSL_BAD_ECPOINT` or the exact bounded local OpenSSL marker) permits one
+same-address `prime256v1` retry within the original deadline,
+not a certificate bypass, generic network retry or service HTTPS deployment.
 
 ## Guangdong data: coverage is layered
 
@@ -229,13 +254,18 @@ console is intentionally not a full RBAC platform. See [coverage](<docs/data-cov
 
 ## Verification and navigation
 
-The integration owner reports **97 DB-free checks passed** and **9 isolated maintenance PostgreSQL
-cases passed**, including ETag rollback coverage; this documentation pass did not rerun them. Actual
+The integration owner reports **151 DB-free checks passed** for r2 and **29 isolated PostgreSQL
+cases passed**: 3 public-service (including 240 JS/SQL window comparisons), 15 core and 11 maintenance.
+The original service applied migration 5 with budgets intact; 14 desktop/mobile scope/window/Key
+checks and strict live source retrieval passed. A new URL-free private study completed autonomously
+with **27/27 independently matched quotations**, keeping unknown application dates and partial gaps.
+The prior **97 DB-free / 9 maintenance PG** results and following actual operations are historical,
+not additional r2 passes. Earlier
 desktop/mobile console checks covered Key/no-storage behavior, edit/save/pause, disabled new themes,
 logout and explicit approval. The first Nansha incremental result had **67/67 quotations matched** to
 its sources and became managed version 1 only after owner review; it remains **partial**, with legal
 effectiveness unknown. These bounded observations do not establish universal readiness. Historical
-15 PG/12 geography/7 content/PDF evidence stays separate. A separate non-admin MCP client
+12 geography/7 content/PDF evidence stays separate. A separate non-admin MCP client
 verified all seven tools, public reads, admin/private-owner denial and one completed unpublished
 research with the staged validator. **CI is not green until its execution is observed**.
 Details: [testing](<docs/testing.md>).

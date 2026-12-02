@@ -46,9 +46,16 @@ jobs:
           sudo systemctl start postgresql
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE policy_ci LOGIN PASSWORD 'synthetic-ci-only'"
           sudo -u postgres createdb -O policy_ci policy_harness_verify_maintenance
+          sudo -u postgres createdb -O policy_ci policy_harness_verify_public_reliability
       - run: npm ci --prefix build --no-audit --no-fund
       - run: npm run build --prefix build
       - name: Real isolated maintenance transaction tests
         env:
           POLICY_MAINTENANCE_TEST_DATABASE_URL: postgresql://policy_ci:synthetic-ci-only@127.0.0.1:5432/policy_harness_verify_maintenance
         run: node --test build/tests/maintenance.integration.test.mjs
+      - name: Real current-window and public-scope transaction tests
+        env:
+          POLICY_TEST_DATABASE_URL: postgresql://policy_ci:synthetic-ci-only@127.0.0.1:5432/policy_harness_verify_public_reliability
+        run: |
+          node --test build/tests/public-service-reliability.integration.test.mjs
+          node --test build/tests/postgres.integration.test.mjs

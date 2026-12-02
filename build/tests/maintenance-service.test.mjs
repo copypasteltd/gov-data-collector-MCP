@@ -8,15 +8,15 @@ const admin = { user_id: 'synthetic-owner', admin: true };
 const url = 'https://fixture.gov.cn/policy';
 const source = n => ({source_id:'source-'+n,url:url+'/'+n,etag:'"v1"',last_modified:'Wed, 02 Dec 2026 00:00:00 GMT',lease_token:'lease-'+n});
 const watch = {watch_id:'watch',name:'SYNTHETIC',region:'测试地区',objective:'SYNTHETIC no real policy',seed_urls:[url],enabled:true,auto_research:true,interval_hours:24,freshness_days:7};
-const run = (extra={}) => ({run_id:'run',watch_id:'watch',run_key:'maintenance-fixed-key',status:'reserved',research_id:null,generation:1,basis_sha256:'a'.repeat(64),...extra});
+const run = (extra={}) => ({run_id:'run',watch_id:'watch',run_key:'maintenance-fixed-key',status:'reserved',research_id:null,generation:1,basis_sha256:'a'.repeat(64),attempted_count:0,error_code:null,next_attempt_at:null,submission_error:null,run_input:null,...extra});
 const inspected = (extra={}) => ({requested_url:url,final_url:url,status:200,checked_at:'2026-12-02T00:00:00Z',etag:'"v2"',last_modified:null,content_type:'text/html',raw_sha256:'a'.repeat(64),content_sha256:'b'.repeat(64),title:'Synthetic policy',text_excerpt:'Synthetic only',links:[],not_modified:false,error_code:null,...extra});
 const deferred = () => {let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 function setup(t, {store:storeOverrides={},repo:repoOverrides={},research:researchOverrides={},inspect,config={}}={}) {
   const calls={claims:0,reservations:0,inspections:[],completed:[],attached:[],starts:[],saved:[],published:0};
   const store={pendingRuns:async()=>[],claimSources:async()=>{calls.claims++;return [];},reserveRun:async()=>{calls.reservations++;return null;},
-    recordInspection:async(...args)=>calls.inspections.push(args),completeRun:async(...args)=>calls.completed.push(args),attachResearch:async(...args)=>calls.attached.push(args),
+    getWatchFlags:async()=>({enabled:true,auto_research:true}),pinRunInput:async(id,input)=>({run_id:id,run_input:input}),deferSubmission:async()=>{},recordInspection:async(...args)=>calls.inspections.push(args),completeRun:async(...args)=>calls.completed.push(args),attachResearch:async(...args)=>calls.attached.push(args),
     saveWatch:async(...args)=>{calls.saved.push(args);return args[0];},publicStatus:async()=>({watches:0}),adminStatus:async()=>({}),listWatches:async()=>[],...storeOverrides};
-  const repo={getInternal:async()=>null,listUnsettled:async()=>[],nextQueued:async()=>null,
+  const repo={getResearchByKey:async()=>null,getInternal:async()=>null,listUnsettled:async()=>[],nextQueued:async()=>null,
     publishResearch:async()=>{calls.published++;throw Error('Worker must not publish');},...repoOverrides};
   const research={startResearch:async(principal,input)=>{calls.starts.push({principal,input});return {research:{research_id:'research'}};},...researchOverrides};
   const service=new MaintenanceService(store,repo,research,{...DEFAULT_MAINTENANCE,enabled:true,auto_research:true,owner_user_id:admin.user_id,poll_interval_ms:60000,...config},inspect??(async()=>inspected()));
@@ -57,12 +57,11 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
     assert.equal(result.error_code,'upstream_timeout');assert.equal(result.status,0);assert.equal(result.content_sha256,null);assert.equal(result.raw_sha256,null);assert.equal(result.lease_token,'lease-1');assert.equal(JSON.stringify(result).includes('private diagnostic'),false);assert.equal(service.runtime().last_error,null);
   });
 
-  it('recovers an unattached reservation only with the original idempotency key across a lost attachment',async t=>{
-    const reservation=run(),pinnedWatch={...watch,seed_urls:[url+'/changed-attachment',url]},pending={run:reservation,watch:pinnedWatch};const requests=[],nativeIds=new Map();let attach=0;
-    const {service}=setup(t,{config:{enabled:false},store:{pendingRuns:async()=>reservation.research_id?[]:[pending],attachResearch:async(id,rid)=>{if(++attach===1)throw Error('commit acknowledgement lost');reservation.research_id=rid;}},research:{startResearch:async(principal,input)=>{requests.push({principal,input});if(!nativeIds.has(input.idempotency_key))nativeIds.set(input.idempotency_key,'same-research');return {research:{research_id:nativeIds.get(input.idempotency_key)}};}}});
-    await service.start();await service.kick();assert.equal(service.runtime().last_error,'maintenance_cycle_failed');await service.kick();await service.kick();
-    assert.deepEqual(requests.map(r=>r.input.idempotency_key),[reservation.run_key,reservation.run_key]);assert.equal(nativeIds.size,1);assert.equal(reservation.research_id,'same-research');
-    assert.deepEqual(requests[0].principal,admin);assert.deepEqual(requests[0].input.seed_urls,pinnedWatch.seed_urls);assert.deepEqual(requests[1].input,requests[0].input);assert.equal(requests[0].input.limits.max_turns,undefined,'Use the configured defaults within the accepted ceiling.');assert.match(requests[0].input.objective,/不能自动公开/);
+  it('recovers an existing record while globally disabled without starting another research',async t=>{
+    const reservation=run(),pending={run:reservation,watch,live_flags:{enabled:false,auto_research:false}};
+    const {service,calls}=setup(t,{config:{enabled:false},store:{pendingRuns:async()=>[pending]},repo:{getResearchByKey:async()=>({research_id:'same-research'})}});
+    await service.start();await service.kick();
+    assert.deepEqual(calls.attached,[[reservation.run_id,'same-research']]);assert.equal(calls.starts.length,0);assert.equal(service.runtime().last_error,null);
   });
 
   it('does not reserve behind queued or unsettled research, or bypass an exhausted daily allowance',async t=>{
@@ -81,7 +80,7 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
 
   it('admits at most one newly reserved research per cycle and never loops to fill the daily quota',async t=>{
     const reservation=run();let available=false;
-    const {service,calls}=setup(t,{store:{reserveRun:async()=>{calls.reservations++;available=true;return {run:reservation,watch};},pendingRuns:async()=>available?[{run:reservation,watch}]:[],attachResearch:async(id,rid)=>{reservation.research_id=rid;}}});
+    const {service,calls}=setup(t,{store:{reserveRun:async()=>{calls.reservations++;available=true;return {run:reservation,watch};},pendingRuns:async()=>available?[{run:reservation,watch,live_flags:{enabled:true,auto_research:true}}]:[],attachResearch:async(id,rid)=>{reservation.research_id=rid;}}});
     await service.start();await service.kick();await service.stop();
     assert.equal(calls.reservations,1);assert.equal(calls.starts.length,1);assert.equal(calls.starts[0].input.idempotency_key,reservation.run_key);assert.equal(calls.published,0);assert.ok(service.runtime().last_cycle_at);
   });

@@ -73,6 +73,30 @@ be confirmed; submitted cancellation is not a hard stop. Natural completion is n
 For events advance `after_seq` from `next_seq` and respect `has_more`; sequence numbers are business events.
 List/status views omit internal storage paths and secrets. One unresolved interval can hold the single slot.
 
+## Read-only current-window assessment (r2)
+
+`policy_search`/`policy_get` and HTTP catalogue reads return an assessed `window`; original stored
+window/publication JSON is unchanged. Public SQL `policy_window_assessment` and private/detail JS
+`deriveWindow` follow the same boundary contract:
+
+- Stored `closed`, `unknown` or `not_applicable` stays as recorded; dates cannot reopen it.
+- Only stored `open`/`upcoming` with valid ordered **day/day** or **timestamp/timestamp** boundaries
+  can project upcoming before start, open from start through inclusive end, then closed after end.
+- A day is a real `YYYY-MM-DD` Gregorian date, year 0001–9999, on the fixed UTC+08:00 business
+  calendar (`timezone:"Asia/Shanghai"`), ending at 23:59:59.999. Historical Shanghai DST is not used.
+- Timestamps require seconds, optional 1–3 fractional digits and a known `Z`/numeric offset. `-00:00`
+  is an unknown offset, not UTC. No locale parsing, year/month expansion or mixed day/timestamp pair.
+- Invalid/reversed/insufficient dates yield unknown rather than invented bounds. The conservative
+  exception is `start:null` plus a valid complete end already passed: closed, without filling start.
+  Missing start before/at end, missing end, year/month or invalid end remains unknown.
+
+Returned fields are `status` (current projection), `recorded_status`, `assessed_at`, `assessment_basis`
+(`calendar_only`, `recorded_only`, `insufficient_precision`), `timezone` and `notice`, alongside original
+start/end/text. Search filtering, catalogue summary and facets use projected status in the same read
+snapshot; assessment time is **not** original research verification time. Detail/copy retains the
+recorded status and the calendar-only/non-real-time/non-legal-validity notice. Closed applications
+do not imply a repealed policy; open is not a live acceptance guarantee.
+
 ## HTTP routes (not additional MCP tools)
 
 | Method and route | Access and semantics |
@@ -85,7 +109,7 @@ List/status views omit internal storage paths and secrets. One unresolved interv
 | GET /api/areas/{area_id} | Area detail, hierarchy, sources, policy links, scoped methods; optional dataset_id |
 | GET /api/research | Authenticated owner's list; limit/offset |
 | GET /api/research/{research_id} | Owner; view=status/result/events, after_seq |
-| POST /api/research/{research_id}/publication | Owner; JSON **confirm_public:true**, optional title ≤500 |
+| POST /api/research/{research_id}/publication | Owner; JSON **confirm_public:true**, optional title ≤500, public_scope ≤20000 and as_of (both nullable) |
 | DELETE /api/research/{research_id}/publication | Owner; withdraw public copy, keep private task |
 
 Publication requires explicit confirmation and a saved result, not automatic completion publication.
@@ -93,6 +117,14 @@ POST on the ordinary publication route rejects maintenance-run results: those mu
 approval route below so ownership, privacy, gaps, source generation and managed history are checked.
 Example POST body: `{"confirm_public":true,"title":"Reviewed public title"}`. Review result text for privacy;
 public copies exclude private objectives/events but still include the selected result's text and evidence.
+`public_scope` and `as_of` are separate nullable publication columns, **not** automatic copies of
+private research scope/as_of. An ordinary caller may explicitly send them, for example
+`{"confirm_public":true,"public_scope":"Reviewed public scope and exclusions","as_of":"2026-12-02"}`.
+Omitted fields preserve existing confirmed values on republication, or stay null for a new copy;
+explicit null clears them. A historical/null scope means “not separately confirmed for publication”,
+not exhaustive coverage. No automatic backfill occurs. Public detail returns `public_scope`, `as_of`
+and `scope_notice`; managed approval below deliberately supplies the privacy-checked approved result’s
+scope/as_of. Neither pathway exposes a private objective or changes the seven MCP tool contracts.
 HTTP JSON request bodies must be uncompressed UTF-8 application/json and ≤128 KiB.
 Contract evidence: [MCP registrations](<../build/src/mcp.ts>), [HTTP routing](<../build/src/http.ts>),
 [validation](<../build/src/domain/validation.ts>), [result types](<../build/src/domain/types.ts>).
@@ -121,6 +153,29 @@ Admin writes reject an explicit cross-origin Origin; JSON/body limits above stil
 | GET /api/admin/maintenance/reviews/{review_id} | Admin key; stored result/digest, state and bounded exact-title/source-URL duplicate hints; not an automatic re-fetch or fuzzy merge |
 | POST /api/admin/maintenance/reviews/{review_id}/approve | Owning admin key; explicit confirmation payload below; pending only; returns public_id, version, partial, policy_count |
 | POST /api/admin/maintenance/reviews/{review_id}/reject | Owning admin key; `{"note":"Reason for rejection"}`, note ≤2000; pending only; no public copy |
+
+### Actual maintenance usage and backlog (r2)
+
+Both public/admin maintenance status return actual PostgreSQL-backed `usage` and `backlog` objects.
+`usage` contains UTC `day`, consumed `checks`/`research`, clamped `checks_remaining`/
+`research_remaining`, and next UTC midnight `resets_at`. These are admission counts, not tokens or fees.
+`backlog` contains `due_sources` (enabled watch/source, due and unleased), `never_checked_sources`,
+`leased_sources`, `paused_reserved_runs` (any global/live-theme gate off), and `eligible_reserved_runs`
+(all gates on, retry due, no submission_unknown). Categories overlap and are not a grand total.
+Missing optional metrics are not zero; do not invent a deferred/backoff total from other counts.
+`runtime.next_cycle_at` identifies the scheduled next cycle; cycle_running=false while enabled means
+waiting for the next cycle, not stopped. Budget exhaustion, paused reservations and never-checked
+sources have different meanings and do not prove service failure or policy absence.
+
+Admin runs expose `attempt_count`, `next_attempt_at`, `submission_error` and pinned `run_input`.
+Four current global/watch enable/auto gates protect new submissions, including resumed reservations;
+same-key attachment and terminal reconciliation may continue while paused. Input/limits stay pinned.
+429 admission/runtime_unavailable retries persist exponential 60s→1h backoff without another admission
+debit. invalid_input/idempotency_conflict becomes failed only after same-key lookup confirms null;
+unknown/lookup failure never authorizes automatic creation. Each run’s failure is isolated so source
+checks and other reconciliation can continue. An outdated seed baseline beyond freshness_days cannot
+reserve a new run. See [worker](<../build/src/maintenance/service.ts>) and
+[reservation/statistics transactions](<../build/src/maintenance/repository.ts>).
 
 ### Owner-confirmed format-result recovery
 
@@ -187,6 +242,8 @@ result is not silently published. Duplicate candidates only flag matching titles
 contexts/versions are not automatically fuzzy-merged. Explicit geography context does not fan out
 research coverage to children. Approval preserves an immutable public-only version snapshot and
 replaces that watch's active public copy; it is not approval of all private tasks or a legal opinion.
+The same privacy-checked approval publishes the approved result’s `scope` as `public_scope` and
+its `as_of` as publication `as_of`, including these in the public-only version snapshot.
 
 Managed-publication metadata includes `watch_id`, `version`, `reviewed_at`,
 `last_source_check_at`, `last_source_change_at`, `freshness`, `validity` and a notice.

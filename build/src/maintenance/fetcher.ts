@@ -30,24 +30,59 @@ export interface InspectSourceOptions {
   fetch_impl?: SourceRequestTransport;
 }
 export type FetchErrorCode = 'INVALID_OPTIONS' | 'INVALID_URL' | 'UNSAFE_URL' | 'DOMAIN_NOT_ALLOWED' |
-  'DNS_ERROR' | 'UNSAFE_DNS' | 'NETWORK_ERROR' | 'TIMEOUT' | 'REDIRECT_LIMIT' | 'INVALID_REDIRECT' |
+  'DNS_ERROR' | 'UNSAFE_DNS' | 'NETWORK_ERROR' | 'TLS_ERROR' | 'TLS_CERTIFICATE_ERROR' | 'TIMEOUT' | 'REDIRECT_LIMIT' | 'INVALID_REDIRECT' |
   'INVALID_RESPONSE' | 'UNSUPPORTED_CONTENT_TYPE' | 'UNSUPPORTED_ENCODING' | 'BODY_TOO_LARGE' |
   'INVALID_PDF' | 'UNSUPPORTED_CHARSET' | 'DECODE_ERROR' | 'HTML_LIMIT';
 const MESSAGES: Record<FetchErrorCode, string> = {
   INVALID_OPTIONS: 'Invalid bounded source options', INVALID_URL: 'Invalid bounded HTTP(S) URL',
   UNSAFE_URL: 'Unsafe source URL refused', DOMAIN_NOT_ALLOWED: 'Source hostname is not allowed',
   DNS_ERROR: 'Source DNS lookup failed', UNSAFE_DNS: 'Source DNS contains non-public or unsupported addresses',
-  NETWORK_ERROR: 'Source request failed', TIMEOUT: 'Source inspection deadline exceeded',
+  NETWORK_ERROR: 'Source request failed', TLS_ERROR: 'Source TLS negotiation failed', TLS_CERTIFICATE_ERROR: 'Source TLS certificate verification failed',
+  TIMEOUT: 'Source inspection deadline exceeded',
   REDIRECT_LIMIT: 'Source redirect limit exceeded', INVALID_REDIRECT: 'Invalid source redirect',
   INVALID_RESPONSE: 'Invalid source response', UNSUPPORTED_CONTENT_TYPE: 'Unsupported source content type',
   UNSUPPORTED_ENCODING: 'Compressed source responses are not accepted', BODY_TOO_LARGE: 'Source exceeds byte limit',
   INVALID_PDF: 'Source has no PDF signature', UNSUPPORTED_CHARSET: 'Unsupported source charset',
   DECODE_ERROR: 'Source text could not be decoded', HTML_LIMIT: 'Source HTML exceeds parsing complexity limit',
 };
-/** Stable code and safe message only; never attaches network errors, URLs, bodies or credentials. */
+export type TlsFailure = 'certificate' | 'handshake' | 'bad_ec_point';
+/** Fixed codes/classification only; never attaches raw errors, causes, URLs, IPs or credentials. */
 export class KnownFetchError extends Error {
   readonly code: FetchErrorCode;
-  constructor(code: FetchErrorCode) { super(MESSAGES[code]); this.name = 'KnownFetchError'; this.code = code; }
+  readonly tls_failure: TlsFailure | null;
+  constructor(code: FetchErrorCode, tlsFailure: TlsFailure | null = null) {
+    super(MESSAGES[code]); this.name = 'KnownFetchError'; this.code = code;
+    this.tls_failure = code === 'TLS_CERTIFICATE_ERROR' ? 'certificate' : code === 'TLS_ERROR' ? tlsFailure : null;
+  }
+}
+const TLS_CERTIFICATE_CODES = new Set([
+  'CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID', 'CERT_REVOKED', 'CERT_SIGNATURE_FAILURE',
+  'CERT_UNTRUSTED', 'CERT_REJECTED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN',
+  'UNABLE_TO_GET_ISSUER_CERT', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'UNABLE_TO_DECODE_ISSUER_PUBLIC_KEY', 'ERROR_IN_CERT_NOT_BEFORE_FIELD', 'ERROR_IN_CERT_NOT_AFTER_FIELD',
+  'CERT_CHAIN_TOO_LONG', 'INVALID_CA', 'PATH_LENGTH_EXCEEDED', 'INVALID_PURPOSE',
+  'HOSTNAME_MISMATCH', 'EMAIL_MISMATCH', 'IP_ADDRESS_MISMATCH', 'EE_KEY_TOO_SMALL', 'CA_KEY_TOO_SMALL',
+  'CA_MD_TOO_WEAK', 'ERR_TLS_CERT_ALTNAME_INVALID', 'ERR_TLS_CERT_SIGNATURE_ALGORITHM_UNSUPPORTED',
+]);
+function tlsFailure(error: unknown): TlsFailure | null {
+  // Never retain raw TLS messages/certificates. Node may wrap this exact local OpenSSL code in EPROTO.
+  let code: unknown;
+  try { code = error && typeof error === 'object' ? (error as NodeJS.ErrnoException).code : undefined; } catch { return null; }
+  if (typeof code !== 'string' || code.length > 128) return null;
+  if (TLS_CERTIFICATE_CODES.has(code)) return 'certificate';
+  if (code === 'ERR_SSL_BAD_ECPOINT') return 'bad_ec_point';
+  if(code==='EPROTO'){
+    let message:unknown;try{message=(error as Error).message;}catch{return null;}
+    // Exact library/function/numeric marker observed on the authorized Ubuntu Node host; not a word match.
+    if(typeof message==='string'&&message.length<=2048&&message.includes(':error:0A000132:SSL routines:tls_process_ske_ecdhe:bad ecpoint:'))return 'bad_ec_point';
+  }
+  return /^(?:ERR_TLS_|ERR_SSL_)[A-Z0-9_]{1,96}$/.test(code) ? 'handshake' : null;
+}
+function requestFailure(error: unknown, url: URL, signal: AbortSignal): KnownFetchError {
+  if (signal.aborted) return new KnownFetchError('TIMEOUT');
+  const failure = url.protocol === 'https:' ? tlsFailure(error) : null;
+  if (failure === 'certificate') return new KnownFetchError('TLS_CERTIFICATE_ERROR');
+  return failure ? new KnownFetchError('TLS_ERROR', failure) : new KnownFetchError('NETWORK_ERROR');
 }
 const SPECIAL_HOST = /(?:^|\.)(?:localhost|local|internal|lan|home|test|invalid|onion)$/i;
 const MIME_TYPES = new Set(['text/html', 'application/xhtml+xml', 'text/plain', 'application/pdf']);
@@ -132,7 +167,7 @@ async function resolveAddress(url: URL, resolver: SourceResolver, signal: AbortS
   const first = records.find(record=>record.family===4) ?? records[0]!; return Object.freeze({ address: first.address, family: first.family });
 }
 const nativeRequest: SourceRequestTransport = (url, options, callback) => (url.protocol === 'https:' ? https : http).request(url, options, callback);
-async function requestSource(url: URL, address: LookupAddress, headers: Record<string, string>, request: SourceRequestTransport, signal: AbortSignal): Promise<IncomingMessage> {
+async function requestSourceAttempt(url: URL, address: LookupAddress, headers: Record<string, string>, request: SourceRequestTransport, signal: AbortSignal, ecdhCurve?: 'prime256v1'): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     let settled = false; let req: ClientRequest | undefined;
     const fail = (error: KnownFetchError) => {
@@ -144,8 +179,9 @@ async function requestSource(url: URL, address: LookupAddress, headers: Record<s
     signal.addEventListener('abort', abort, { once: true });
     try {
       req = request(url, {
-        method: 'GET', signal, agent: false, rejectUnauthorized: true,
+        method: 'GET', signal, agent: false, rejectUnauthorized: true, minVersion: 'TLSv1.2',
         servername: url.protocol === 'https:' ? url.hostname : undefined,
+        ...(ecdhCurve ? { ecdhCurve } : {}),
         maxHeaderSize: 32 * 1024, headers,
         lookup: ((_host: string, opts: { all?: boolean } | number, cb: (...args: any[]) => void) => {
           if (typeof opts === 'object' && opts?.all) cb(null, [address]);
@@ -155,10 +191,23 @@ async function requestSource(url: URL, address: LookupAddress, headers: Record<s
         if (settled || signal.aborted) { response.destroy(); return; }
         settled = true; signal.removeEventListener('abort', abort); resolve(response);
       });
-      req.once('error', () => fail(new KnownFetchError(signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR')));
+      req.once('error', error => fail(requestFailure(error, url, signal)));
       req.end();
-    } catch { fail(new KnownFetchError('NETWORK_ERROR')); }
+    } catch (error) { fail(requestFailure(error, url, signal)); }
   });
+}
+interface TlsRetryBudget { used: boolean }
+async function requestSource(url: URL, address: LookupAddress, headers: Record<string, string>, request: SourceRequestTransport, signal: AbortSignal, retry: TlsRetryBudget): Promise<IncomingMessage> {
+  try { return await requestSourceAttempt(url, address, headers, request, signal); }
+  catch (error) {
+    // Ubuntu/OpenSSL evidence: only this failure recovered with strict-cert P-256.
+    // One fresh connection per inspection, not per redirect; same public pinned IP and deadline.
+    // No certificate, cipher, protocol-version, HTTP or generic-network fallback.
+    if (url.protocol !== 'https:' || signal.aborted || retry.used || !(error instanceof KnownFetchError) ||
+      error.code !== 'TLS_ERROR' || error.tls_failure !== 'bad_ec_point') throw error;
+    retry.used = true;
+    return requestSourceAttempt(url, address, headers, request, signal, 'prime256v1');
+  }
 }
 async function readBody(response: IncomingMessage, maxBytes: number, signal: AbortSignal): Promise<Buffer> {
   const declared = response.headers['content-length'];
@@ -322,14 +371,14 @@ export async function inspectSource(input: string, options: InspectSourceOptions
     (options.request_transport as unknown) === globalThis.fetch) throw new KnownFetchError('INVALID_OPTIONS');
   const requested = sourceUrl(input, domains); const resolver = options.resolver ?? lookup;
   const transport = options.request_transport ?? options.fetch_impl ?? nativeRequest;
-  const controller = new AbortController(); const signal = controller.signal;
+  const controller = new AbortController(); const signal = controller.signal; const tlsRetry: TlsRetryBudget = { used: false };
   const timer = setTimeout(() => controller.abort(), timeout); let url = requested;
   try {
     for (let hop = 0; ; hop++) {
       const address = await resolveAddress(url, resolver, signal);
       const headers: Record<string, string> = { Accept: 'text/html,application/xhtml+xml,text/plain,application/pdf', 'Accept-Encoding': 'identity', 'User-Agent': 'PolicyHarness-Maintenance/1.0', Connection: 'close' };
       if (url.origin === requested.origin) { if (etag) headers['If-None-Match'] = etag; if (modified) headers['If-Modified-Since'] = modified; }
-      const response = await requestSource(url, address, headers, transport, signal);
+      const response = await requestSource(url, address, headers, transport, signal, tlsRetry);
       try {
         const status = response.statusCode ?? 0;
         if (!Number.isInteger(status) || status < 100 || status > 599) throw new KnownFetchError('INVALID_RESPONSE');

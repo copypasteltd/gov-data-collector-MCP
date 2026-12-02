@@ -20,7 +20,10 @@ there is **no new username/password account system, OAuth or organization/RBAC p
 [Startup](<../build/src/main.ts>) loads config, migrates schema, takes the PostgreSQL runtime advisory
 lock, recovers research by observation, starts the application maintenance worker, then listens.
 The lock connection uses one pool slot (default pool 8, minimum 2). Migrations have a separate
-transaction lock/version ledger; maintenance tables are part of schema migration 4.
+transaction lock/version ledger; maintenance tables were introduced in schema migration 4. R2 adds
+**append-only migration 5** for nullable publication scope/as_of, read-only window-assessment SQL and
+durable submission-retry/input state. Migrations 1–4 remain immutable; there is no JSON backfill that
+turns private scope into confirmed public scope or rewrites stored window evidence.
 
 PostgreSQL is authoritative for research, replies, events, cursors, results/publications, geography,
 maintenance watches/sources/revisions, run reservations, UTC daily budgets, reviews, audit records
@@ -87,6 +90,26 @@ do not bypass that cooldown. Reported live UTC 240-check/2-admission day limits 
 restart; these observed deployment limits are not the safe 120-check/auto=false package defaults.
 These admission limits are **not token quotas, fee caps or proof of confirmed native termination**.
 
+### Reserved-run recovery and retry (r2)
+
+A restart is not permission to submit a reserved task. New submission checks all four current gates:
+global enabled, global auto_research, live watch enabled and live watch auto_research. Pinned historical
+watch flags cannot override a pause. Same-owner/same-key accepted research can still attach, and
+already-submitted terminal work can reconcile, even while switches are off or the run is backing off.
+
+The full StartInput, including objective, region, seeds, idempotency key and limits, is pinned in PG;
+changed runtime limits/watch configuration cannot mutate an existing key’s input. Admission-limited
+AppError 429 and runtime_unavailable persist `attempt_count`, `next_attempt_at`, `submission_error`
+with exponential delay starting at 60 seconds and capped at one hour. Recovery/retry never consumes a
+second admission budget. invalid_input/idempotency_conflict becomes failed only after lookup confirms
+no accepted research for the original key. Lookup/ack uncertainty or submission_unknown retains the
+reservation for reconciliation and **never automatically creates again**. A per-run error does not
+abort the other run reconciliations or enabled source checks.
+
+New reservation requires healthy, checked seed baselines within that watch’s freshness_days. Old
+2xx/304 and a retained hash alone are insufficient when last_checked_at is stale; missing checks
+remain gaps. Existing accepted work is not retroactively erased.
+
 ## Source checks, versions and honest status
 
 [The checker](<../build/src/maintenance/fetcher.ts>) issues bounded GETs with ETag/Last-Modified
@@ -102,6 +125,17 @@ redirects, body/time/type/encoding limits and TLS failures are refused. HTML is 
 executed. Challenge pages are recorded, not bypassed. Discovery is bounded, not a site-wide crawl.
 Failures back off and retain safe error codes; no credentials, login,申报 or external writes are used.
 
+Source HTTPS always verifies the certificate/hostname (`rejectUnauthorized:true`) and requires at
+least TLS1.2. Only `ERR_SSL_BAD_ECPOINT`, or `EPROTO` with a ≤2048-character local error containing
+the exact `:error:0A000132:SSL routines:tls_process_ske_ecdhe:bad ecpoint:` marker, permits **one**
+prime256v1 compatibility retry, keeping
+the same validated/pinned IP and original deadline (20 seconds by default). The entire redirect chain
+shares that single retry budget; redirects still undergo URL/DNS checks. Certificate failure, other
+TLS failures and generic network errors receive no compatibility retry. No certificate/hostname/cipher
+weakening or HTTP fallback is introduced. This source-client compatibility is unrelated to serving
+HTTPS/Cloudflare/external ingress; a successful forced-curve diagnostic is not proof that the ordinary
+fetcher path has passed a live end-to-end test.
+
 `#/maintenance` is public **read-only** state, watch list and changes. Reading it creates no check or research.
 The owner console includes source failure metadata and source URLs so failed checks can be reconciled.
 Last-cycle time is not every-source success; aggregate latest-check time is not full-scope coverage.
@@ -114,6 +148,17 @@ last source check/change, `freshness` and `validity`. The states are `current_re
 `source_changed` and `sources_unavailable`. Unmanaged copies need not have a maintenance status.
 **Freshness ≠ legal validity**: current_review remains `unassessed`; other states request review, not a
 repeal determination. An inaccessible source is not absence of policy; a changed page is not repeal.
+
+### Read-time windows, not rewritten evidence (r2)
+
+Public SQL and JS detail/private reads apply the same [window assessment contract](<api.md>).
+Recorded closed/unknown/not_applicable never reopen. Only valid, ordered same-kind day/day or
+known-offset timestamp/timestamp boundaries project upcoming→open→closed; day boundaries use fixed
+Asia/Shanghai UTC+08:00 and include the full last day. Missing/partial/mixed/invalid dates do not
+become invented days. A null start with a complete expired end permits conservative closed only.
+The API/detail/copy retains recorded_status, assessed_at, assessment_basis, timezone and the notice.
+Assessed_at is a calendar-read time, not a fresh source inspection. Stored window/publication JSON
+stays immutable; closed applications do not imply policy repeal or lost legal effect.
 
 ## Format validation and confirmed result recovery
 
@@ -167,6 +212,11 @@ public history exposure, not the retained audit/version records. Check the [rout
 actual payloads. The ordinary publication route rejects maintenance-run publication to prevent
 bypassing review. Ordinary MCP-client private tasks remain private and **never auto-publish**; their
 owner can still explicitly publish/withdraw via the original route after reviewing privacy.
+Ordinary POST accepts optional explicit `public_scope`/`as_of`; it does not copy a private result’s
+scope automatically. Omission preserves prior confirmed fields or null for a new publication; null
+means not separately confirmed for public release, never comprehensive search. R2 does not backfill
+old public scope. Privacy-checked managed review explicitly publishes the approved result’s scope
+and as_of into separate publication columns and its public-only version snapshot.
 
 ## Observe without accidentally creating work
 
@@ -177,6 +227,13 @@ owner can still explicitly publish/withdraw via the original route after reviewi
 - `research_list` and `research_get`: find existing private work and poll status/events/result separately.
 - A disconnect ends only that response. One logical start/reply uses one unique idempotency key;
   retry only the same payload with that key. Do not repeat start to poll or invent replacement work.
+
+Both public/admin maintenance APIs expose actual `usage` (`day`, `checks`, `research`, remaining
+counts, `resets_at`) and `backlog` (`due_sources`, `never_checked_sources`, `leased_sources`,
+`paused_reserved_runs`, `eligible_reserved_runs`). These categories may overlap; do not add them to
+invent a queue total or deferred count. Missing fields are not zero. The UI distinguishes **等待下一周期**
+from stopped/paused, UTC budget exhaustion from failure, and **尚未检查** from checked-but-unavailable.
+A scheduled next-cycle time is not a promise that a source or model task will finish then.
 
 ## Cancellation, shutdown and lock loss
 

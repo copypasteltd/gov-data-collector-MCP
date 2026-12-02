@@ -1,5 +1,6 @@
 import { AppError } from './errors.js';
-import { policyQuery } from './validation.js';
+import { policyQuery, sourceText, dateValue } from './validation.js';
+import { deriveWindow } from './window-assessment.js';
 import type { Evidence, Page, Policy, PolicyListItem, PolicyQuery, Principal, Publication } from './types.js';
 import type { Repository } from '../storage/repository.js';
 import type { MaintenanceRepository } from '../maintenance/repository.js';
@@ -18,14 +19,15 @@ function withTopLevelEvidence(policy: Policy, evidence: Evidence[]): Policy {
   return { ...policy, evidence: [...combined.values()] };
 }
 export class PolicyService {
-  constructor(private readonly repository: Repository, private readonly maintenance?: MaintenanceRepository) {}
+  constructor(private readonly repository: Repository, private readonly maintenance?: MaintenanceRepository, private readonly clock:()=>Date=()=>new Date()) {}
   async search(principal: Principal | null, input: unknown): Promise<Page<PolicyListItem>> {
     const q = policyQuery(input);
     if (q.collection !== 'research') { const page = await this.repository.searchPublic(q); return this.withMaintenance(page); }
     if (!principal || !q.research_id) throw new AppError('not_found', '需要当前用户的研究任务。', 404);
     const task = await this.repository.getResearch(principal.user_id, q.research_id);
     if (!task.result) throw new AppError('not_ready', '该任务尚无结构化结果。', 409);
-    const selected = task.result.policies.filter(p => matches(p, q));
+    const at=this.clock();
+    const selected = task.result.policies.map(policy=>({...policy,window:deriveWindow(policy.window,at)})).filter(p => matches(p, q));
     const offset = q.offset ?? 0, limit = q.limit ?? 20;
     return { items: selected.slice(offset, offset + limit).map(p => policySummary(p, task.result!.origin)), total: selected.length, limit, offset, next_offset: offset + limit < selected.length ? offset + limit : null };
   }
@@ -35,7 +37,7 @@ export class PolicyService {
       const task = await this.repository.getResearch(principal.user_id, researchId);
       const policy = task.result?.policies.find(p => p.policy_id === policyId);
       if (!policy || !task.result) throw new AppError(task.result ? 'not_found' : 'not_ready', task.result ? '事项不存在。' : '研究结果尚未就绪。', task.result ? 404 : 409);
-      return { policy: withTopLevelEvidence(policy, task.result.evidence), origin: task.result.origin, review_note: task.result.review_note, partial: task.result.partial, research_gaps: task.result.gaps };
+      return { policy: {...withTopLevelEvidence(policy, task.result.evidence),window:deriveWindow(policy.window,this.clock())}, origin: task.result.origin, review_note: task.result.review_note, partial: task.result.partial, research_gaps: task.result.gaps };
     }
     const found = await this.repository.getPublicPolicyById(policyId);
     return this.publicView(found.publication, found.policy);
@@ -57,10 +59,11 @@ export class PolicyService {
   }
   private async publicView(publication: Publication, policy: Policy) {
     const maintenance = this.maintenance ? (await this.maintenance.publicationStatus([publication.public_id]))[publication.public_id]??null : null;
-    return { maintenance, public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, research_gaps: publication.gaps, review_note: publication.review_note, policy: withTopLevelEvidence(policy, publication.evidence) };
+    return {public_scope:publication.public_scope??null,as_of:publication.as_of??null,scope_notice:publication.public_scope?'公开范围经拥有者确认；未覆盖部分不作穷尽声明。':'该副本未单独确认公开研究范围；不能据此推定已全面检索。',maintenance, public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, research_gaps: publication.gaps, review_note: publication.review_note, policy: {...withTopLevelEvidence(policy, publication.evidence),window:deriveWindow(policy.window,this.clock())} };
   }
-  async publish(principal: Principal, researchId: string, title?: string) {
-    const publication = await this.repository.publishResearch(principal.user_id, researchId, title);
+  async publish(principal: Principal, researchId: string, title?: string, publicContext?:{public_scope?:unknown;as_of?:unknown}) {
+    const context=publicContext?{...(publicContext.public_scope!==undefined?{public_scope:publicContext.public_scope===null?null:sourceText(publicContext.public_scope,'public_scope',20000,true)}:{}),...(publicContext.as_of!==undefined?{as_of:dateValue(publicContext.as_of,'as_of')}:{})}:undefined;
+    const publication = await this.repository.publishResearch(principal.user_id, researchId, title,context);
     return { public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, policy_count: publication.policies.length };
   }
   async unpublish(principal: Principal, researchId: string) { return { removed: await this.repository.unpublishResearch(principal.user_id, researchId) }; }

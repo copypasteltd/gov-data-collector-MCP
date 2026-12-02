@@ -152,6 +152,25 @@ describe('Maintenance / isolated opt-in REAL PostgreSQL',{concurrency:false,skip
     s=(await sources(w))[0];assert.equal(s.etag,'"A"');assert.equal(s.content_sha256,hash('a'));
   });
 
+  it('refuses a stale healthy seed until a fresh inspection rebuilds its admissible basis',async t=>{
+    const w=await watch(t,'stale-seed',{freshness_days:2});await inspect(w);
+    await sql.query("UPDATE maintenance_sources SET last_checked_at=now()-interval '3 days' WHERE watch_id=$1",[w.watch_id]);
+    assert.equal(await store.reserveRun(await config()),null);await inspect(w);const reserved=await store.reserveRun(await config());assert.equal(reserved?.watch.watch_id,w.watch_id);
+  });
+
+  it('persists exponential submission backoff and pinned limits across restart without another UTC debit',async t=>{
+    const w=await watch(t,'retry-accounting');await inspect(w);const cfg=await config({research_max_runtime_seconds:60,research_max_turns:2}),d=await daily();
+    const reserved=await store.reserveRun(cfg);assert.equal(reserved.watch.watch_id,w.watch_id);const pinned=reserved.run.run_input;
+    assert.deepEqual(pinned.limits,{max_runtime_seconds:60,max_turns:2});await store.deferSubmission(reserved.run.run_id,'admission_limited');
+    const restarted=new MaintenanceRepository(repository),get=async()=>(await restarted.pendingRuns()).find(p=>p.run.run_id===reserved.run.run_id);
+    let p=await get();assert.equal(p.run.attempt_count,1);assert.equal(p.run.submission_error,'admission_limited');assert.deepEqual(p.run.run_input,pinned);
+    const remaining=await one('SELECT extract(epoch FROM next_attempt_at-now()) seconds FROM maintenance_runs WHERE run_id=$1',[reserved.run.run_id]);assert.ok(Number(remaining.seconds)>40&&Number(remaining.seconds)<=60);
+    for(let n=0;n<8;n++)await restarted.deferSubmission(reserved.run.run_id,'runtime_unavailable');p=await get();assert.equal(p.run.attempt_count,9);assert.equal((await daily()).research,d.research+1);
+    const capped=await one('SELECT extract(epoch FROM next_attempt_at-now()) seconds FROM maintenance_runs WHERE run_id=$1',[reserved.run.run_id]);assert.ok(Number(capped.seconds)>3500&&Number(capped.seconds)<=3600);
+    await store.setWatchEnabled(w.watch_id,false);p=await get();assert.equal(p.live_flags.enabled,false);assert.equal(p.watch.enabled,true);assert.deepEqual(p.run.run_input,pinned);
+    const status=await store.publicStatus(cfg);assert.equal(status.usage.research,(await daily()).research);assert.ok(status.backlog.paused_reserved_runs>=1);assert.ok(status.usage.resets_at);
+  });
+
   it('requires healthy initial dirty basis and atomically reserves once with research/pending budgets and recoverable fixed key',async t=>{
     const w=await watch(t,'reservation');assert.equal(await store.reserveRun(await config()),null);await inspect(w);assert.equal((await storedWatch(w)).dirty,true);
     const d=await daily();assert.equal(await store.reserveRun(await config({max_pending_reviews:0})),null);assert.equal(await store.reserveRun(await config({max_research_per_day:d.research})),null);
@@ -184,7 +203,7 @@ describe('Maintenance / isolated opt-in REAL PostgreSQL',{concurrency:false,skip
     await repository.updateResearch(p.r.research_id,{result:{...p.payload,summary:'tampered'}},['completed']);await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_state'));
     await repository.updateResearch(p.r.research_id,{result:p.payload},['completed']);await inspect(p.w,{content_sha256:hash('c')});
     await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_input'));assert.equal((await store.getReview(p.review.review_id)).status,'pending');
-    const approved=await store.approveReview(p.review.review_id,{...approval,acknowledge_source_change:true},principal);assert.equal(approved.version,1);
+    const approved=await store.approveReview(p.review.review_id,{...approval,acknowledge_source_change:true},principal);assert.equal(approved.version,1);assert.equal(approved.publication.public_scope,p.payload.scope);assert.equal(approved.publication.as_of,p.payload.as_of);const history=await store.publicationHistory(approved.publication.public_id);assert.equal(history[0].publication.public_scope,p.payload.scope);noPrivate(history,[p.payload.summary,p.w.objective]);
     assert.equal(Number((await one('SELECT count(*) n FROM geo_policy_links WHERE public_id=$1 AND area_id=$2',[approved.publication.public_id,p.w.area_id])).n),1);await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_state'));
   });
 

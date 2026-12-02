@@ -543,7 +543,9 @@ summary { min-height: 44px; padding: 9px 0; cursor: pointer; color: var(--teal-s
 .maintenance-page h3 { font-size: 19px; }
 .maintenance-toolbar { margin: 0 0 12px; }
 .maintenance-status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0; gap: 16px; }
-.maintenance-status > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.maintenance-status > div { min-width: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.maintenance-health { margin-top: 18px; }
+.window-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .maintenance-status dt { color: var(--muted); font-size: 12px; }
 .maintenance-status dd { margin: 5px 0 0; color: var(--ink-strong); font-weight: 700; font-size: 15px; }
 .maintenance-badge { display: inline-flex; align-items: center; padding: 4px 9px; margin: 4px 5px 4px 0; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--teal-strong); background: var(--teal-soft); font-size: 12px; line-height: 1.5; }

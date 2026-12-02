@@ -151,7 +151,18 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 条件、例外、申报窗口和原文引用。拥有者使用 **POST /api/research/{research_id}/publication**
 并传 `{"confirm_public":true,"title":"审核后的公开标题"}` 发布；同一路径 **DELETE** 撤回。
 发布不是第八个 MCP 工具。公开副本不含私人目标或会话事件，但结果正文/引用仍需隐私审阅。
+普通发布可显式传 `public_scope`、`as_of`，绝不自动复制私人研究 `scope`；旧公开范围为NULL表示
+“未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
+
+## 当前申报窗口（r2）
+
+检索与详情只读推算原 `open`/`upcoming` 窗口，不改写已存证据。有效、顺序正确的日/日或
+已知时区偏移的时间戳/时间戳：开始前upcoming，含截止时点为open，之后closed；日期采用固定
+UTC+08:00（`Asia/Shanghai`）。年/月、混精度、非法日期和未知偏移不编造成某日。缺start只有
+完整end已过时可保守关闭，不补start；其余缺失unknown。原 `closed`、`unknown`、`not_applicable` 不重开。
+API保留 `recorded_status`、`assessed_at`、`assessment_basis`、`timezone` 和提示；筛选、summary、facets
+使用同一快照。复制详情也带记录状态与 **日历推算≠实时受理≠政策效力**说明。见[API](<docs/api.md>)。
 
 ## 持续维护：七步闭环
 
@@ -169,6 +180,13 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 经过显式配置的部署可以在获授权范围内持续提供有界每日服务；这是应用worker，不是Harness持久goal或schedule工具任务。
 每个任务配纯格式校验器；格式失败不静默接收。仅拥有者可显式确认重收录，且须已有真实原生completed/wait
 证据，不重发研究prompt。配置、停止与复核见[运维](<docs/operations.md>)及[API](<docs/api.md>)。
+
+r2在新提交（包括reserved恢复）前检查全局enabled/auto及主题当前enabled/auto四道门；已受理同key仍可
+关联和终态对账。完整输入含limits已pin入PG；429/runtime_unavailable按60秒起、倍增至1小时持久退避，
+unknown绝不自动重建，原受理预算不重扣。种子last_checked超过freshness_days不会新reserve。
+公开/admin只展示API真实usage/backlog，缺失不是零；等待下一周期、UTC预算耗尽与尚未检查分别显示。
+来源HTTPS严格验链、最低TLS1.2；已知特定EC握手兼容重试同IP、同deadline且全重定向最多一次，
+不对证书/普通网络错误重试、不降级HTTP，也不代表服务已部署HTTPS。见[运维](<docs/operations.md>)。
 
 ## 广东数据覆盖与非覆盖
 
@@ -215,10 +233,13 @@ node deploy/guangdong/import_system_content.mjs \
 
 ## 验证与文档导航
 
-主集成验证报告 **97项DB-free、9项隔离维护PostgreSQL通过**（含ETag回滚），文档作者未重跑。
+r2主集成已报告 **151项DB-free通过**；隔离真PG为 **3项公开服务（含240组JS/SQL窗口对照）+
+15项核心+11项维护=29项通过**。原服务已迁移第5版并保留预算，14项桌面/手机范围、窗口、凭据与撤下检查及严格TLS实读通过。
+新零URL私有研究自主完成，**27/27引文独立对照匹配**；保持partial和未知统一截止日期，未自动公开。
+原97项DB-free、9项维护PG（含ETag回滚）及以下真实操作均为上一轮历史证据，不累加冒充本轮。
 真实桌面/移动控制台已检查Key不入存储、编辑/保存/停用、新主题默认关闭、退出与显式确认。
 首次南沙增量成果 **67/67引用对照匹配**，通过拥有者复核后才形成受管版本1；仍为 **partial**，法定效力未知。
-这些有界观察不等于全需求通过或新安装自动可用；旧15PG/12geo/7content/PDF证据另列，不混为本轮。
+这些有界观察不等于全需求通过或新安装自动可用；旧12geo/7content/PDF证据另列，不混为本轮。
 独立非admin客户端已实测七工具、公开查询、管理/他人私有数据拒绝，以及含格式校验的一项真实私有研究完成且未公开。**CI执行前不称已绿**。见[测试](<docs/testing.md>)。
 
 | 指南 | 内容 |
