@@ -12,6 +12,19 @@ This project does not implement another agent reasoning loop or ship a national 
 > observations, methods, and verified policy conclusions are different layers. Installation and
 > passing unit tests do not establish that your research runtime is connected.
 
+## Hosted Skill and HTTPS ingress
+
+The same Web listener serves the site, Streamable HTTP MCP and public skill resources. The current
+deployment uses application port **38970**; the source default **8790** applies only to an unconfigured
+installation. PostgreSQL **38971** is not an HTTP upstream. See the [reverse-proxy guide](<docs/reverse-proxy.md>)
+for root-domain HTTPS forwarding and explicit server.public_base_url configuration.
+
+After deploying this revision, give a Chat the site URL `/skill.md` (307 to
+`/skills/policy-research-mcp/SKILL.md`). Its relative references, examples and client scripts are hosted
+on the same site, with a complete download at `/skills/policy-research-mcp.zip`. All resources are
+GET/HEAD-only, public documentation; private research still requires its existing service key.
+Reading the skill does not automatically connect a client or grant model access.
+
 ## Use the MCP with the complete skill
 
 The [policy-research-mcp skill](<skills/policy-research-mcp/SKILL.md>) provides a practical workflow,

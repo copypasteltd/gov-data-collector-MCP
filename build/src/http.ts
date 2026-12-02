@@ -12,6 +12,7 @@ import type { AreaService } from './domain/area-service.js';
 import type { Repository } from './storage/repository.js';
 import type { MaintenanceService } from './maintenance/service.js';
 import { handleMcp, toolDefinitions } from './mcp.js';
+import{servePublicSkill,PUBLIC_SKILL_CANONICAL}from'./public-skill.js';
 export interface ApplicationServices { config: AppConfig; repository: Repository; research: ResearchService; policies: PolicyService; areas?: AreaService; maintenance?: MaintenanceService }
 function json(res: ServerResponse, status: number, value: unknown): void {
   if (res.destroyed || res.writableEnded) return;
@@ -103,6 +104,7 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Referrer-Policy', 'same-origin');
       res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+      if(await servePublicSkill(req,res,config.webDir))return;
       const url = new URL(req.url ?? '/', 'http://application.local');
       const path = url.pathname;
       if (path.startsWith('/api/') || path==='/mcp') {
@@ -122,7 +124,7 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
       }
       if (path === '/api/service') {
         method(req, res, ['GET']);
-        json(res, 200, success({ name: '策源 · Policy Harness', version: '0.1.0', mcp_path: '/mcp', mcp_url: externalBase(config) + '/mcp', transport: 'streamable-http', runtime: research.runtimeInfo(), tools: toolDefinitions, origin: 'real', notes: ['当前服务已启动；运行时state区分未启动与原生SDK握手完成。真实研究结果仍需逐条核对原文与缺口。', '研究由独立DeepSeek Harness原生会话执行，不自建Agent。', '无公开内容时显示空库，不自动注入演示政策。', '应用提供内部HTTP，CF外部接入由运营者自行安排。'] })); return;
+        json(res, 200, success({ name: '策源 · Policy Harness', version: '0.1.0', mcp_path: '/mcp', mcp_url: externalBase(config) + '/mcp', skill_url:externalBase(config)+'/skill.md', skill_canonical_url:externalBase(config)+PUBLIC_SKILL_CANONICAL, skill_download_url:externalBase(config)+'/skills/policy-research-mcp.zip', transport: 'streamable-http', runtime: research.runtimeInfo(), tools: toolDefinitions, origin: 'real', notes: ['当前服务已启动；运行时state区分未启动与原生SDK握手完成。真实研究结果仍需逐条核对原文与缺口。', '研究由独立DeepSeek Harness原生会话执行，不自建Agent。', '无公开内容时显示空库，不自动注入演示政策。', '应用提供内部HTTP，CF外部接入由运营者自行安排。'] })); return;
       }
       if (path === '/api/health') { method(req, res, ['GET']); json(res, 200, success({...research.health(),maintenance:maintenance?.runtime()??null})); return; }
       if (path === '/api/areas/summary' || path === '/api/areas' || path.startsWith('/api/areas/')) {

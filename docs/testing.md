@@ -1,5 +1,18 @@
 # Testing and verification evidence
 
+## Same-site Skill HTTP resources
+
+The application regression passed **288** cases; ordinary **313** includes **25 PG skips**, not passes.
+Nine new real loopback HTTP cases cover exact GET/HEAD byte delivery, fixed 307 aliases, the complete
+19-member ZIP with CRC checks, method limits, raw traversal/encoding rejection, symlink refusal,
+missing resources and public documentation independent of private MCP authorization.
+Nineteen local browser checks passed, including actual matching ZIP downloads on desktop and 390px
+mobile. An independent Python ZIP reader verified every member against source and reran the 9 extracted
+client tests. No database, model or production mutations were performed by these checks.
+
+Production activation is pending the locked deployment credential vault; a production `/skill.md` 404
+was recorded before deployment. Public HTTPS/domain behavior is not inferred from local success.
+
 ## R13 — public version archive, exact history and selected report evidence
 
 The integration owner supplied these **completed** results for the deployed implementation. Evidence

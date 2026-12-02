@@ -7,6 +7,12 @@ Start with [getting started](<../docs/getting-started.md>) and [runtime setup](<
 The source-defined default is internal HTTP at **127.0.0.1:8790**, MCP at **/mcp**.
 No local configuration, credentials, native runtime installation, or production results are supplied.
 
+The build command also creates the curated public Skill resources and a deterministic ZIP under
+`web/skills/`, from the repository skill source. These generated artifacts stay untracked. A deployment
+that copies only this application directory must supply the complete skill source with
+`node scripts/build-public-skill.mjs --source /PATH/TO/policy-research-mcp` after compiling.
+The published routes expose only the fixed file list, not the surrounding filesystem.
+
 ## Source entry points
 
 | File | Responsibility |

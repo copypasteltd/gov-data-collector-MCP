@@ -23,6 +23,18 @@
 
 完成连接后让客户端初始化并列出工具，应出现：policy_search、policy_get、research_start、research_get、research_list、research_reply、research_cancel。客户端前缀可能不同，以实际列表为准。
 
+## 通过网站链接在Chat中使用
+
+同一Web服务公开提供 /skill.md（307至规范地址）、/skills/policy-research-mcp/SKILL.md、所有必要的相对支持资源，以及 /skills/policy-research-mcp.zip 完整包。使用你的真实域名替换示例：
+
+~~~text
+请读取 https://policy.example.com/skill.md 和必要的同站参考文档。
+按技能使用已连接的 https://policy.example.com/mcp，先查已有的人才补贴，
+列出条件、互斥、原文证据和未读材料，不启动新研究。
+~~~
+
+若客户端不跟随跳转，直接给 https://policy.example.com/skills/policy-research-mcp/SKILL.md。相对文档链接以规范地址为基准；ZIP保留同样的文件结构。域名根路径 /mcp 是该实例的连接候选，可用 /api/service 核对；连接和Key仍须由用户正确配置。只读网页不会自动让不支持MCP的Chat获得调用工具的能力。
+
 ## 在聊天中调用
 
 装好本技能后：

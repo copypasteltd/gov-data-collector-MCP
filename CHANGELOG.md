@@ -1,5 +1,11 @@
 # Changelog / 变更记录
 
+## Same-site Skill delivery and reverse-proxy guidance
+
+- Host the complete 19-file skill and deterministic ZIP on the existing Web listener. `/skill.md` and `/SKILL.md` redirect to a canonical entry that preserves relative reference links; all public resources allow GET/HEAD only.
+- Build only the curated resource list, reject unknown paths and symlinks, and serve scripts as inert text. Add explicit skill URLs to service metadata; private research authorization remains unchanged.
+- Use same-site Skill/quickstart/download links in the connection page. Document application port 38970, PostgreSQL port separation and explicit HTTPS public base configuration. Local real-HTTP tests passed; production deployment is separately verified and is not implied by local success.
+
 ## Complete policy-research MCP usage skill
 
 - Add a portable skill with connection instructions, actual seven-tool schemas, 18 validated examples, seven valuable use directions, evidence mapping, lifecycle recovery and public-history boundaries.

@@ -5,6 +5,21 @@ start with the [complete policy-research-mcp skill](<../skills/policy-research-m
 [quickstart](<../skills/policy-research-mcp/references/quickstart.md>). Skill instructions do not add tools,
 credentials, publication authority or model budget.
 
+## Public skill resources
+
+GET/HEAD `/skill.md` and `/SKILL.md` return a fixed 307 Location to
+`/skills/policy-research-mcp/SKILL.md`. The canonical entry and exactly 18 supporting files are
+served from a fixed allowlist; relative links stay within that skill directory. GET/HEAD
+`/skills/policy-research-mcp.zip` returns the complete 19-file package as an attachment.
+Markdown is inline UTF-8 text/markdown, scripts/YAML are text/plain and JSON is application/json.
+Responses include no-cache, nosniff and a restrictive document CSP. Unknown paths, traversal and
+symlink resources are not exposed. Other methods return 405; absent built files return 503/not_ready.
+
+Skill documentation is anonymous even when anonymous policy reads are disabled; it grants no private
+research access. `/api/service` adds `skill_url`, `skill_canonical_url` and `skill_download_url` alongside
+`mcp_url`; all use the explicit public base URL when configured. Forwarded headers are not trusted to
+select these addresses. The [HTTPS guide](<reverse-proxy.md>) explains port 38970 and root-domain ingress.
+
 ## R13 — public version directory and selected stored snapshots
 
 These new **GET-only** routes use the existing public-read policy and return **Cache-Control: no-store**.

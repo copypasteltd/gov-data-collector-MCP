@@ -58,6 +58,10 @@
 !/build/src/**
 !/build/web/
 !/build/web/**
+/build/web/skills/
+!/build/scripts/
+/build/scripts/*
+!/build/scripts/build-public-skill.mjs
 !/build/tests/
 !/build/tests/**
 !/build/config/

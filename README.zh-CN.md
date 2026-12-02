@@ -11,6 +11,17 @@
 > 干净安装的公开政策数为 **0**。行政名录、来源观察、研究方法与已核政策结论分层保存。
 > 安装依赖、编译成功或单元测试通过，不等于当前机器已经接通模型、搜索和真实研究。
 
+## 同站 Skill 与 HTTPS 反代
+
+当前部署应用端口为 **38970**，网页、`/mcp`与Skill共用它；**38971是PostgreSQL，不是反代目标**。
+源码默认8790不代表当前部署。域名根路径整站反代、公开基址和Nginx示例见
+[HTTPS反代与Chat使用说明](<docs/reverse-proxy.md>)。
+
+部署此版本后，可直接让Chat读取本站`/skill.md`；它会307跳转到
+`/skills/policy-research-mcp/SKILL.md`，相对参考文档、示例和脚本也由本站提供。
+完整包为`/skills/policy-research-mcp.zip`。Skill公开GET/HEAD不需要Key，私有研究仍保持原认证。
+读取Skill是取得用法，客户端仍须配置MCP连接和服务Key，不会自动获得工具或额度。
+
 ## 直接使用完整 MCP Skill
 
 [policy-research-mcp 完整技能](<skills/policy-research-mcp/SKILL.md>)包含接入、真实七工具契约、
