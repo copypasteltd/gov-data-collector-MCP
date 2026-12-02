@@ -1,5 +1,42 @@
 # Repository publication verification / 仓库发布验证
 
+## R13 — exact public-version archives and selected historical delivery
+
+The integration owner reports that the implementation is **deployed** and the following evidence is
+complete. R12/R11 and older records below remain historical with their original counts. No new DDL,
+MCP tool, model work, publication, quota or Cloudflare/TLS/download-limit relaxation is part of R13.
+
+| Gate | Actual result / explicit boundary |
+| --- | --- |
+| Application | **279 PASS**; ordinary **304** contains **25 PG skips**, not passes. Includes **1 new historical-report unit**. |
+| Real isolated PostgreSQL | **107 PASS** = **9 new public-version archive (including 1 real loopback HTTP case) + 13 discovery + 9 operations HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 5 archives + 5 public-service + 15 core**. |
+| Archive correctness | Real v1 approval/declaration → v2 replacement proves old live-detail 404, exact old window/quote/document/hash and no inherited declaration. Metadata cursor/400/404, unchanged tables/no private fields, withdrawal visibility, cross-series/demo/unmanaged 404, nested private key/bad SHA 409 and concurrent external COMMIT withdrawal all pass. In-flight established RR stays complete; the next request is 404. |
+| Real HTTP | Selected historical report bytes/headers, Content-Length, no-store, bad parameter 400, non-GET 405, anonymous-disabled 401 and ordinary-Key 200 pass; no admin role required. |
+| Browser, simulated API | **29 Playwright PASS**, all intercepted, no production writes. **12 fixture versions** prove paging/failure preservation/same-cursor retry/drift stop, withdrawn unknown, exact inert CRLF/script/model note, mismatch whole-body/copy/report refusal, selected report links, copy identity and both 390 px mobile views. Simulated downloads validate links only. |
+| Production GET-only | **52 PASS**, **0 production writes / 0 new model work / 0 new publication**. All **3 real managed series are v1-only**; production v2 is not invented. Original stored windows/quotes/hash/declarations and 3 real HTTP reports matched. |
+| Actual browser attachment | Edge really downloaded **41,405 bytes**; SHA-256 `461275099d32941f8a643f7eb733e6418ade376454fcca19ec12abd158357c5f` matches HTTP. This is separate from simulated report-link checks. |
+| Preserved production state | **5 public copies / 149 quotations**, declaration histories, candidates and usage unchanged; **2 unmanaged** targets get no invented version. **7 MCP tools**, schema **10**, actual UTC-day **441 checks / 4 research**, routine **2 research/day + 600 checks/day + pending 10**, and Cloudflare/TLS/download limits unchanged. |
+| Content v14 ledger | **Passed:** active v14, 19 principles, 17 workflow steps, 18 workstreams; all prior IDs, 5 administrative changes and 40 issues retained. |
+| Full independent backup/restore | **Passed:** schema 10, 11 research records, 5 public copies, 106 watches, 3 public versions, candidates 2 new / 2 admitted / 1 dismissed, original private revision/once flag, both declaration chains, 6 size observations and all 38 payload hashes / 2,845,171 bytes matched. Every public/version/candidate/parent/review/revision/declaration/source manifest and accounting 441 checks / 4 research matched; routine cap 2/day. |
+| Portable MCP skill | Official format validation, 18 examples against live schemas, 9 local client tests, 13 real read-only checks and unpacked-package validation passed. No model or write-tool call. Global registration was denied by the approval channel; portable source and complete ZIP remain available. |
+| Exact delivered-commit hosted CI | Check the workflow on the exact delivered commit; local and historical runs do not substitute. |
+
+The API directory is metadata-only descending keyset, limit **1–20**, default **10**, optional
+before_version **1–2147483647**, querying **limit + 1**. It is not 250 full snapshots sliced in a browser.
+Evidence-reference labels warn that **policy/package two-layer saved records may repeat the same quote**;
+counts are not unique citations. Strict snapshot/detail/report preserve the original public snapshot and
+canonical SHA, windows and model note; no current inspection or today-calendar substitution. All new
+routes are **GET / no-store**, share `repo.readPublicSnapshot` and require the same series' real current
+public copy. Current withdrawal hides every old/current archive and declaration history with 404,
+without proving retained history absent. Old live-detail 404 and legacy raw-history sanitizer/shape
+compatibility remain; no private/current fallback or claim of newly strict/paginated legacy history.
+
+The UI links from the current-detail declaration panel through `#/versions/:id` to actual policy
+references at `#/versions/:id/:policyId`. It always marks saved history, even if selected is current.
+Declaration version/hash/original approval time must match before any historical body/copy/report entry
+renders. Page failure retains known data as uncertain for same-cursor manual retry; pointer/total/cursor
+drift requires re-entry. Anonymous public calls omit Authorization.
+
 ## R12 — current-candidate admission and read-only diagnostics
 
 Schema remains **10**. No DDL, new endpoint, seven-tool MCP change, model work or quota increase.

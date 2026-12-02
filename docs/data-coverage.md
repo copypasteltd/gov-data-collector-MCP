@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v13.json
+  data/guangdong/system-content/gd-methods-20261202-v14.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -102,12 +102,18 @@ and owner-filtered review history. The 34 browser checks with simulated APIs, 39
 checks and independent restore are distinct evidence layers; no real model supplement was started.
 All earlier IDs and administrative changes remain: 17 principles, 15 workflow steps, 16 workstreams,
 5 unchanged changes and 40 issues. Data and legal unknowns are not closed by operations acceptance.
-The [current candidate-gates revision](<../build/data/guangdong/system-content/gd-methods-20261202-v13.json>)
+The [frozen candidate-gates revision](<../build/data/guangdong/system-content/gd-methods-20261202-v13.json>)
 records current parent/seed/term authorization, distinct manual/automatic admission advice and
 conditional budget waits. Independent PostgreSQL regressions, 30 browser checks with simulated APIs,
 40 production GET-only checks and a complete restore verified the change without admitting any
 production candidate or starting model work. It retains all previous IDs and administrative changes:
 18 principles, 16 workflow steps, 17 workstreams and 40 issues.
+The [current public-history and MCP-usage revision](<../build/data/guangdong/system-content/gd-methods-20261202-v14.json>)
+adds bounded public-version reading, exact selected-snapshot reports and a complete portable
+[seven-tool usage skill](<../skills/policy-research-mcp/SKILL.md>). Independent restore, 29 browser fixture
+checks and 52 production reads passed; skill examples and the client were tested against real read-only
+MCP calls. All prior IDs and 5 administrative changes remain: 19 principles, 17 workflow steps,
+18 workstreams and 40 issues. These operational proofs do not close policy/legal coverage gaps.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.

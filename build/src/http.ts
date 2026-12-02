@@ -145,6 +145,10 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         if (!maintenance) throw new AppError('not_ready','持续维护尚未配置。',503);
         json(res,200,success(path.endsWith('/changes') ? {items:await maintenance.store.listChanges(queryInt(url.searchParams.get('limit'),'limit',30,1,100))} : await maintenance.status()));return;
       }
+      const versionsPath=new RegExp('^/api/publications/([^/]+)/versions$').exec(path);
+      if(versionsPath){method(req,res,['GET']);if(!config.anonymousPublicRead)requirePrincipal(principalFromRequest(req,config));json(res,200,success(await policies.publicVersions(pathId(versionsPath[1]!,'public_id'),{limit:queryInt(url.searchParams.get('limit'),'limit',10,1,20),...(url.searchParams.has('before_version')?{before_version:queryInt(url.searchParams.get('before_version'),'before_version',1,1,2147483647)}:{})})));return;}
+      const snapshotPath=new RegExp('^/api/publications/([^/]+)/snapshot(/policies/([^/]+)(/report)?)?$').exec(path);
+      if(snapshotPath){method(req,res,['GET']);if(!config.anonymousPublicRead)requirePrincipal(principalFromRequest(req,config));const publicId=pathId(snapshotPath[1]!,'public_id');if(!snapshotPath[3]){json(res,200,success(await policies.publicSnapshot(publicId)));return;}const policyId=pathId(snapshotPath[3],'policy_id');if(snapshotPath[4]){const result=await policies.archivedReport(publicId,policyId);markdown(res,result.report,'policy-snapshot-'+publicId+'-'+policyId+'.md');return;}json(res,200,success(await policies.archivedDetail(publicId,policyId)));return;}
       const historyPath = new RegExp('^/api/publications/([^/]+)/history$').exec(path);
       if (historyPath) {
         method(req,res,['GET']); if (!config.anonymousPublicRead) requirePrincipal(principalFromRequest(req,config));

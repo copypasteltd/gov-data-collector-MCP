@@ -1,0 +1,6 @@
+{
+  "research_id": "RETURNED_RESEARCH_ID",
+  "question_id": "RETURNED_CURRENT_QUESTION_ID",
+  "answer": "REPLACE_WITH_ANSWER_TO_CURRENT_QUESTION",
+  "idempotency_key": "REPLACE_WITH_UNIQUE_LOGICAL_REPLY_KEY"
+}

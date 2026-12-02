@@ -1,0 +1,11 @@
+{
+  "objective": "核对指定区县一项人才生活补贴：适用对象、单位范围、互斥条款、申报材料、办理流程和窗口。逐项引用实际读取的官方主文及附件；无法读取或未核对的法规及后续变化列入gaps。",
+  "region": "USER_CONFIRMED_REGION",
+  "as_of": "2026-12-03",
+  "seed_urls": [],
+  "idempotency_key": "REPLACE_WITH_UNIQUE_LOGICAL_START_KEY",
+  "limits": {
+    "max_runtime_seconds": 900,
+    "max_turns": 30
+  }
+}

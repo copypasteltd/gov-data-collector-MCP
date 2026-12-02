@@ -1,5 +1,112 @@
 # MCP and HTTP API
 
+For practical seven-tool use, connection configuration, task templates and the standard-library client,
+start with the [complete policy-research-mcp skill](<../skills/policy-research-mcp/SKILL.md>) and
+[quickstart](<../skills/policy-research-mcp/references/quickstart.md>). Skill instructions do not add tools,
+credentials, publication authority or model budget.
+
+## R13 — public version directory and selected stored snapshots
+
+These new **GET-only** routes use the existing public-read policy and return **Cache-Control: no-store**.
+With `anonymousPublicRead=false` an ordinary authenticated Key is required (**401** without it); an admin
+role is not required. Anonymous public UI requests omit Authorization. No new MCP tool, schema migration,
+model call, publication or maintenance write is introduced. R12/R11 and older counts remain historical.
+
+### Metadata-only version directory
+
+`GET /api/publications/:anchorId/versions?limit=10&before_version=2`
+
+- `limit`: integer **1–20**, default **10**. Optional `before_version`: integer **1–2147483647**.
+- Select versions in descending order, using `version < before_version` when present and **limit + 1**
+  for next-page detection. Read only directory metadata/policy references, not 250 complete snapshots
+  followed by client-side pagination. `next_before_version` is the continuation cursor or null at the end.
+- `anchor_public_id` preserves the caller's requested anchor, even when it is an older version;
+  `current_public_id` identifies the same series' real current public copy.
+
+~~~text
+{
+  anchor_public_id, current_public_id,
+  items: [{
+    version, public_id, reviewed_at, published_at, updated_at, title,
+    partial, policy_count, evidence_count, is_current,
+    policies: [{policy_id, title}]
+  }],
+  total, next_before_version, notice
+}
+~~~
+
+Policy navigation uses the returned actual `policies` references. `evidence_count` counts saved
+policy-level and package-level evidence records: **these two layers can repeat the same quote**.
+It is a record-reference count, not a count of unique quotations, sources or legal conclusions.
+
+### Exact selected-version snapshot and detail
+
+`GET /api/publications/:id/snapshot`
+
+~~~text
+{
+  archived: true, public_id, version, reviewed_at, is_current, current_public_id,
+  snapshot_sha256, publication, operational_review, notice
+}
+~~~
+
+`publication` is strictly the original stored public snapshot, not a current DTO or a reconstructed
+JSON substitute. `operational_review` belongs to the **selected version**. Original approval/review time
+is distinct from any later declaration time. Validation follows `projectPublicReviewSnapshot` and the
+canonical SHA-256 contract; unexpected nested private keys, invalid stored shape or bad SHA fail closed
+with **409**, without partial content, stripping-and-serving or original-JSON reconstruction.
+
+`GET /api/publications/:id/snapshot/policies/:policyId` returns the existing public detail DTO for that
+saved policy, with:
+
+~~~text
+archive: {
+  version, reviewed_at, is_current, current_public_id, snapshot_sha256,
+  mode: "stored_public_snapshot", notice
+}
+~~~
+
+Saved application-window status, dates and note are unchanged. No `deriveWindow`/today-calendar
+assessment runs; `maintenance` is omitted rather than filled from current inspection/source facts.
+Original quotations, document locators/hashes and model `review_note` stay exact. A snapshot remains
+an archive view even with `is_current:true`; it does not certify present availability or legal effect.
+
+`GET /api/publications/:id/snapshot/policies/:policyId/report` is a **real Markdown attachment** for
+the selected saved policy. Historical header/version, original approval time, snapshot hash, current
+pointer, original quotations/document metadata and verbatim model note refer to that snapshot. It never
+substitutes the current detail/source inspection or today's application-calendar assessment. The body
+and download headers, including Content-Length, were checked separately from simulated UI links.
+
+### Shared consistency, visibility and errors
+
+Versions, snapshot, historical detail and report share **`repo.readPublicSnapshot`**, one repeatable-read
+read-only request snapshot. The selected version must be from the same managed series and that series
+must have a **real current public copy**. Cross-series/missing policy references, demo/unmanaged targets
+and unknown IDs return **404**. Withdrawal of current makes **all old/current archives and public
+declaration history 404**, without deleting or proving the absence of retained history. Already
+established in-flight RR reads can complete consistently; the next request sees withdrawal and 404.
+No permanent snapshot is promised across separate pages or HTTP requests.
+
+Parameter errors return **400**; non-GET requests on these routes return **405**; unknown/unavailable
+identities return **404**; corrupt stored snapshots return **409 without a partial body**. Replaced old
+live IDs still return 404 from the current-detail route; neither private nor current fallback is added.
+The older `GET /api/publications/:id/history` remains compatible with its original sanitizer and shape.
+It is **not** retroactively changed to this metadata pagination or strict stored-snapshot contract.
+
+### Browser archive contract
+
+The current-detail operator-declaration panel links to `#/versions/:id`; directory policy references
+link to `#/versions/:id/:policyId`. Directory pages contain **10** versions. The count label explicitly
+warns that policy/package **two-layer records can repeat**, rather than presenting unique citations.
+A strong historical banner is mandatory even when selected is current. Quotes/CRLF/scripts are inert
+`textContent`, and the original model note is exact. Copy includes version/hash/original approval time;
+report links target the selected snapshot route. Declaration version/hash/approved-time mismatch refuses
+the **whole historical body plus copy/report entry**, not just a warning beside usable content.
+
+On paging failure, retain already read pages as uncertain and allow explicit **same-cursor retry**.
+Cursor/total/current-pointer changes stop paging and require re-entry; withdrawal/unknown is not an empty
+successful directory. Anonymous calls omit Authorization; both **390 px** mobile views avoid overflow.
+
 ## R12 — current-candidate admission diagnostics (schema 10)
 
 This extends the existing **admin-only** `GET /api/admin/maintenance/candidates`; there is no new

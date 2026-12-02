@@ -157,11 +157,16 @@
     if (segments[0] === 'policies' && segments.length === 3 && !['.', '..'].includes(segments[1]) && !['.', '..'].includes(segments[2])) {
       return { name: 'detail', query, publicId: segments[1], policyId: segments[2] };
     }
+    if (segments[0] === 'versions' && [2, 3].includes(segments.length) && segments.slice(1).every(id => id && !['.', '..'].includes(id))) {
+      return { name: segments.length === 2 ? 'versions' : 'archive-detail', query, publicId: segments[1], ...(segments.length === 3 ? { policyId: segments[2] } : {}) };
+    }
     if (segments.length === 1 && ['admin', 'maintenance', 'connect'].includes(segments[0])) return { name: segments[0], query };
     return { name: 'not-found', query };
   };
   const routeHref = (path, query = new URLSearchParams()) => '#' + path + (query.toString() ? '?' + query.toString() : '');
   const detailPath = (publicId, policyId) => '/policies/' + encodePart(publicId) + '/' + encodePart(policyId);
+  const versionsPath = (publicId, policyId) => '/versions/' + encodePart(publicId) + (policyId === undefined ? '' : '/' + encodePart(policyId));
+  const snapshotPolicyPath = (publicId, policyId) => '/api/publications/' + encodePart(publicId) + '/snapshot/policies/' + encodePart(policyId);
   const catalogQuery = (query) => {
     const clean = new URLSearchParams();
     filterKeys.forEach((key) => { if (query.get(key)) clean.set(key, query.get(key)); });
@@ -191,7 +196,7 @@
   const setActiveNav = (name) => {
     document.querySelectorAll('[data-route-link]').forEach((link) => {
       const key = link.getAttribute('data-route-link');
-      const active = key === name || (['detail', 'coverage'].includes(name) && key === 'policies');
+      const active = key === name || (['detail', 'coverage', 'versions', 'archive-detail'].includes(name) && key === 'policies');
       if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     });
   };
@@ -810,7 +815,7 @@
   const documentEvidenceHref = (route, documentId) => {
     const query = catalogQuery(route.query);
     query.set('document', documentId);
-    return escapeHtml(routeHref(detailPath(route.publicId, route.policyId), query));
+    return escapeHtml(routeHref(route.name === 'archive-detail' ? versionsPath(route.publicId, route.policyId) : detailPath(route.publicId, route.policyId), query));
   };
   const documentsMarkup = (policy, route, evidenceLinks = true) => {
     const docs = array(policy.documents);
@@ -902,7 +907,8 @@
     const docs = array(policy.documents);
     const byId = new Map(docs.map((doc) => [doc.document_id, doc]));
     // Deliberately select public fields; never stringify the response or location URL.
-    const lines = ['政策摘要与来源（当前公开副本）', raw(policy.title),
+    const archived = !!data.archive;
+    const lines = [archived ? '政策摘要与来源（历史公开快照，第' + data.archive.version + '版；保存视图）' : '政策摘要与来源（当前公开副本）', raw(policy.title),
       '公开标识 public_id：' + raw(data.public_id), '事项标识 policy_id：' + raw(policy.policy_id),
       '资料来源标记：' + (data.origin === 'real' ? 'REAL · 真实研究公开数据，不是权威认证' : data.origin === 'demo' ? 'DEMO · 合成演示，不是真实政策' : '来源未确认'),
       '研究包状态：' + (data.partial === true ? '部分结果' : data.partial === false ? '未声明为部分结果；不等于完成核实或人工审定' : '未明确标注'),
@@ -915,7 +921,7 @@
       '', '【例外情况】', list(policy.exceptions, '未提供例外说明，不代表不存在例外。'), '', '【办理与下一步】', raw(policy.next_step, '暂无明确步骤，请回原文核实。'),
       '', '【办理窗口】', windowBasis(windowInfo) + '：' + windowLabel(windowInfo.status), '研究记录状态：' + windowLabel(recordedWindowStatus(windowInfo)),
       '开始（原值）：' + raw(windowInfo.start), '结束（原值）：' + raw(windowInfo.end), '说明：' + raw(windowInfo.note),
-      '判断时点 as_at：' + raw(windowInfo.assessed_at), '判断时区：' + raw(windowInfo.timezone), '判断提醒：' + raw(windowInfo.notice, '不是实时申报门户核验。'),
+      ...(archived ? ['窗口为保存时记录，并非今天实际受理或政策效力。'] : ['判断时点 as_at：' + raw(windowInfo.assessed_at), '判断时区：' + raw(windowInfo.timezone), '判断提醒：' + raw(windowInfo.notice, '不是实时申报门户核验。')]),
       '窗口状态不等于政策适用性；日期未补精度或转换时区。', '', '【来源文档】'];
     if (!docs.length) lines.push('尚未公开来源文档，不代表不存在相关文件。');
     docs.forEach((doc, index) => {
@@ -936,10 +942,12 @@
       '', '【公开字段缺失提醒】', list(notes, '页面未发现额外的结构缺失；不是内容审核结论。'), '', '【本次服务提醒】', list(data._warnings, '无额外服务提醒。'),
       '', '【研究生成时说明（历史记录，不代表当前发布状态；服务原值）】', raw(data.review_note, '机器整理，未声明人工审定。'),
       '这是研究参考副本。任务 completed 仅表示执行结束，不是出处核实、持续有效、人工审定或获批保证；请核对原文与正式办事口径。');
-    const declaration = data.operational_review && data.operational_review.latest;
+    const latestDeclaration = snapshotReviewMatches(data) && data.operational_review && data.operational_review.latest;
+    const declaration = latestDeclaration && (!data.archive || (declarationValid(latestDeclaration) && latestDeclaration.public_id === data.public_id && latestDeclaration.version === data.archive.version && latestDeclaration.snapshot_sha256 === data.archive.snapshot_sha256 && latestDeclaration.approved_at === data.archive.reviewed_at)) ? latestDeclaration : null;
     if (declaration) lines.push('', '【运营复核声明（运营者自述，非身份认证或法律审定）】', '复核方式：' + raw(declaration.actor_kind), '声明修订：' + String(declaration.revision), '原审批时间：' + raw(declaration.approved_at), '声明时间：' + raw(declaration.declared_at), raw(declaration.statement), '限制：', list(declaration.limitations), '公开快照SHA-256：' + raw(declaration.snapshot_sha256), '本条声明SHA-256：' + raw(declaration.declaration_sha256));
     else lines.push('', '【运营复核声明】', '尚无本视图可用的运营复核声明；不推定人工或AI复核。');
-    lines.push('', ...inspectionCopyLines((data.maintenance || policy.maintenance)?.inspection));
+    if (archived) lines.push('', '【历史公开快照核对】', '版本：' + data.archive.version, '原审阅时间 reviewed_at：' + raw(data.archive.reviewed_at), '快照 SHA-256：' + raw(data.archive.snapshot_sha256), data.archive.is_current ? '本快照对应当前公开版本，但仍是保存视图。' : '本快照不是当前公开版本。', '当前公开标识：' + raw(data.archive.current_public_id), raw(data.archive.notice), '仅保留所选快照的运营复核声明，不继承新声明；不展示当前来源巡检。');
+    else lines.push('', ...inspectionCopyLines((data.maintenance || policy.maintenance)?.inspection));
     return lines.join('\n');
   };
   const bindPolicyCopy = (data, notes) => {
@@ -1013,15 +1021,103 @@
   const declarationNotice = '以下是运营者自述，非身份认证，非官方或法律审定；哈希仅是核对元数据，不是真实性或法律效力证明。';
   const declarationMarkup = (item, index = 0) => '<article class="declaration-entry"><h3>运营者声明：' + declarationActor(item.actor_kind) + '</h3><dl class="metadata-list"><dt>声明时间 declared_at</dt><dd>' + dateMarkup(item.declared_at) + '</dd><dt>原审批时间 approved_at</dt><dd>' + dateMarkup(item.approved_at) + '</dd><dt>公开版本 / 声明修订</dt><dd>' + text(item.version, '未受管版本') + ' / ' + count(item.revision) + '</dd></dl><h4>公开声明原文</h4><p class="preserve-lines" data-declaration-statement="' + index + '">' + escapeHtml(item.statement) + '</p><h4>限制与边界</h4><ul>' + item.limitations.map((line, i) => '<li class="preserve-lines" data-declaration-limit="' + index + ':' + i + '">' + escapeHtml(line) + '</li>').join('') + '</ul><dl class="metadata-list">' + [['快照 SHA-256', item.snapshot_sha256], ['前序声明 SHA-256', item.previous_sha256], ['本条声明 SHA-256', item.declaration_sha256]].map(([label, value]) => '<dt>' + label + '</dt><dd><code class="declaration-hash">' + text(value, 'null（链首）') + '</code></dd>').join('') + '</dl></article>';
   const declarationText = (root, items) => { root.querySelectorAll('[data-declaration-statement]').forEach(node => { node.textContent = items[Number(node.dataset.declarationStatement)].statement; }); root.querySelectorAll('[data-declaration-limit]').forEach(node => { const [i, j] = node.dataset.declarationLimit.split(':').map(Number); node.textContent = items[i].limitations[j]; }); };
+  const archiveRef = id => declarationId(id);
+  const archiveVersion = value => Number.isSafeInteger(value) && value > 0;
+  const validArchive = (info, publicId) => info && info.mode === 'stored_public_snapshot' && archiveVersion(info.version)
+    && typeof info.reviewed_at === 'string' && !!info.reviewed_at && typeof info.is_current === 'boolean'
+    && archiveRef(info.current_public_id) && declarationSha(info.snapshot_sha256) && typeof info.notice === 'string'
+    && info.is_current === (info.current_public_id === publicId);
+  const snapshotReviewMatches = data => !data.archive || (data.operational_review
+    && data.operational_review.public_id === data.public_id && data.operational_review.version === data.archive.version
+    && data.operational_review.snapshot_sha256 === data.archive.snapshot_sha256 && data.operational_review.approved_at === data.archive.reviewed_at);
+  const archiveWindowMetadata = (info = {}) => '<p><strong>保存时状态：' + text(windowLabel(info.status)) + '</strong></p><dl class="metadata-list"><dt>开始（原值）</dt><dd>' + dateMarkup(info.start)
+    + '</dd><dt>结束（原值）</dt><dd>' + dateMarkup(info.end) + '</dd><dt>窗口说明（原文）</dt><dd class="preserve-lines">' + text(info.note, '暂无窗口说明')
+    + '</dd></dl><p class="muted small">仅为保存时记录，不按今天重新判断；不代表今天实际受理或政策效力，未套用当前来源巡检。</p>';
+  const archiveBanner = data => '<section class="archive-banner" role="note" aria-labelledby="archive-title"><h2 id="archive-title">历史公开快照 · 第' + count(data.archive.version) + '版</h2>'
+    + '<p><strong>' + (data.archive.is_current ? '此版对应当前公开版本，但这里仍是保存视图。' : '此版不是当前公开版本。') + '</strong> 以下内容是保存时记录，不代表今天实际受理或政策效力；不展示当前来源巡检。</p>'
+    + '<dl class="metadata-list"><dt>原审阅时间 reviewed_at</dt><dd>' + dateMarkup(data.archive.reviewed_at) + '</dd><dt>本版 public_id</dt><dd>' + text(data.public_id)
+    + '</dd><dt>保存快照 SHA-256</dt><dd><code class="declaration-hash">' + text(data.archive.snapshot_sha256) + '</code></dd><dt>当前公开标识</dt><dd>' + text(data.archive.current_public_id)
+    + '</dd></dl><p class="preserve-lines">' + text(data.archive.notice, '') + '</p><a class="relation-link" href="' + escapeHtml(routeHref(versionsPath(data.public_id))) + '">核对此系列的版本与实际事项入口</a></section>';
+  const validateVersionsPage = (page, anchorId, before, previous) => {
+    const invalid = () => { throw new ApiError('版本目录 metadata 或递减游标契约异常，分页状态未知；已停止继续加载。', 502, 'invalid_versions'); };
+    if (!page || page.anchor_public_id !== anchorId || !archiveRef(page.current_public_id) || !Array.isArray(page.items)
+      || page.items.length > 10 || !Number.isSafeInteger(page.total) || page.total < previous.length + page.items.length || typeof page.notice !== 'string') invalid();
+    const versions = new Set(previous.map(item => item.version)), ids = new Set(previous.map(item => item.public_id));
+    page.items.forEach((item, index) => {
+      if (!item || !archiveVersion(item.version) || !archiveRef(item.public_id) || typeof item.title !== 'string'
+        || typeof item.reviewed_at !== 'string' || !item.reviewed_at || typeof item.published_at !== 'string' || typeof item.updated_at !== 'string'
+        || typeof item.partial !== 'boolean' || typeof item.is_current !== 'boolean' || item.is_current !== (item.public_id === page.current_public_id)
+        || !Number.isSafeInteger(item.policy_count) || item.policy_count < 0 || !Number.isSafeInteger(item.evidence_count) || item.evidence_count < 0
+        || !Array.isArray(item.policies) || item.policies.length !== item.policy_count
+        || item.policies.some(ref => !ref || !archiveRef(ref.policy_id) || typeof ref.title !== 'string')
+        || new Set(item.policies.map(ref => ref.policy_id)).size !== item.policies.length
+        || versions.has(item.version) || ids.has(item.public_id) || (before !== null && item.version >= before)
+        || (index > 0 && item.version >= page.items[index - 1].version)) invalid();
+      versions.add(item.version); ids.add(item.public_id);
+    });
+    if (page.next_before_version !== null && (!archiveVersion(page.next_before_version) || !page.items.length
+      || page.next_before_version !== page.items[page.items.length - 1].version || (before !== null && page.next_before_version >= before)
+      || previous.length + page.items.length >= page.total)) invalid();
+    if (page.next_before_version === null && previous.length + page.items.length !== page.total) invalid();
+  };
+  const versionItemMarkup = item => '<li class="version-entry" tabindex="-1"><article><header class="version-heading"><h2>第' + count(item.version) + '版 · ' + text(item.title)
+    + '</h2><span class="topic-chip">' + (item.is_current ? '当前公开版 · 保存视图' : '历史保存版') + '</span></header><dl class="metadata-list"><dt>public_id</dt><dd>' + text(item.public_id)
+    + '</dd><dt>原审阅时间</dt><dd>' + dateMarkup(item.reviewed_at) + '</dd><dt>发布 / 更新</dt><dd>' + dateMarkup(item.published_at) + ' / ' + dateMarkup(item.updated_at)
+    + '</dd><dt>保存时范围</dt><dd>' + (item.partial ? '部分结果' : '未标为部分，不代表全面核实') + '；事项 ' + count(item.policy_count) + ' 项 / 保存引用记录 ' + count(item.evidence_count)
+    + ' 条（事项与研究包均计，可能重复）</dd></dl><h3>本版实际事项</h3>' + (item.policies.length ? '<ul class="version-policy-links">' + item.policies.map(ref => '<li><a class="relation-link" href="' + escapeHtml(routeHref(versionsPath(item.public_id, ref.policy_id)))
+      + '">' + text(ref.title, ref.policy_id) + ' · 查看第' + count(item.version) + '版保存详情</a></li>').join('') + '</ul>' : '<p class="muted">本版元数据未列出事项；不猜测事项标识。</p>')
+    + '<p class="small"><a class="relation-link" href="/api/publications/' + encodePart(item.public_id) + '/snapshot">原始快照 API（辅助核对）</a></p></article></li>';
+  const renderVersions = async route => {
+    const request = startRequest();
+    main.innerHTML = '<div class="page"><div class="shell versions-page"><nav class="breadcrumbs" aria-label="位置"><a href="#/policies">政策内容</a><span aria-hidden="true">/</span><span>历史公开快照</span></nav>'
+      + '<h1>历史公开快照与版本目录</h1><p class="lead">按版本倒序读取保存元数据，每次最多10版，手动加载。目录只代表本系列公开留存，不代表整库完整；未读取部分仍未知。</p>'
+      + '<p class="callout">保存内容不是今天实际受理或效力判断。若同系列当前公开副本已撤下，历史入口也会不可读（404），不表示没有历史。</p>'
+      + '<p>查询标识：<span class="archive-ref">' + text(route.publicId) + '</span></p><p class="preserve-lines small" data-version-notice></p>'
+      + '<p id="versions-status" role="status" aria-live="polite" aria-atomic="true">目录尚未读取；总数与历史范围未知。</p><ol class="versions-list" data-version-items aria-label="已读取的公开保存版本"></ol>'
+      + '<div class="button-row"><button class="button button-secondary" type="button" data-load-versions aria-describedby="versions-status" aria-controls="version-items">读取版本目录（最多10版）</button><a class="button button-quiet" href="#/policies">返回公开政策目录</a></div></div></div>';
+    const target = main.querySelector('[data-version-items]'), button = main.querySelector('[data-load-versions]'), status = main.querySelector('#versions-status'), notice = main.querySelector('[data-version-notice]');
+    target.id = 'version-items';
+    let items = [], before = null, total = null, currentId = null, pages = 0, done = false, stopped = false;
+    const range = () => items.length ? '已读 ' + pages + ' 页、' + items.length + ' 版，版本范围 第' + items[0].version + '版至第' + items[items.length - 1].version + '版；' : '尚无已读版本；';
+    const load = async manual => {
+      if (button.disabled || done || stopped || !isCurrent(request)) return;
+      button.disabled = true; target.setAttribute('aria-busy', 'true'); status.textContent = range() + '正在读取' + (before === null ? '第一页' : '更早版本') + '元数据…';
+      try {
+        const page = await apiGet('/api/publications/' + encodePart(route.publicId) + '/versions?limit=10' + (before === null ? '' : '&before_version=' + before), request.controller);
+        if (!isCurrent(request)) return;
+        validateVersionsPage(page, route.publicId, before, items);
+        if (total !== null && (page.total !== total || page.current_public_id !== currentId)) throw new ApiError('分页期间版本总数或当前公开指针改变，历史范围未知；保留已读页并停止加载，请重新进入目录核对。', 502, 'invalid_versions');
+        const batch = document.createElement('div'); batch.innerHTML = '<ol>' + page.items.map(versionItemMarkup).join('') + '</ol>';
+        const firstNew = batch.querySelector('.version-entry'); const list = batch.querySelector('ol');
+        while (list.firstChild) target.appendChild(list.firstChild);
+        items = items.concat(page.items); pages += 1; total = page.total; currentId = page.current_public_id; before = page.next_before_version; done = before === null;
+        notice.textContent = page.notice;
+        status.textContent = '服务本系列总数 ' + total + ' 版；' + range() + (done ? '已到本次分页末尾；不代表整库完整。' : '更早版本尚未读取。');
+        button.textContent = done ? '已到本次版本分页末尾' : '加载更早版本（最多10版）';
+        if (manual && firstNew) firstNew.focus({ preventScroll: true });
+      } catch (error) {
+        if (error.name === 'AbortError' || !isCurrent(request)) return;
+        stopped = error.code === 'invalid_versions' || error.status === 404;
+        status.textContent = range() + '读取失败，历史与分页状态未知；保留已读页，不推断没有历史。' + (error.status === 404 ? '当前公开副本可能已撤下或标识不匹配；404 不表示无历史。' : error.message) + (stopped ? '已停止继续加载，请重新进入目录核对。' : '可手动重试同一页。');
+        button.textContent = stopped ? '分页已停止（状态未知）' : '重试本页（保留已读版本）';
+      } finally {
+        if (button.isConnected) { button.disabled = done || stopped; target.setAttribute('aria-busy', 'false'); }
+        if (isCurrent(request)) finishRender('历史公开快照与版本目录');
+      }
+    };
+    button.addEventListener('click', () => load(true));
+    await load(false);
+  };
   const operationalReviewMarkup = data => {
-    const info = data.operational_review, valid = info && info.public_id === data.public_id && ['declared', 'not_declared', 'unmanaged'].includes(info.status) && declarationVersion(info.version)
+    const info = data.operational_review, valid = snapshotReviewMatches(data) && info && info.public_id === data.public_id && ['declared', 'not_declared', 'unmanaged'].includes(info.status) && declarationVersion(info.version)
       && (info.status === 'declared' ? declarationValid(info.latest) && info.latest.public_id === info.public_id && info.latest.version === info.version && info.latest.snapshot_sha256 === info.snapshot_sha256 && info.latest.approved_at === info.approved_at : info.latest === null);
     return '<section class="panel panel-pad maintenance-record declaration-panel" id="operational-review"><h2>运营复核声明</h2><p class="callout">' + declarationNotice + '</p>' + (valid && info.status === 'declared' ? declarationMarkup(info.latest) : '<p>' + (valid && info.status === 'not_declared' ? '未登记公开复核方式；不据此推定人工/AI或未经过审批。' : valid && info.status === 'unmanaged' ? '未受管公开副本，复核方式未登记。' : '运营复核状态未知：服务未返回完整声明，不能据此推断为未登记。') + '</p>')
-      + (valid && info.status !== 'declared' ? '<dl class="metadata-list"><dt>原审批时间 approved_at</dt><dd>' + dateMarkup(info.approved_at, '未登记') + '</dd><dt>当前公开快照 SHA-256</dt><dd><code class="declaration-hash">' + text(info.snapshot_sha256, '未登记') + '</code></dd></dl>' : '') + (valid ? '<p class="muted small preserve-lines">' + text(info.notice, '') + '</p>' : '') + (valid && info.status !== 'unmanaged' && declarationId(data.public_id) ? '<p><a class="relation-link" href="/api/publications/' + encodePart(data.public_id) + '/history">查看公开留存版本（本站 API）</a></p><button type="button" class="button button-secondary" data-declaration-history>加载声明历史（每页最多20条）</button><p class="small" role="status" aria-live="polite" data-declaration-status>历史尚未读取；不推断有无记录。</p><div data-declaration-history-items></div>' : '') + '</section>';
+      + (valid && info.status !== 'declared' ? '<dl class="metadata-list"><dt>原审批时间 approved_at</dt><dd>' + dateMarkup(info.approved_at, '未登记') + '</dd><dt>本视图公开快照 SHA-256</dt><dd><code class="declaration-hash">' + text(info.snapshot_sha256, '未登记') + '</code></dd></dl>' : '') + (valid ? '<p class="muted small preserve-lines">' + text(info.notice, '') + '</p>' : '') + (valid && info.status !== 'unmanaged' && declarationId(data.public_id) ? '<p><a class="button button-secondary" href="' + escapeHtml(routeHref(versionsPath(data.public_id))) + '">查看历史公开快照与版本目录</a></p>' + (data.archive ? '<p class="small">本页声明仅绑定所选保存快照；不读取当前声明历史。</p>' : '<button type="button" class="button button-secondary" data-declaration-history>加载声明历史（每页最多20条）</button><p class="small" role="status" aria-live="polite" data-declaration-status>历史尚未读取；不推断有无记录。</p><div data-declaration-history-items></div>') : '') + '</section>';
   };
   const bindPublicDeclarations = (data, request) => {
     const panel = main.querySelector('#operational-review'); if (!panel) return;
-    const latest = data.operational_review?.latest; if (declarationValid(latest)) declarationText(panel, [latest]);
+    const latest = data.operational_review?.latest; if (snapshotReviewMatches(data) && declarationValid(latest)) declarationText(panel, [latest]);
+    if (data.archive) return;
     const button = panel.querySelector('[data-declaration-history]'); if (!button) return;
     const status = panel.querySelector('[data-declaration-status]'), target = panel.querySelector('[data-declaration-history-items]'); let before = null, done = false;
     button.addEventListener('click', async () => { if (button.disabled || done) return; button.disabled = true; status.textContent = '正在读取本页声明历史…';
@@ -1039,7 +1135,9 @@
     const request = startRequest();
     setLoading('正在读取政策、关联文档与原样引用…');
     try {
-      const data = await apiGet('/api/catalog/' + encodePart(route.publicId) + '/' + encodePart(route.policyId), request.controller);
+      const archived = route.name === 'archive-detail';
+      const detailApiPath = archived ? snapshotPolicyPath(route.publicId, route.policyId) : '/api/catalog/' + encodePart(route.publicId) + '/' + encodePart(route.policyId);
+      const data = await apiGet(detailApiPath, request.controller);
       if (!isCurrent(request)) return;
       const policy = data.policy;
       if (!policy || policy.policy_id !== route.policyId || data.public_id !== route.publicId || !['real', 'demo'].includes(data.origin)
@@ -1048,24 +1146,25 @@
         || policy.evidence.some((item) => !item || typeof item.evidence_id !== 'string' || typeof item.document_id !== 'string' || typeof item.quote !== 'string')) {
         throw new ApiError('公开政策详情与路径或文档契约不一致，暂不展示。', 502, 'invalid_detail');
       }
+      if (archived && (data.origin !== 'real' || !validArchive(data.archive, route.publicId) || !snapshotReviewMatches(data))) throw new ApiError('快照版本、原审阅时间或 SHA-256 与声明绑定不一致；保存状态未知，暂不展示正文或报告入口。', 502, 'invalid_archive');
       const contentNotes = detailContentNotes(data);
       const hasGaps = stringArray(policy.gaps).length > 0 || stringArray(data.research_gaps).length > 0 || contentNotes.length > 0;
-      const backHref = escapeHtml(routeHref('/policies', catalogQuery(route.query)));
+      const backHref = escapeHtml(routeHref(archived ? versionsPath(route.publicId) : '/policies', archived ? new URLSearchParams() : catalogQuery(route.query)));
       const window = policy.window || {};
       const nextStepHref = safeHref(policy.next_step);
       const nextStepMarkup = nextStepHref ? '<a class="action-source-link" href="' + nextStepHref + '" target="_blank" rel="noopener noreferrer">' + text(policy.next_step) + ' ↗</a>' : text(policy.next_step, '暂无明确办理步骤，请回到原文核实。');
       main.innerHTML = '<div class="page"><div class="shell"><nav class="breadcrumbs" aria-label="位置"><a href="#/">总览</a><span aria-hidden="true">/</span><a href="' + backHref + '">政策内容</a><span aria-hidden="true">/</span><span>详情</span></nav>'
-        + '<a class="back-link" href="' + backHref + '">← 返回目录，保留搜索与筛选</a>' + originNote(data.origin) + warningsMarkup(data._warnings)
+        + '<a class="back-link" href="' + backHref + '">' + (archived ? '← 返回此系列版本目录' : '← 返回目录，保留搜索与筛选') + '</a>' + (archived ? archiveBanner(data) : '') + originNote(data.origin) + warningsMarkup(data._warnings)
         + (data.partial === true || hasGaps ? '<div class="callout result-notice"><strong>' + (data.partial === true ? '部分研究结果' : '仍有待核实信息') + '</strong><p>执行结束不等于内容核实或人工审定，此公开副本不能视作该地区或主题的完整整理。请查看<button class="button button-quiet" type="button" data-gap-link>事项、研究包与字段缺失提醒</button>。</p></div>' : '')
         + '<header class="detail-header"><div><p class="eyebrow">' + text(policy.region, '地区未标注') + '</p><h1>' + text(policy.title) + '</h1><p class="lead preserve-lines">' + text(policy.summary, '尚未提供摘要。') + '</p>' + chipsMarkup(policy.topics)
         + '</div><dl class="detail-aside"><dt>最近标注时间</dt><dd>' + dateMarkup(policy.checked_at, '未标注时间') + '</dd><dt>适用时点 as_of</dt><dd>' + dateMarkup(policy.as_of, '未标注适用时点')
         + '</dd><dt>发布于</dt><dd>' + dateMarkup(data.published_at) + '</dd><dt>更新于</dt><dd>' + dateMarkup(data.updated_at) + '</dd></dl></header>'
-        + '<section class="panel detail-tools"><a class="button button-secondary" href="/api/catalog/' + encodePart(route.publicId) + '/' + encodePart(route.policyId) + '/report" download>下载完整核验报告</a><p class="muted small">由已保存结果生成，不代替官方原件。</p></section>'
-        + publicScopeMarkup(data) + operationalReviewMarkup(data) + maintenanceMetadata(data.maintenance || policy.maintenance) + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
+        + '<section class="panel detail-tools"><a class="button button-secondary" href="' + detailApiPath + '/report" download>' + (archived ? '下载本版历史快照报告' : '下载完整核验报告') + '</a><p class="muted small">由已保存结果生成，不代替官方原件。</p></section>'
+        + publicScopeMarkup(data) + operationalReviewMarkup(data) + (archived ? '' : maintenanceMetadata(data.maintenance || policy.maintenance)) + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
         + '<h3>例外情况</h3>' + bulletMarkup(policy.exceptions, '未提供例外说明；不代表不存在例外。') + '<h3>办理与下一步</h3><div class="callout preserve-lines">' + nextStepMarkup + '</div></section>'
         + '<section class="content-block panel"><h2>主文、细则、通知与附件</h2><p class="muted small">只连接文档中实际声明的父子关系。缩进表示关系层级；未提供的文件与关系不会被补造。</p>' + documentsMarkup(policy, route) + '</section>'
         + '<section class="content-block panel"><h2>回到引用证据</h2><p class="muted small">以下片段保留 Policy.evidence 的原始文字。定位信息缺失时明确标注，不由页面补写。</p>' + evidenceMarkup(policy) + '</section></div>'
-        + '<aside class="detail-side"><section class="content-block panel"><h2>办理窗口</h2>' + windowMetadata(window) + '</section>'
+        + '<aside class="detail-side"><section class="content-block panel"><h2>' + (archived ? '保存时的办理窗口记录' : '办理窗口') + '</h2>' + (archived ? archiveWindowMetadata(window) : windowMetadata(window)) + '</section>'
         + '<section class="content-block panel" id="detail-gaps" tabindex="-1"><h2>仍需核实</h2><h3>当前事项缺口</h3>' + bulletMarkup(policy.gaps, '该事项没有列出额外缺口；不等于页面独立核实。')
         + '<h3>研究包整体缺口</h3><p class="muted small">以下来自同一研究包，可能涉及其他事项，不能只看当前事项的缺口数。</p>' + bulletMarkup(data.research_gaps, '研究包没有列出额外缺口，仍以原文与正式口径为准。')
         + (contentNotes.length ? '<h3>公开字段缺失提醒</h3><p class="muted small">仅提示当前公开字段能观察到的缺失，不代替原文核实或服务的研究结论。</p>' + bulletMarkup(contentNotes, '') : '')
@@ -1090,7 +1189,7 @@
       focusDocumentEvidence(route.query.get('document'), policy);
     } catch (error) {
       if (error.name === 'AbortError' || !isCurrent(request)) return;
-      if (error.status === 404 || error.code === 'not_found') setError(new ApiError('没有找到此公开事项。它可能尚未公开、已撤下，或 public_id / policy_id 不匹配。', 404), '公开事项不存在（404）');
+      if (error.status === 404 || error.code === 'not_found') setError(new ApiError(route.name === 'archive-detail' ? '此快照暂不可公开读取：同系列当前副本可能已撤下，或标识不匹配。404 不表示没有历史记录。' : '没有找到此公开事项。它可能尚未公开、已撤下，或 public_id / policy_id 不匹配。', 404), route.name === 'archive-detail' ? '历史快照不可公开读取（404）' : '公开事项不存在（404）');
       else setError(error, '政策详情暂时不可用');
     }
   };
@@ -1528,7 +1627,7 @@
       + status + '</p><p class="muted">' + text(runtime && runtime.message, '尚未读取运行时说明；不显示为就绪。') + '</p><dl class="metadata-list"><dt>服务名</dt><dd>' + text(service && service.name)
       + '</dd><dt>服务版本</dt><dd>' + text(service && service.version) + '</dd><dt>运行时类型</dt><dd>' + text(runtime && runtime.kind)
       + '</dd><dt>运行时版本</dt><dd>' + text(runtime && runtime.version, '服务未返回版本，不推断运行成功') + '</dd></dl>' + runtimeCapabilitiesMarkup(runtime) + '</section><section class="content-block panel"><h2>七项工具，两个工作面</h2>'
-      + toolListMarkup(service) + '</section>' + connectExamplesMarkup(endpoint) + '</div><aside class="detail-side"><section class="content-block panel"><h2>异步使用路径</h2><ol class="workflow-list"><li><strong>research_start</strong><span>在自己的客户端发起研究，保留返回的标识。</span></li>'
+      + toolListMarkup(service) + '</section>' + '<section class="content-block panel" id="mcp-skill-guide"><h2>用完整 Skill 开始</h2><p>先查已有政策，再按需要创建一次专项研究；保留原文、条件、例外和未读缺口。技能提供七工具契约、任务模板、跨会话取回与标准库客户端，服务地址和 Key 由运营者提供。</p><div class="button-row"><a class="button button-secondary" href="https://github.com/copypasteltd/gov-data-collector-MCP/tree/main/skills/policy-research-mcp" target="_blank" rel="noopener noreferrer">完整政策研究 Skill ↗</a><a class="relation-link" href="https://github.com/copypasteltd/gov-data-collector-MCP/blob/main/skills/policy-research-mcp/references/quickstart.md" target="_blank" rel="noopener noreferrer">接入与首次查询步骤 ↗</a></div><p class="small">适合扶持初筛、人才支持、落地比较、材料准备、政策变化核对、专业证据底稿与覆盖缺口评估。查不到不等于没有政策，研究完成不等于已满足申报资格。</p><pre class="code-block"><code>使用 $policy-research-mcp，先查询已有的人才补贴。\n逐项列出条件、互斥、原文证据和未读附件，不启动新研究。</code></pre><p class="muted small">技能不会自动获得服务 Key 或开通额度；新研究按明确目标与权限执行，报告从已有结果取回。</p></section>' + connectExamplesMarkup(endpoint) + '</div><aside class="detail-side"><section class="content-block panel"><h2>异步使用路径</h2><ol class="workflow-list"><li><strong>research_start</strong><span>在自己的客户端发起研究，保留返回的标识。</span></li>'
       + '<li><strong>research_get</strong><span>以 status / result / events 读取进度与结果。</span></li><li><strong>research_reply</strong><span>若状态为 needs_input，回答服务返回的问题。</span></li><li><strong>research_cancel</strong><span>需要停止时请求取消，再查询确认最终状态。</span></li></ol>'
       + '<div class="callout">取消请求可被受理，但底层停止可能尚未确认并停留在 cancel_pending。不要把“请求已提交”当作“运行已停止”。</div></section>'
       + '<section class="content-block panel"><h2>使用边界</h2><ul class="note-list"><li>应用提供普通 HTTP 内部监听。外部 CF 连接由用户自行负责，本页不设计外部接入层。</li><li>不声称所有 Chat 已兼容，客户端能力需要逐一核实。</li><li>研究客户端的 API Key 只放在客户端请求头，不放入 URL；拥有者也可在运营入口临时输入，凭据仅留在页面内存。</li><li>研究默认私有。拥有者明确公开后，官网只展示政策及引用，不带私有目标、备注、Key 或会话事件。</li></ul></section>'
@@ -1588,7 +1687,8 @@
     if (route.name === 'home') return renderHome();
     if (route.name === 'policies') return renderPolicies(route);
     if (route.name === 'coverage') return renderCoverage(route);
-    if (route.name === 'detail') return renderDetail(route);
+    if (route.name === 'versions') return renderVersions(route);
+    if (route.name === 'detail' || route.name === 'archive-detail') return renderDetail(route);
     if (route.name === 'admin') return renderAdmin();
     if (route.name === 'maintenance') return renderMaintenance();
     if (route.name === 'connect') return renderConnect();

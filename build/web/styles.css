@@ -667,6 +667,34 @@ summary { min-height: 44px; padding: 9px 0; cursor: pointer; color: var(--teal-s
   .owner-research-row .button { margin-top: 8px; max-width: 100%; white-space: normal; }
 }
 
+
+/* Public archives are saved reading views, never current inspection dashboards. */
+.versions-page, .archive-banner, .archive-ref, .version-entry { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.archive-banner { margin: 22px 0 28px; padding: 22px; border: 2px solid var(--orange); border-radius: var(--radius-md); background: var(--orange-soft); color: #633719; }
+.archive-banner h2 { margin-bottom: 14px; color: #633719; font-size: 25px; }
+.archive-banner p:last-child { margin-bottom: 0; }
+.archive-banner .metadata-list { grid-template-columns: minmax(145px, auto) minmax(0, 1fr); }
+.archive-banner .metadata-list dd, .version-entry .metadata-list dd { min-width: 0; overflow-wrap: anywhere; }
+.archive-banner .declaration-hash { white-space: pre-wrap; word-break: break-word; }
+.versions-list { margin: 22px 0; padding: 0; list-style: none; }
+.version-entry { margin: 0; padding: 26px 0; border-top: 1px solid var(--line-strong); scroll-margin-top: 96px; }
+.version-heading { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.version-heading h2 { flex: 1 1 260px; min-width: 0; margin-bottom: 12px; font-size: 24px; }
+.version-heading .topic-chip { max-width: 100%; white-space: normal; }
+.version-entry h3 { margin: 22px 0 8px; font-size: 17px; }
+.version-policy-links { margin: 0 0 16px; padding-left: 22px; }
+.version-policy-links a { display: inline-block; max-width: 100%; min-height: 44px; padding: 9px 0; overflow-wrap: anywhere; }
+.version-entry .metadata-list { grid-template-columns: minmax(115px, auto) minmax(0, 1fr); }
+.versions-page [role="status"] { padding: 12px 0; }
+.versions-page :focus-visible, .archive-banner :focus-visible { outline: 3px solid var(--teal-strong); outline-offset: 4px; }
+@media (max-width: 620px) {
+  .archive-banner { padding: 16px; }
+  .archive-banner .metadata-list, .version-entry .metadata-list { grid-template-columns: minmax(0, 1fr); }
+  .versions-page .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .versions-page .button-row > * { flex: 1 1 100%; }
+  .version-entry { scroll-margin-top: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }

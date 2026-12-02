@@ -1,0 +1,110 @@
+[
+  {
+    "name": "policy_search",
+    "arguments": {
+      "collection": "public",
+      "query": "补贴",
+      "limit": 20,
+      "offset": 0
+    }
+  },
+  {
+    "name": "policy_search",
+    "arguments": {
+      "collection": "public",
+      "query": "人才",
+      "limit": 20,
+      "offset": 0
+    }
+  },
+  {
+    "name": "policy_get",
+    "arguments": {
+      "collection": "public",
+      "policy_id": "RETURNED_POLICY_ID"
+    }
+  },
+  {
+    "name": "research_start",
+    "arguments": {
+      "objective": "核对指定区县一项人才生活补贴：适用对象、单位范围、互斥条款、申报材料、办理流程和窗口。逐项引用实际读取的官方主文及附件；无法读取或未核对的法规及后续变化列入gaps。",
+      "region": "USER_CONFIRMED_REGION",
+      "as_of": "2026-12-03",
+      "seed_urls": [],
+      "idempotency_key": "REPLACE_WITH_UNIQUE_LOGICAL_START_KEY",
+      "limits": {
+        "max_runtime_seconds": 900,
+        "max_turns": 30
+      }
+    }
+  },
+  {
+    "name": "research_get",
+    "arguments": {
+      "research_id": "RETURNED_RESEARCH_ID",
+      "view": "status"
+    }
+  },
+  {
+    "name": "research_list",
+    "arguments": {
+      "limit": 20,
+      "offset": 0
+    }
+  },
+  {
+    "name": "research_get",
+    "arguments": {
+      "research_id": "RETURNED_RESEARCH_ID",
+      "view": "events",
+      "after_seq": 0
+    }
+  },
+  {
+    "name": "research_reply",
+    "arguments": {
+      "research_id": "RETURNED_RESEARCH_ID",
+      "question_id": "RETURNED_CURRENT_QUESTION_ID",
+      "answer": "按原地区和主题继续，未获证实内容保留为未知，不扩大范围。",
+      "idempotency_key": "REPLACE_WITH_UNIQUE_LOGICAL_REPLY_KEY"
+    }
+  },
+  {
+    "name": "research_get",
+    "arguments": {
+      "research_id": "RETURNED_RESEARCH_ID",
+      "view": "result"
+    }
+  },
+  {
+    "name": "policy_search",
+    "arguments": {
+      "collection": "research",
+      "research_id": "RETURNED_RESEARCH_ID",
+      "query": "互斥",
+      "limit": 20,
+      "offset": 0
+    }
+  },
+  {
+    "name": "policy_get",
+    "arguments": {
+      "collection": "research",
+      "research_id": "RETURNED_RESEARCH_ID",
+      "policy_id": "RETURNED_POLICY_ID"
+    }
+  },
+  {
+    "name": "research_get",
+    "arguments": {
+      "research_id": "RETURNED_RESEARCH_ID",
+      "view": "report"
+    }
+  },
+  {
+    "name": "research_cancel",
+    "arguments": {
+      "research_id": "RETURNED_RESEARCH_ID"
+    }
+  }
+]

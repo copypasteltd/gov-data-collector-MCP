@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "policy-research": {
+      "url": "https://YOUR_POLICY_SERVICE/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_SERVICE_KEY"
+      }
+    }
+  }
+}

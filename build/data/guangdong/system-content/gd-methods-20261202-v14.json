@@ -1,0 +1,1794 @@
+{
+  "content_id": "gd-methods-20261202-v14",
+  "dataset_id": "gd-2026-observed",
+  "title": "广东完整性拓扑：系统内持续维护、研究方法与待核事项",
+  "updated_at": "2026-12-02T22:06:01.457Z",
+  "scope": "广东行政与来源拓扑、持续研究和公开结果可核对性的有限服务验收。本版补齐公开版本目录、所选保存快照及其报告的可视化回看，并同步完整政策研究MCP使用Skill：七工具契约、有效研究、证据核对、高价值方向、示例和标准库客户端。schema仍10，无新迁移，无政策正文/149条公开引用、原公开版本/声明或私有历史改写；原行政ID和五条changes保持。新历史视图明确保存时窗口与原审批，不引入当前来源或日历判断。Skill指导客户端而非替代官方Harness，验证只读，不新增模型或生产公开记录。",
+  "notice": "本轮0新增真实模型研究/补证、0生产候选准入/排除或政策发布；生产浏览器验收全GET。原生执行仍为独立官方Harness，存储仍PostgreSQL，schema10、日常2研究/UTC日+600巡检/日+待审10和原实际441巡检/4研究保持。279应用检查及107真PG通过（9公开历史快照含真实HTTP+13发现+9运营HTTP+8公开读取+28维护+8声明+7补证+5归档+5公开服务+15核心），普通304含25PGskip不计通过。新增元数据版本目录降序keyset分页limit1–20默认10，不先取250全文；目录保存引用记录含事项/研究包两层，可能重复不是唯一引用数。明确的snapshot/detail/report严格公开快照白名单与canonicalSHA校验、声明按所选版本/原审批绑定；窗口保存原status/date/note，不按今天derive，不附当前巡检，不回退私有研究或现行结果。旧liveID替换后currentdetail404保持，系列当前real副本撤下后所有old/current历史与声明history继续404，不推断无留存。单请求原快照/声明/门禁共用RR一致视图，已建立视图可完成，下一请求见撤下404；跨版本/系列事项不拼接、demo/未受管不编版本。29浏览器模拟公开API验收通过，12个合成版本验证分页/失败保留/同游标重试/非法游标或漂移停止；原引用CRLF和脚本文字惰性，声明身份/摘要/审批不一致整页拒展示正文/复制/报告。52生产GET-only验收通过，真实3受管系列各仅v1，不冒称生产已出现v2；3份HTTP报告、存储窗口/全文/摘要/声明前后相同，Edge实际下载41405字节与HTTP字节一致。原5副本149引文、候选new2/admitted2/dismissed1、主题106和所有历史保持。同步构建policy-research-mcp完整Skill，含7工具用法、先查再研究、固定幂等键与状态续接、证据claim-map、七个应用方向、配置模板、标准库客户端和故障处理；官方格式校验/18组实时Schema示例/9客户端离线测试/13真实只读调用通过，未执行写工具。技能包不含凭据、内部部署地址或私有结果；全局安装create_skill被自动审批拒绝，项目完整可移植包已保留，不绕过拒绝写全局目录。",
+  "principles": [
+    {
+      "id": "gd-principle-parent-chain",
+      "title": "先验父链，再分辨合法跳级和管理目录",
+      "body": "以所选dataset_id内的真实parent_id为行政树主线。逐节点核对省、市、县、乡镇街道的父链、层级与行政属性；东莞32乡级和中山23乡级直接挂市，不为凑四层制造县级。服务目录中的新区、试验区或部门管理父级另存，不覆盖法定父级。",
+      "checks": [
+        "同一快照内父节点必须存在，禁止孤儿、循环和层级倒置。",
+        "东莞与中山按市直接连接乡级验收，县级数量为0，不补虚构层级。",
+        "深汕、横琴、大旺等遇到行政父链与服务管理目录不一致时保留两条关系及待核原因，不按链接所在目录改辖属。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-candidate-classification",
+      "title": "行政节点、管理服务候选和历史实体分开",
+      "body": "年度行政名录是行政身份基线，官方服务目录只证明目录观察。本观察集另有88个非行政或历史服务候选，单列供核对，不并入122县级或1608乡级分母。未找到来源的真实行政节点继续保留；稀有字、简称、同名新旧单位不能靠近似名称自动合并。",
+      "checks": [
+        "对每个候选明确标注行政、非行政管理服务、历史或身份待核类别及依据。",
+        "名称匹配至少同时核对所属市、县、层级和原文，不能只用名称或服务码前缀。",
+        "连山县、连南县的简称对照未获独立身份依据前保持pending；新长宁、新平凤、新地豆与同名旧实体按变更关系区分。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-source-provenance",
+      "title": "每条来源保留可回溯provenance，发现与核验分状态",
+      "body": "记录原始公开URL、实际发现页面、机构署名、来源类别、抓取或检查时间、HTTP结果、原文SHA256及已有TLS核验状态。官方页面列出的链接、目标网页HTTP检查、正文读取和政策研究是不同事件；不能把重定向、请求成功或标题存在替代内容范围核验。",
+      "checks": [
+        "来源引用必须能回溯到已有官方页面或目录，不拼接猜测官网根地址。",
+        "保留discovered_from与目标URL，分别标记仅发现、已检查、不可用或归属未匹配。",
+        "TLS未记录就保持unknown；榕城已有tls_verified=false必须保留，不能凭HTTPS字样改成true。",
+        "HTTP失败只记本次可达性，不推断机构没有官网、没有政策或已失效。"
+      ],
+      "evidence_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current",
+        "http://www.gz.gov.cn/",
+        "http://www.jieyang.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-principle-policy-evidence-chain",
+      "title": "官网、部门、本期通知和附件串成政策证据链",
+      "body": "按地区与主题从政府主站进入政府信息公开或政策目录，确认发文部门，再定位指定期间的正式通知、正文及附件。申报指南、名单、细则和表格分别保留发布者与时间；上级转载、新闻解读及服务入口只作线索，不替代本地正式依据或独立乡镇政策来源。",
+      "checks": [
+        "对每个拟收录政策核对发布机关、文号、适用地区、主题、通知期次及是否正式文件。",
+        "逐一登记正文与附件URL和定位关系，缺附件、链接失效或只有解读时保留缺口。",
+        "相同优惠的两份副本不计为两项不同地方政策；跨部门或跨层级引用先核身份和辖属。",
+        "记录指定期间目录分页和筛选范围，未覆盖的栏目、部门、年份不标穷尽。"
+      ],
+      "evidence_urls": [
+        "http://www.gz.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-principle-quote-and-precision",
+      "title": "原文quote加locator，日期和稀有字保留原精度",
+      "body": "摘录可支撑结论的原文，并配文号、段落、条款或附件页表行等locator和原件哈希。页面发布日期、正文落款日与明确生效日分字段保留；原文未给日期、代码或定位细节就保留null或待核，不编造精确值。图片转录保留字形与转录误差边界。",
+      "checks": [
+        "结论逐项对应quote和可复核locator，不把摘要改写成引文。",
+        "五条正式变更的effective_on均保持null；落款与网页发布时间不能冒充法定生效日。",
+        "保留䓣、㙍、菉、塱、鲘等原字形；鲘溪与后溪别名未有独立官方正文前不擅自更名。",
+        "原表未给行政代码时保持空缺，area_id和service_code均不替代法定代码。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html"
+      ]
+    },
+    {
+      "id": "gd-principle-independent-dimensions",
+      "title": "行政、来源、原文研究和适用性四维独立计量",
+      "body": "行政名录计节点，来源登记计入口及核验状态，政策正文计真实研究，适用性计经证据支持的地区关系；四维独立展示，不能合成误导完成率。旧2423来源登记中110行HTTPchecked和174个父目录成功请求仅为历史观察检查，不代表当前动态维护数或政策完整；实时数量与状态见#/maintenance。",
+      "checks": [
+        "来源数、已检查数、政策副本数与去重政策数使用不同分母和名称。",
+        "source_count为0只表示本轮未挂接来源，不等于没有官网或政策。",
+        "national/context只保国家政策在研究语境下的关系，不变成县镇local政策成果。",
+        "source-discovery阶段653行及其HTTP状态与最终2423行登记口径分别展示，不相加或互换。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-change-temporality",
+      "title": "候选、征求意见与正式变更分流，年度分母不能混用",
+      "body": "变更先区分proposal、未核候选和正式公告；仅既得正式原文支持观察快照中的相应调整。gd-2024-annual是2024年末1613乡级完整历史名录；2025年末1609是官方年度参考，未取得当年全部逐名名册；gd-2026-observed为1608乡级partial观察集，未穷尽2026调整。",
+      "checks": [
+        "封开2025征求意见不作实施依据，2026正式公告不倒填2025年末。",
+        "公告落款、网页发布、明确生效、观察采集和年度统计时点分别登记。",
+        "怀集汶朗镇候选未fetch正文、未核正式性、未应用，不删除现有节点。",
+        "1608与1609的差异先保时间及证据缺口，不硬造一个镇；即使总量巧合也不升级为complete。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+        "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+        "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+        "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+        "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html"
+      ]
+    },
+    {
+      "id": "gd-principle-immutable-snapshots",
+      "title": "内容与行政快照不可变，关系固定版本和证据",
+      "body": "dataset_id与content_id均绑定具体内容；同ID同内容可以幂等复用，同ID内容不同必须拒绝并建立新版本。公开政策关系固定政策snapshot与地区快照，不靠标题、数组序号或当前活动版本静默沿用；新版本验收后才切换可见内容，历史仍可回看。",
+      "checks": [
+        "生成JSON后核验精确结构、枚举、ASCII内部ID、公开URL和SHA256；同版本内容变化即拒绝覆盖。",
+        "地区关系只能引用同一dataset_id内实际存在的area_id，不能把旧版实体ID迁移成同名新实体。",
+        "新增证据或关闭缺口先复核，再发新content_id；不能在冻结版本上把pending静默改成verified。",
+        "导入、API回读和页面消费分别验收；本内容生成通过不代表上述产品集成已执行。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-no-auto-inheritance",
+      "title": "政策不自动继承，授权持续服务仍逐条审阅",
+      "body": "父级、国家适用、广州或南沙研究语境不能自动赋予所有下辖县镇已研究状态。用户已新授权应用同进程PG worker持续检查与指定topic auto研究；仍按具体地区、主题、期间和来源冻结范围，逐项建立独立证据链与缺口。没有独立镇站点时仅记录父站可定位镇栏目及有限范围，不伪装独立政策库。",
+      "checks": [
+        "每批先冻结地区列表和分母，再做来源身份、栏目范围、正文及附件的分步验收。",
+        "各县镇只在取得本地文件或明确适用条款时新增经过复核的关系，不沿行政树批量传播研究完成。",
+        "未做的县镇正文、缺附件、未核适用性和未检索期间保持pending或partial。",
+        "应用内maintenance与topic auto依用户新授权运行；不创建DSH持久goal或schedule，不使用SQLite或自建Agent。研究先进入待审队列，不自动视为公开已核。"
+      ],
+      "evidence_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-authorized-continuous-service",
+      "title": "持续服务受授权、原文证据、预算与owner审阅共同约束",
+      "body": "系统已实际运行同进程PG worker。新submit需global及live watch enabled/auto，4 pause gates保护reserved入口；已有记录仍对账。known429/runtime unavailable持久60→3600秒退避且其他checks继续，unknown不自动重新create。生产检查预算已显式调至600 network checks/UTC日，原240累计保留未重置；模型仍2/UTC日、单native运行、pending review最多10，同theme与失败冷却保留。旧240/2用尽及新安装默认off/auto off/120 checks仅历史或默认值，不当当前预算。",
+      "checks": [
+        "原文raw/canonical hash、ETag/304与失败last-good保留；PDF byte-only非正文/OCR，source changed和business状态不推法律效力。",
+        "SSRF/DNS pin与证书校验不绕过。仅ERR_SSL_BAD_ECPOINT或EPROTO加精确本地OpenSSL numeric/function marker允许一次same-pin P-256重试，最低TLS1.2且证书始终校验，历史tls_verified=false不回写。",
+        "新pin完整input limits，超freshness seed不reserved，编码后URL<=3000；known退避不阻断其他checks，unknown不重新create。",
+        "公开watchlist只读，owner在#/admin；password类型Key仅内存，clear/logout清除，无OAuth；新private client admin=false，仅见自己1 task正常。",
+        "历史PG29、DB-free151、desktop/mobile14及MCP7/owner isolation保留为前轮机制证据；本轮候选界面15项通过，当前测试分组和未复核项见新工作线，不把跨轮结果累计成全覆盖。",
+        "usage/day reset、due/never_checked/leased/paused/reserved/eligible/backlog必须实际read，不编数；UI等待next cycle不是停服，不证明货币硬成本cap或取消能力。"
+      ],
+      "evidence_urls": [
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11075977.html",
+        "https://hrss.sz.gov.cn/tzgg/content/post_12430449.html"
+      ]
+    },
+    {
+      "id": "gd-principle-current-window-and-explicit-public-scope",
+      "title": "当前申报窗口只读评估，公开范围与截止日必须显式",
+      "body": "current calendar基于原证据只读评估，保留original_recorded_status、assessed_at与basis，不覆盖publication window/quote JSON。完整合法同精度日期按Asia/Shanghai date-inclusive比较；窗口关闭不等于法律失效。public_scope/as_of显式nullable，不自动private backfill；未来managed publish须privacy review，可用approved result.scope/as_of作为显式审阅依据。",
+      "checks": [
+        "含-00、年/月/年月精度、mixed precision或不明日期保持unknown，不补日、不借机器本地时区。",
+        "stored closed/unknown/not_applicable不重开；start=null且end可明确判过去时只能closed，不能推open；保留原recorded_status及评估依据。",
+        "SQL/JS240 pairs在3个真实PG cases对账current filter/count/facets，publication window及quote JSON immutable。",
+        "旧南沙v1 67 quotes public_scope未确认仍null，不任意补；未来上下文先review，不把null scope误当private。",
+        "HTTP200、source business、当前申报窗口、法律效力、地区适用性各自独立；传输恢复不能直接改历史数据库结果或证据。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-inert-attachments-and-durable-report",
+      "title": "附件按精确成员有界读取，报告只由持久证据生成",
+      "body": "read_policy_document已作为现有Agent的native工具正式defineTool注册并通过SDK handshake，保持七个MCP工具，原read_pdf保持。纯stdlib Python 3惰性读取DOCX/XLSX及ZIP listing/精确member链，最多2层嵌套；不执行宏、公式或外链，不做OCR及旧DOC/XLS转换。文档可选provenance与逐字quote贯穿PG、私有/公有白名单、history和report；缺失旧值保持unknown，不补写旧记录，传输与提取证据不替代法律效力。",
+      "checks": [
+        "源文件≤8MiB、ZIP声明合计≤32MiB、单成员≤16MiB、条目≤200、压缩比≤200；XML≤100000节点且深度≤100，段落≤6000、单元格≤50000，默认≤100 blocks/40000 chars。",
+        "native process≤45秒、联网≤20秒，Linux AS≤256MiB、CPU≤10秒；严格public DNS pin与TLS证书校验，最多5次redirect共用同一整体deadline。",
+        "ZIP成员使用观察到的编码与opaque名称，非UTF8不猜GBK、不自动改身份；保留相关warning为gap。页眉、脚注、图片OCR未读，部分块读取必须保留next_offset，不称全文。",
+        "final_url/source_sha256/member_sha256/member_path/extractor_version可选且strict normalize；公开仅白名单字段，私有input/objective/user/workdir不能成为public fallback。",
+        "报告从PG structured结果确定性生成Markdown，无需新模型、不依赖临时report文件；failed但有valid partial结果可跨restart出报告，无结果返回409，不伪造empty report。",
+        "quote使用动态fence且逐字保留空白；报告下载仅公有白名单或私有ownerKey授权，anon private=401、cross-user=404，nosniff与attachment保留。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-continuous-documents-and-bounded-private-archive",
+      "title": "逐文档持续积累，原件仅作有界私有证据",
+      "body": "目录发现、逐文档候选、正文研究、法律效力与公开发布独立计量。候选持久存PG独立表，off/review/auto须显式授权literal terms及specific government same-host/path范围；每个parent的new容量独立。只有管理员确认及满足预算的admit才建非递归child，每份文档独立publication series，parent pause gate继续约束。私有原件以实际获取raw bytes和SHA256归档，不继承私任务文献hash，不猜填历史，归档状态不升级候选为policy或研究完成。 已观察附件URL独立入PG作为未读线索，不因HTTP200或清单存在升级为正文证据。官方脚本显示的静态附件区只提取href，不执行脚本或把隐藏文字放入正文；同一待审partial研究仅可显式原会话补证一次，先持久标记、保留旧快照，未知不重发，补证期间不得审核。",
+      "checks": [
+        "new limit允许1..100、默认30，每parent不受source旧30槽耗尽；admit/dismiss释放new容量并清ETag/Last-Modified以重看目录，不更next_due、不reset检查或研究预算。",
+        "人工admit/dismiss须note及管理员明确confirm；模型global2/UTC日、单native运行、pending review10及全部pause/freshness/cooldown保留。",
+        "migration7私有bytea默认global64MiB、每source2 versions、单doc3MiB，配置hard上限256MiB/3MiB/10 versions；记录source/raw SHA、URL、current status，lease cleared。",
+        "get每次核SHA；不inline执行、不OCR、不unzip，管理员Blob附件以octet-stream下载，CSP sandbox/no-store/nosniff；raw body隐藏且不入JSON或public。",
+        "缺原件baseline在旧source下次正常预算巡检无conditional取得200；304仅能复用实际saved原件。丢失/淘汰必须显式说明，不伪造historical coverage；archive errors单独记录，不阻source checks。",
+        "ZIP/DOCX/XLSX巡检只对有效PK原始字节记录digest、attachment_bytes及未读gap，不冒充plaintext；PDF处理保持原边界。",
+        "migration8追加observed_links、research.evidence_supplement_started与maintenance_review_revisions；40附件线索独立于120普通链接，200替换、304/失败保留、附件变更推进generation，原种子优先且总URL20，实际转义后上下文长度受限。",
+        "只在真实新completed与wait终结证据后原子同步研究与待审摘要；格式收录失败可依同回合证据恢复，不再调用模型、不增加受理、旧partial快照可私有回查。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-public-review-declaration-binding",
+      "title": "公开复核声明绑定确切快照，不冒充人工或官方审定",
+      "body": "原模型review_note是研究生成时说明，包含“本次未公开”也作为历史原文保留；后续运营复核声明单独记录，不从私有审批note自动生成。只能由拥有者管理员查看当前已审批受管公开全文后明确登记，声明类型自述而非身份认证。声明时间与旧审批时间独立，绑定原公开快照而非私有研究摘要或动态窗口投影，不修改政策和原版本。",
+      "checks": [
+        "公开安全快照递归白名单与key排序canonical SHA-256可自行复算，currentlive与原snapshot不一致时state/subject/declare拒绝，防止声明错配。",
+        "expected_revision及expected_snapshot_sha256双CAS，明确公开/隐私/非法律认证三个确认，旧提交409零写不自动重发；声明最多100修订且全链校验，旧版本不继承到新版本。",
+        "statement为1—1500字单段无换行/控制字符，limitations为1—10条各1—500字；网页和报告只渲染文本，私有actor/审批note/研究ID/路径/Key不公开。",
+        "缺失声明保留not_declared/unmanaged与null，不倒填human；声明SHA仅证明所见文本绑定一致，不证明来源真实性、当前效力或个人获批。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-source-inspection-facts-and-capability",
+      "title": "来源响应、读取能力与正文核验分别记实",
+      "body": "有限巡检因本地容量、格式或编码限制停止时，保存已实际观察的安全HTTP与大小事实，不将其替换为失联推断；响应头未取得时保持未知。服务器声明长度不是实际下载量，旧哈希只作既有变更基线，不等于本期完整读取。原生研究正文阅读、运营复核、巡检和原件归档是不同记录，不能互相冒充。",
+      "checks": [
+        "保持3MiB巡检、20秒期限、严格TLS与all-DNS公网校验，不因已有研究读取过较大附件而扩大常驻巡检或归档单件上限。",
+        "第十版只新增nullable byte_limit/declared_bytes观察字段，旧0HTTP不倒填；失败没有部分内容哈希，HTTP200超限仍保留读取受限而非成功。",
+        "有限字节检查只说明可检测字节变更；PDF/ZIP文本待处理不抹去既有原生引用，也不升级为全文/OCR或效力核验。",
+        "公开巡检摘要有30项展示边界，固定白名单排除私有source/lease/header/目标/Key；未知数据不假填0或从旧来源推定当期事实。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-one-public-response-one-read-snapshot",
+      "title": "同一公开响应使用同一资料快照与评估时点",
+      "body": "公开正文、统计、巡检事实与复核声明的查询属于同一有限只读事务，不把不同时刻的独立读取拼成似乎一致的结果。请求开始并建立读取视图后可完成返回旧完整快照，后续请求再看到更新；原政策与声明的哈希仍对应持久化原快照，不用动态窗口投影代替。",
+      "checks": [
+        "默认读取数据库事务时点一次，窗口SQL、详情JS与来源新鲜度统一；显式测试时钟仅进程内复制，不作为HTTP覆盖参数。",
+        "一个请求只借一个连接，嵌套只读复用，不重复开BEGIN；回调结束/异常后活动标记失效，仓储拒绝迟到读取或作用域内写入/迁移。",
+        "不同请求相互隔离，维护/声明必须同仓储；作用域内只作有界数据库读取，资料返回后报告再渲染。",
+        "不承诺跨HTTP请求/跨页全局快照固定，也不把旧视图可返回等同绕过撤下；新请求依当前已提交状态与既有公开权限处理。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-owner-evidence-operations-and-seen-digest",
+      "title": "补证资格只读，运营决定绑定已展示的结果摘要",
+      "body": "补证、原快照及审核必须是拥有者可在系统完成的明确操作，不能依赖临时脚本，也不能从瞬时资格推定已获授权。页面展示的研究/运行/审核身份与摘要需一致，原确认不跨结果沿用；提交在原事务内对比所见摘要，变化即拒绝，不自动追赶新结果或重发模型。",
+      "checks": [
+        "GET资格检查只读不消耗机会，真正补证重验completed partial、未公开待审、原会话、空槽、once和已观察附件线索。",
+        "运营HTTP的补证/批准/驳回必须expected_result_sha256；缺失/非法400，旧摘要409，文件/事件/历史/机会和公开结果零副作用。",
+        "执行中、unknown/interrupted/cancel_pending不能决定或重发；明确已终结补证失败仅允许显式拒绝释放容量，不发布或恢复旧completed。",
+        "私有历史只由拥有者管理员取回，摘要校验失败不输出旧稿；HTML和多行引文按textContent逐字保存，不执行或将私稿外送。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-candidate-current-authorization-and-readonly-gates",
+      "title": "候选发现是历史线索，准入须符合当前授权",
+      "body": "候选持久记录不能替代父主题当前开关、种子清单及授权词。正常配置修改后保留原候选与决定，只有仍属当前启用种子、当前词和具体政策文档范围的new候选才可新准入。只读诊断与实际事务共用判定，手动登记和自动推进场景分开，不从早先发现、瞬时eligible或预算恢复时间推定已获执行保证。",
+      "checks": [
+        "准入重验当前source归属、kind seed、enabled和父seed_urls成员，复用原具体文档/政策信号/排除规则及字面关键词；没有历史重定向最终主机字段就不补造或强行改写host授权。",
+        "旧new候选失配时仍保留历史，自动扫描有限250项并先筛必要当前seed/terms，跳过失配队头但不自动dismiss或删记录。",
+        "列表诊断只用同一只读事务SELECT，不daily写行、不加锁预留或消费研究额度；不返回全局私有研究ID、目标或拥有者。",
+        "UTC reset只是预算条件恢复点，不承诺执行；自动门禁与手动登记不同，已reserved任务的后续提交不重复受新准入预算计费或卡住。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-public-history-and-mcp-effective-use",
+      "title": "历史快照与当前判断分开，MCP使用以可核对目标为中心",
+      "body": "公开旧版应能通过明确入口读取和下载，而不能借当前详情回退或新巡检改写原历史。客户端使用先查已有内容，再在授权范围内创建一个清楚的研究；执行状态、内容缺口、原文证据与个人适用判断分开，方法必须直接可用而非只描述工具名称。",
+      "checks": [
+        "历史版本目录只读元数据与真实事项引用；所选详情/报告校验原公开快照与声明绑定，不混当前来源或日历评估。",
+        "撤下当前真实公开副本即隐藏全系列历史，不从404推断无留存，不回退私有研究；原版本/引文/声明保持。",
+        "七工具无隐式发布/补证/历史工具；start/reply固定逻辑幂等键，unknown不重发，completed不冒政策效力。",
+        "Skill和脚本有实际可执行示例与只读验收，公开查无命中不等无政策，敏感画像匿名化，原引用逐字保留。"
+      ],
+      "evidence_urls": []
+    }
+  ],
+  "workflow": [
+    {
+      "id": "gd-workflow-freeze-scope",
+      "title": "1. 锁定快照、期间、主题和批次分母",
+      "body": "先选dataset_id并列出本批真实地区ID及完整父链，将行政时点、来源观察、政策通知期间与研究截止日分别写明。用户新授权应用同进程PG worker按启用主题持续服务，topic auto仅对显式开启的主题生效，不自动派发全省任务或把父级研究扩成辖下已研究。",
+      "checks": [
+        "分清2024完整历史1613、2025官方参考1609、2026观察1608 partial。",
+        "记录本批县镇数量、主题、时间窗口和未纳入范围，不用全省分母评价少量研究。",
+        "东莞、中山按真实跳级路径处理，88非行政候选不计入县镇行政分母。"
+      ]
+    },
+    {
+      "id": "gd-workflow-reconcile-identities",
+      "title": "2. 逐节点核身份、原字形和来源归属",
+      "body": "从22个未挂接节点和139条未匹配来源中分批选取具体对象；核对同市同县同层级身份、原文名称和服务目录父级。简称、管理区目录和同名新旧单位分别记录证据，不能通过模糊匹配让缺口消失。",
+      "checks": [
+        "22节点每个保留独立问题记录，2县简称另有具体pending身份对照项。",
+        "稀有字逐字比对原表；法定parent与管理parent冲突时不覆盖原值。",
+        "挂接依据必须可追溯到公开来源和locator；不能唯一确定则继续pending。"
+      ]
+    },
+    {
+      "id": "gd-workflow-discover-source-chain",
+      "title": "3. 登记官网、部门、公开目录与独立镇栏目",
+      "body": "从已得官方链接追踪政府主站、部门网站、政府信息公开、政策目录、县镇栏目及附件来源，逐槽登记provenance。独立站、共享父级目录和只发现链接分别计量；有界重试HTTP失败的目标，不据失败删除来源。",
+      "checks": [
+        "保存原URL、发现页、机构身份、来源类别、检查时间与实际状态。",
+        "独立镇政策源须能定位到该镇正式发文栏目及正文，服务入口不满足这一条件。",
+        "81个县名已发现官网与其中7个HTTP标题检查是发现阶段口径，不冒充122县全部核验。"
+      ]
+    },
+    {
+      "id": "gd-workflow-review-period-notices",
+      "title": "4. 核对本期正式通知、正文、附件及有效性",
+      "body": "在人工确认的期间、主题及目录范围内读取正式通知和附件，分辨发文、转载、解读和征求意见，登记文号、机关、适用地区、申报期或执行期及后续废改记录；未检索的分页、栏目和部门明确留缺。",
+      "checks": [
+        "官网入口、部门、通知和附件形成可回溯链；只有标题或摘要不标正文已核。",
+        "逐项记录附件是否可读取、是否与同一期通知匹配，缺失附件保持待核。",
+        "不得把正式变更五条以外的候选或征求意见计入已核行政调整。"
+      ]
+    },
+    {
+      "id": "gd-workflow-quote-and-applicability",
+      "title": "5. 原文定位、原精度录入和适用性独立判断",
+      "body": "把每条结论绑定原文quote、条款或附件locator和原件哈希，保持日期、金额、字形等原精度；同时独立说明地区、对象和期间适用条件。国家优惠在广州的语境关系不自动成为地方发文或下辖县镇已研究成果。",
+      "checks": [
+        "落款日、发布日期、生效日三列分开；无明确生效日期时填null。",
+        "原文未给行政代码时不填推导码，service_code只作服务目录值。",
+        "重复副本与不同政策分开计数，逐条复核本地适用关系，不自动继承。"
+      ]
+    },
+    {
+      "id": "gd-workflow-reconcile-changes",
+      "title": "6. 对账变更及年度差异，保留未决候选",
+      "body": "用既有五条正式公告核对变更前后实体、保留单位和所属县市；新长宁、新平凤、新地豆保留同名新旧身份边界，田墘和遮浪只调整辖域而非新设。怀集候选与跨年分母冲突在问题台账中单列，未获得正式证据不应用。",
+      "checks": [
+        "公告正文、日期、quote、TLS状态和缺口与既有原件记录一致。",
+        "2026封开、四会变更不能倒填2025，1608/1609不靠删补节点硬对平。",
+        "未穷尽2026变更时观察集继续partial，未fetch候选继续unverified。"
+      ]
+    },
+    {
+      "id": "gd-workflow-batch-acceptance",
+      "title": "7. 分批验收四维证据，发布新版本后回读",
+      "body": "每批分别验收行政身份、来源provenance、政策原文及适用关系，保留本批分母和未决项。研究先入有上限review队列，实际审阅发布才成为公开结果；不可变新版本导入、API回读与页面消费分别验收。v4离线生成是历史过程；当前系统以实际部署、导入及回读证据判定各阶段状态。",
+      "checks": [
+        "对账节点、来源、原文和适用性四种计数，不出现来源HTTPchecked等于政策完整的断言。",
+        "逐条验证问题状态、下一步和验收条件；pending、partial、unverified均不作完成。",
+        "验收同ID同内容幂等、不同内容拒绝、关联ID存在、无本机路径/凭据/私有研究ID及页面plain text安全显示。",
+        "产品导入、API和页面消费须取得对应新版本的实际回读证据后确认，纯validator不作上线证明。"
+      ]
+    },
+    {
+      "id": "gd-workflow-continuous-maintenance-review",
+      "title": "8. 持续检查、受限研究、人工审阅后再发布",
+      "body": "按授权运行PG worker，保留raw/canonical hash、ETag/304、last-good与异常。新submit同核global、live watch enabled/auto、4 pause gates、UTC预算、冷却、freshness及review上限；已有记录仍对账。known429/runtime unavailable持久60→3600秒退避且其他checks继续，unknown不重create。深圳零种子私有研究已completed/27quotes对照通过，未公开且partial/window unknown，后续策略审阅仍pending。",
+      "checks": [
+        "104 topic watches为时点快照；当前生产600 network checks/2 model researches每UTC日，原240累计及研究2/2保留，等待next UTC day不等于停服。",
+        "新pin完整input limits，超freshness seed不reserved，编码后URL<=3000；同theme冷却、失败same-generation7天及最多10 pending review保留。",
+        "next_step string/array仅显示规范化、evidence不改，等待原运行不重复submit；owner仅恢复completed，未来managed publish先privacy review，可用approved result.scope/as_of。",
+        "深圳严格TLS真实HTTP200为独立传输证据，旧network_error保留为历史；当前维护结果按实际source check记录更新，不用历史预算等待推定最新success或failure。",
+        "旧南沙67quote v1未确认scope=null，未来上下文需review；临时publish既有private completed study已撤下不算新policy；规则/PDF/OCR/effectiveness/资格缺口保留。",
+        "R6只修复实测可读官方入口并保留旧来源历史，按原日检查预算复查；404与412/521验证或来源问题不隐藏、不绕过，模型2/日与审核门禁不变。"
+      ]
+    },
+    {
+      "id": "gd-workflow-operational-readback-and-bounded-review",
+      "title": "9. 当前窗口、暂停退避及实际运行回读后再审阅",
+      "body": "先只读评估current calendar并对账filter/count/facets，再实际读取usage/day reset与backlog各状态。新submit受global/live watch enabled/auto、4 pause gates、预算及pin/freshness限制；已有记录仍对账。completed还须显式scope/as_of与privacy review才发布，running/unknown/预算等待分别保留，不扩成全覆盖。",
+      "checks": [
+        "完整合法同精度日期按Asia/Shanghai date-inclusive；-00/年月/年/mixed为unknown，closed/unknown/not_applicable不重开，null-start/past-end只能closed；original_recorded_status/assessed_at/basis与publication window/quote分别保留。",
+        "仅ERR_SSL_BAD_ECPOINT或EPROTO加精确:error:0A000132:SSL routines:tls_process_ske_ecdhe:bad ecpoint:本地marker一次same-pin P-256重试，最低TLS1.2且证书校验不变。",
+        "历史29 PG、151 DB-free、desktop/mobile14及MCP7/owner isolation按原验证轮次保留；本轮候选UI15项及实际PG/unit证据分别记录，不累计或冒称未完成复跑通过。",
+        "早期首次缺runtime patch文件unhealthy并回切，补齐后preflight health200再次切换成功为历史；本轮migration6文档候选机制与migration7私有原件结构已生产启用并health200，具体归档及下载恢复验收另记。",
+        "深圳零种子私有研究已completed/27quotes对照通过，未公开且partial/window unknown；仅1项有界P1策略review，不将pipeline完成当full coverage，不无限扩项。",
+        "深圳无URL、无seed_urls私有研究已实际completed，未提问且自主检索官方公告，1policy/27quotes；主集成取官方正文HTTP200全文not truncated，27/27 exact substring匹配、0 missing。3000元、四类资格、学校代办、学历及毕业学年、重复补贴例外按证据保留；未公开且partial/window unknown，不造统一截止，不移除effectiveness及其他gaps。"
+      ]
+    },
+    {
+      "id": "gd-workflow-attachment-provenance-report-review",
+      "title": "10. 精确读取附件、核对原文并交付持久报告",
+      "body": "从既有正式通知证据链取得附件地址，先listing再按观察到的精确member_path读取，记录源与成员hash、提取器版本及locator；有截断就按next_offset续读并清楚记录未读范围。已完成native普通client真实研究及报告交付验证，后续政策审阅仍按限定材料逐项复核，私有结果不自动发布。",
+      "checks": [
+        "真实南沙ZIP 251816 bytes，SHA256=eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4；主guide DOCX 31302 bytes，SHA256=7a31cc201b98289e0a6f010ad65432653cacd3e0c22b2d383dd6fa5f53a42622。",
+        "主guide正文P1–P58共58段、无截断，两次hash及blocks一致；嵌套2层链样例只读5/32并明确next_offset，不能以样例代全材料。",
+        "普通client私有研究completed，实际调用read_policy_document两次，主guide P7/P15/P17/P42/P43共5 quotes，source/member hash、版本与精确member chain已持久保存；主集成独立core读取与真实native study逐quote whole paragraph比较5/5匹配，source/member hash及member chain均match，新增publication=0，新private5quote报告含hash且未公开。",
+        "通过research_get view=report及HTTP/API获取PG报告；私有按owner隔离，公有报告使用相同公开白名单，不从私有input补scope或研究目标。",
+        "核主通知、配套规则、后续变更、全部相关材料与资格/时点后，另做privacy/scope/as_of审阅；此前公开67 quotes保持，新private partial不得覆盖。"
+      ]
+    },
+    {
+      "id": "gd-workflow-accumulate-documents-and-verify-private-originals",
+      "title": "11. 持续积累文档候选，核实私有原件后再研究与审阅",
+      "body": "先按官方具体文档、显式地域和主题词形成持久候选；每份文档独立子监测、研究与公开版本，预算与暂停门禁仍约束。来源检查同时保存实际观察的附件URL、父网页、标题及格式，仅作未读线索。原生优先读取主文、必要规则和附件，逐字保存引用与页段定位。若已完成partial仍缺已观察附件，拥有者可对未公开待审原会话显式补证一次，保留首次快照与全部历史；未知不重发。独立对照引用、窗口、条件、例外、缺口、隐私及来源变化后，再单独显式决定是否公开，最后核验MCP和报告实际交付。",
+      "checks": [
+        "本次临时额外两项受理明确记账2→4，原计数保留，服务启动前恢复2/日；一项原会话补证是额外模型轮次而不是第三研究，也不是费用硬帽。",
+        "南沙50/50及深圳21/21引用独立匹配；南沙原5条和首次partial快照逐字保留，补证API重复请求409，普通用户不可读补证历史。",
+        "两项显式复核发表分别建立v1公开系列，原3副本保留，公开scope/as_of采用复核结果，未公开私有目标、身份、路径或Key。",
+        "37项公开交付、8项显式审核、10项私有交付检查均真实通过；普通MCP检索和取回、71条页面与报告引用、公开历史、私有报告、移动端及退出清理均核验。",
+        "本次schema8恢复核验了公开结果、旧partial私有快照、observed_links、once标记及38份原件；后续仍按有限保留与实际哈希复核，不推定所有历史已存。"
+      ]
+    },
+    {
+      "id": "gd-workflow-declare-operational-review",
+      "title": "查阅公开快照、显式声明、复算哈希并保留历史",
+      "body": "先读取当前受管公开副本的审批版本、原审批时间、全文、全部引用和公开范围。复核后主动选择人工/受委托AI/方式未说明，填写公开安全声明与具体限制，并逐项确认公开、隐私与非法律认证；提交带双CAS，成功后清空表单，过期状态必须重新查看而不自动重发。原模型历史说明不改，当前公开声明独立显示，可加载每页最多20条历史，并在MCP详情、报告和复制文本中一致交付。",
+      "checks": [
+        "两项既有新政策分别登记delegated_ai revision1，本次真实声明时间不等同原审批时间；71引文与旧公开历史完全一致。",
+        "48项真实声明与15项MCP/复制/输入验收均通过，输入错误不发送请求，非管理员不可取审阅主体，退出后清理私有快照。",
+        "声明及审核不调用模型，不增加日研究受理；如需修订仅追加新声明，不改旧行或重写旧公开版本。"
+      ]
+    },
+    {
+      "id": "gd-workflow-bounded-source-inspection-readback",
+      "title": "先保存有限响应事实，再解释来源状态并核对公开交付",
+      "body": "使用已授权来源巡检预算和租约，收到响应后保存实际HTTP、读取上限及可安全解析的服务器长度；正文超限即停止且不产生部分证据。记录错误、元数据和HTTP变化，保留旧基线与退避，不触发新内容generation或模型研究。公开端分别展示响应异常、读取受限、待观察、过期与字节基线；报告和MCP采用同一事实摘要，保留原研究正文及运营声明。",
+      "checks": [
+        "HTTP200+body_too_large显示巡检读取受限，声明4491713字节对本地3145728字节；无新基线，不能叫来源失联或内容已核。",
+        "旧0HTTP超限记录仍未知HTTP；无响应头的DNS/TLS/超时不附伪造响应元数据，不接受普通异常对象伪造HTTP观察。",
+        "一次正常预算内主题复查后，3响应异常+1受限合计4需关注、历史11不删；研究用量4和日常2次配置均保持。",
+        "37项真实验收核对HTTP/大小、公开前后不可变性、MCP与引文、页面/报告/复制和手机布局；0新模型任务。"
+      ]
+    },
+    {
+      "id": "gd-workflow-coherent-public-read-verification",
+      "title": "复现读取竞态，统一快照并核对后续请求",
+      "body": "在独立TEST PostgreSQL先读取基础政策/目录后暂停，让另一明确连接提交来源、声明或公开生命周期变化，再继续响应并比较。修复后正在进行的读取应完整保持旧视图，下一请求正常看到更新或已撤下状态。上线后只读对照全部公开结果、原引文、范围、模型说明、声明及巡检事实，再验证MCP和报告，没有必要启动新模型。",
+      "checks": [
+        "来源HTTP200到404与正确声明rev2在外部事务提交时，旧详情/公共取回/报告仍保旧200+rev1，下一次读新404+rev2。",
+        "目录或搜索基础查询后撤下，旧page/count/facets/元数据保持同一视图，下一请求空目录/旧live详情404。",
+        "正式受管B替换A仍经过原来源变化/缺口确认，旧读取A保持完整；新B不自动继承A声明，A的历史访问继续按原门禁。",
+        "同ID未受管重发与重叠请求保持隔离；跨上海日界固定时点SQL/JS状态一致，原日期精度和引文不变。",
+        "57项真实交付核对5副本与全部149条引文、MCP/报告和页面，0新模型调用，日常预算与来源限制不变。"
+      ]
+    },
+    {
+      "id": "gd-workflow-owner-supplement-and-private-history",
+      "title": "运营端查看资格与原快照，再明确补证或决定",
+      "body": "拥有者进入运营后可从研究状态或审核记录回看原会话。主动读取资格和私有历史，核对最新研究/运行/审核身份及当前SHA、已用机会、实际附件线索和原快照。可用时填写私有说明并明确确认一次额外模型轮次；受理不等完成，未知不重发。旧快照与当前结果分层展示，审核提交绑定实际看过的摘要，任何变化都清空旧确认并要求重读。",
+      "checks": [
+        "已批准/已驳回回看筛选与拥有者过滤生效，缺少状态/摘要或不匹配时不提供审核提交。",
+        "一项once补证的执行模型由fakeHarness在独立HTTP/PG中测试；原文件改名和PG原revision保持，两个并发POST只受理一个，unknown不发送第二轮。",
+        "生产只读回看南沙原快照5唯一引文/10已保存片段均逐字一致，原摘要和原因保持，已公开已使用记录无补证表单。",
+        "浏览器模拟34项和生产只读39项验收分层记载，0生产写入/真实新模型，退出清理私有稿件和Key。"
+      ]
+    },
+    {
+      "id": "gd-workflow-candidate-admission-current-scope",
+      "title": "先查看当前准入条件，再登记子主题并等待受控研究",
+      "body": "运营者在候选行查看手动/自动门禁、当前预算与具体阻断原因，分清正常额度等待、父主题暂停、来源退休和授权词不符。主动登记时由事务重新核验，过期或预算变化返回409/429后清空旧准入上下文，需刷新重读，不自动重发。准入只创建受父门禁约束的子主题，不在此时扣研究额度或调用原生模型，后续来源基线、单执行槽和真实研究/审核仍各自独立。",
+      "checks": [
+        "正常改词或换seed后旧候选拒准入且零副作用；自动跳过旧来源/旧词候选并选当前有效项，只创建一个child，研究日账不增。",
+        "review模式可手动登记但不能自动推进；执行槽或研究队列占用可阻自动场景，不冒充手动登记的同一门禁。",
+        "元数据完整且eligible true才允许手动登记；缺失/畸形/失效按未知禁写，仍允许有说明的明确排除，不把等待报成系统故障。",
+        "两条生产new候选只因4已用/2配置的预算条件等待，new/admitted/dismissed及原公开内容全部不变，0真实新研究。"
+      ]
+    },
+    {
+      "id": "gd-workflow-public-version-and-mcp-skill",
+      "title": "公开版本回看与MCP有效研究的完整路径",
+      "body": "公开用户从详情的运营复核区进入版本目录，按实际事项选择保存快照，核对版本、原审批、SHA和声明，再复制或下载本版报告。MCP用户按完整Skill接入，先policy_search/get查已有库，缺口需要新增研究时按授权范围一次start，后续get/list/reply/cancel遵循实际状态，最终逐结论核对条件、例外、窗口、文档引用和未读材料。",
+      "checks": [
+        "目录分页失败保留已读并标未知，同游标人工重试；当前指针或总数变化停止，不能强拼完整目录。",
+        "历史页面显示保存窗口、不套当前巡检；复制/报告绑定所选SHA，文本不执行，声明不匹配停展示。",
+        "Skill包含企业扶持、人才、跨地区、材料准备、变化影响、专业证据和覆盖缺口七方向及可复制任务。",
+        "标准库客户端真实initialize/listtools后调用，Key仅请求头，禁止重定向转发、不自动重试写入，报告独占保存原UTF8。"
+      ]
+    }
+  ],
+  "workstreams": [
+    {
+      "id": "gd-stream-historical-baseline",
+      "title": "2024历史行政基线",
+      "status": "verified",
+      "body": "既有gd-2024-annual按2024-12-31口径完成21市、122县级、1613乡级逐市逐分类对账。本项verified仅指已得历史年度名录，不代表2025逐名清单、2026实时法定名录或任何县镇政策研究完成。",
+      "acceptance": [
+        "历史快照1613乡级与原年度名录逐市分类一致，保留原文与图片转录边界。",
+        "与2025参考及2026观察分开显示时间和分母，历史快照不可覆盖。"
+      ]
+    },
+    {
+      "id": "gd-stream-observed-changes",
+      "title": "2026观察快照与正式变更",
+      "status": "partial",
+      "body": "gd-2026-observed截至2026-12-02记录1省、21市、122县级、1608乡级（1109镇、4乡、7民族乡、488街道）及另列88非行政候选，采用2024逐名基线与5条既得正式公告。2025-12-31的1609乡级只是官方参考；怀集候选未fetch、未核、未应用，2026调整尚未穷尽。",
+      "acceptance": [
+        "五条变更的前后实体、quote及三个日期字段与既有记录一致，effective_on不造值。",
+        "保留2025参考1609和2026观察1608之间的时点与证据缺口，不能倒填或凑分母。",
+        "如需建立当前法定名录，须另有覆盖全部后续变更及适用时点的官方依据，不能只凭总量相符。"
+      ]
+    },
+    {
+      "id": "gd-stream-source-registry",
+      "title": "来源登记、可达性与provenance",
+      "status": "partial",
+      "body": "既有行政/来源历史观察快照登记2423来源行：2168仅观察官方链接、110行HTTPchecked、139行归属未匹配、6行不可用。来源发现阶段另有653行、81个县名已发现官网，其中7个县名官网完成HTTP标题检查；这些阶段口径不同，不互换分母。21市官网有原链接，18市本轮HTTP200及政府标题，另外3市请求失败或错误不表示无官网。1省和21市均有来源登记；122县级中120已挂接、2未挂接，1608乡级中1588已挂接、20未挂接。22节点逐一保留待核项，连山壮族瑶族自治县与连南瑶族自治县另有简称身份对照pending；不因缺来源删除行政节点。 上述数字只描述既有快照，持续维护实时数量与状态见#/maintenance，不固定为当前权威数。 本版运维快照：2026-12-02T12:44:57.766Z在原来源预算内复查网络故障，当前启用异常由14降为3；已实际核验博罗/仁化/郁南/云安/云城官方HTTPS门户标题、200响应和私有原件摘要。全部旧来源与修订保留，inspect-only开关不变；404/412/521继续作为异常，不推定不存在政策或法律效力。 本版仅修复巡检能力限制的误导性状态：当前3条响应异常与1条本地读取受限分列，4项attention及历史失败记录保留；分层准确不等同来源归属或政策效力已核。",
+      "acceptance": [
+        "为每条来源保留发现页、机构身份、类别、时间及核验状态，139条归属逐批取得唯一依据才挂接。",
+        "发现、HTTP检查、正文读取和政策研究独立展示；目录174次请求成功不替代目标页验收。",
+        "部门来源、政府主站、共享目录和独立镇栏目分槽保留，不能将父站共享目录冒充镇政策库。",
+        "22缺口逐节点绑定实际ASCII area_id、原全名、父链和acceptance；2县简称须有独立官方身份对照，稀有字及法定/管理层次无法唯一核定则保持pending。",
+        "五个修复入口分别为https://www.boluo.gov.cn/、https://www.sgrh.gov.cn/、https://www.gdyunan.gov.cn/、https://www.yunan.gov.cn/、https://www.yfyunchengqu.gov.cn/；均由原worker实际检查200，raw SHA与私有归档匹配。",
+        "本轮不改研究额度：2/2用尽，4个新候选未admit、无child或新模型任务；来源416/600次检查继续按UTC日计量，不reset用量。"
+      ]
+    },
+    {
+      "id": "gd-stream-local-policy-research",
+      "title": "分批县镇独立来源与政策正文",
+      "status": "partial",
+      "body": "逐县镇正文仍未全面完成。旧南沙2026港澳青年就业创业通知reviewed partial 1项已67/67原文quotes核对、真实UI四项检查并发布v1，未确认public_scope仍null；规则未读、effectiveness unknown、资格未穷尽。深圳零种子私有研究已completed/27quotes对照通过，未公开且partial/window unknown，不计新public policy。3 public items非3独立政策，旧国家优惠两副本同一优惠，临时publish既有private completed study已撤下不计新policy。历史1613乡级槽1558未发现/55父共享待定位/独立核验0仍为历史缺口，不换1608分母或全覆盖。",
+      "acceptance": [
+        "已授权主题按官网—部门—本期通知—附件核正文，先入待审队列再由owner审阅；待审最多10，机制通过不等于县镇数据完成。",
+        "独立镇来源须有镇身份、可定位栏目和正式正文；共享父站栏目只能按实际范围记录。",
+        "真实原文与明确地区适用依据复核后才形成该地研究成果；national/context不沿父链自动传播。",
+        "未做正文和未核适用性继续pending，不凭官网或目录登记改为完成。"
+      ]
+    },
+    {
+      "id": "gd-stream-official-codes",
+      "title": "官方行政代码另行采集与映射",
+      "status": "pending",
+      "body": "原民政名录未给行政代码，现有内部area_id与官方服务目录service_code都不能冒充法定行政区划代码。需要另行采集有权威和时点的官方代码，并为同名新旧实体、撤并和辖域调整建立有证据的跨版映射。",
+      "acceptance": [
+        "每个官方代码带来源、原值、时点、适用实体及变更依据，不从服务码或名称推算。",
+        "未采到保持null；坪石镇服务码冲突独立核验，不影响保留行政节点。",
+        "代码映射只能在复核后发布新版本，不回写污染冻结历史快照。"
+      ]
+    },
+    {
+      "id": "gd-stream-system-release-gates",
+      "title": "系统内方案与不可变发布验收",
+      "status": "partial",
+      "body": "系统已提供maintenance/topic auto、公开watchlist与owner运维。早期五迁移及首次缺文件回切、补齐后二次成功均为历史；本轮migration6和migration7已生产，health200且worker_error/archive_error均null。当前预算600 network checks/2 model researches每UTC日，原240累计未reset；最新checks390、research2及376来源never0/due0，历史19 recorded failures含1 retired、当前active failures18。实际归档12份共654105 bytes，原件browser12项已通过；backup及独立restore已实际PASS，live/restore计数一致、12份payload SHA全部valid；本版导入/API回读/页面消费仍须分别取得证据。",
+      "acceptance": [
+        "仅公开内容入payload，不含私有IP、UUID、secrets或生产endpoint。",
+        "content_id=gd-methods-20261202-v5，dataset_id保持gd-2026-observed；v1至v4 immutable只读，全部prior IDs和5条changes完整保留，不改行政快照。",
+        "基线hash/reference documents原样保留；新版本导入回读及可见版本由主集成真实另验，不把纯validator当上线证明。",
+        "首次失败回切、文件补齐/preflight health200及二次切换成功分别记实，pipeline不关闭行政/规则/PDF/OCR/适用性缺口。"
+      ]
+    },
+    {
+      "id": "gd-stream-pg-maintenance-mechanism",
+      "title": "已授权PG持续维护与受控研究机制",
+      "status": "verified",
+      "body": "verified仅指已验PG worker检查与受控研究机制，不指数据全覆盖。同进程运行、新submit受global/live watch enabled/auto及4 pause gates约束；已有记录对账、known429/runtime unavailable持久退避、unknown不重create、pin/freshness/URL限制保留。当前生产600 network checks/2 model researches每UTC日，原240累计保留且研究2/2未reset，pending review10、单native与冷却保持。104/374/18等历史数不能替代当前#/maintenance实际回读。",
+      "acceptance": [
+        "前轮历史PG3+15+11=29与DB-free151通过；SQL/JS240 pairs于3 PG cases比较current filter/count/facets，publication window及quote JSON不变。",
+        "SSRF/DNS pin与证书校验不绕过；精确本地ERR_SSL_BAD_ECPOINT/EPROTO numeric/function marker仅允许一次same-pin P-256重试、最低TLS1.2。旧传输失败记录保留，不凭HTTP200推定原文研究或法律效力。",
+        "usage/day reset、due/never_checked/leased/paused/reserved/eligible/backlog按实际读取，不编数；等待next cycle非停服，mechanism verified不证明数据full coverage/法律效力/资格穷尽/硬成本cap/取消能力。"
+      ]
+    },
+    {
+      "id": "gd-stream-reviewed-partial-data-and-isolation",
+      "title": "已审南沙partial、权限隔离与真实界面验收",
+      "status": "partial",
+      "body": "旧南沙reviewed partial 1项67/67原文quotes unchanged，已发v1 public_scope未确认仍null；规则未读、effectiveness unknown、资格未穷尽，context不传辖下。public_scope/as_of显式nullable/noauto-privatebackfill，未来managed publish须privacy review，可用approved result.scope/as_of。公开只读，owner password Key仅内存clear/logout清。desktop/mobile真实all14 checks passed：240/2用尽等待next UTC day、scope仅显式private、quote unchanged/nooverflow/Key memory/logout。MCP7与owner isolation通过，client只见自身1 task正常。既有private completed study临时publish已撤下，不算新policy。",
+      "acceptance": [
+        "3 public items非3独立policy，国家优惠两副本同benefit；旧67quote v1保留scope=null，未来上下文需review。",
+        "深圳零种子私有研究已completed/27quotes对照通过，未公开且partial/window unknown；private completed不自动公开，unknown不重放。",
+        "前轮UI/MCP与v4生成记录保留为历史；当前行政/规则/PDF/OCR/effectiveness/资格缺口仍partial，不能由界面通过关闭。"
+      ]
+    },
+    {
+      "id": "gd-stream-current-window-and-operational-readback",
+      "title": "当前窗口与运维回读：机制已验，数据及后续审阅partial",
+      "status": "partial",
+      "body": "current只读日历、nullable explicit public_scope/as_of、pause gates、持久退避、pin/freshness/URL与严格TLS已有实际验收。历史五迁移、早期回切及二次切换和历史29 PG/151 DB-free/14 UI分轮保留；本轮候选与归档迁移分别增至6和7，生产health200。机制不关闭行政来源或法律效力缺口；深圳私有27quotes明确不公开、partial/window unknown，南沙scope/规则/资格及其余县镇研究仍未齐。",
+      "acceptance": [
+        "完整同精度Asia/Shanghai date-inclusive，-00/年月/年/mixed为unknown；closed/unknown/not_applicable不重开；publication window及quote immutable。",
+        "usage/day reset/backlog严格实际read；当前600 network checks/2 model researches每UTC日，原240累计保留，2/2模型用尽等待UTC重置；新submit须全部授权与pause gates。",
+        "仅新增1项有界P1策略review，保所有prior pending/partial/unverified台账；pipeline通过不等于full coverage，本JSON导入另验。",
+        "零种子深圳私有研究实际completed，1policy/27quotes与官方全文逐条exact substring核对0 missing；不公开，partial/window unknown及原effectiveness缺口保留。"
+      ]
+    },
+    {
+      "id": "gd-stream-native-attachments-and-persistent-report",
+      "title": "原生附件与持久报告已验，材料及政策复核partial",
+      "status": "partial",
+      "body": "本轮read_policy_document native正式注册、SDK handshake及真实普通client研究已completed，实际两次调用取得主guide 5 quotes并保存精确provenance。报告改为PG structured确定性Markdown，私有MCP research_get的view扩report，仍七工具；私有HTTP/API及公开report下载白名单贯通，failed valid partial跨restart可交付，真实独立PG模拟native failed观察已验，无结果409。UI/MCP真实15 checks全PASS，public67quote与private27quote完整下载、blob无Key、无Storage、logout及mobile通过，anon private401/cross-user404、nosniff attachment通过。状态partial指附件范围、规则/主通知/后续变更/全部材料与政策适用性仍未复核完。",
+      "acceptance": [
+        "v4历史记录app185、安全附件server41、PG31及UI/MCP15按原轮次保留；本轮unit220全部通过，含archive10及新增service1，候选UI另15通过，archive5 PG focused实际通过，本轮PG合计43。",
+        "v4 schema5、预算240/2属历史；本轮migration6候选及migration7私有原件已生产health200，检查显式扩至600且旧累计未reset，模型仍2/UTC日。",
+        "ZIP及DOCX hash/字节数、58段无截断和两次一致性已记录；非UTF8名字warning、页眉脚注/OCR未读及5/32样例partial都继续作gap，不宣称任意附件全读。",
+        "新南沙private completed仍partial，主guide5 quotes不覆盖公开67 quotes；public catalog仍3 items且国家优惠两副本同一政策，隐私白名单不公开研究input或ownerKey。",
+        "本版纯validator仅证明内容结构及哈希有效，版本导入/API回读/页面消费仍需实际验收；行政候选与法律效力unknown保留。"
+      ]
+    },
+    {
+      "id": "gd-stream-continuous-document-candidates",
+      "title": "逐文档持续积累与对外交付：两地区真实闭环已验",
+      "status": "verified",
+      "body": "文档级候选、独立子监测与版本系列已在真实南沙/深圳两项新文中完成：按明确授权受理，原Harness单槽顺序执行，私有待审与一次补证保留原快照，独立核验50+21条引用后经显式AI运营复核公开。目录由3增至5副本，旧副本未被新政策替换，旧私有研究保持不公开。普通MCP、官网详情、公开历史及Markdown下载已实际验证；verified仅指这两项有限服务闭环，不代表所有地区或政策材料完整。 本版补齐了原会话补证与私有原revision的运营界面和所见摘要CAS，既有有限研究不再需要临时脚本才能处理此路径；补证仍须明确一次确认且unknown不重发。 本版进一步重验候选当前授权与正常等待门禁，父主题改词/换种子后不沿用失效new候选的准入权；已有child及历史决定不改。",
+      "acceptance": [
+        "240项应用检查及57项隔离真PG（7补证+18维护+7发现+5归档+5公开服务+15核心）全部通过，历史轮次不重复累计。",
+        "两项真实研究各自产生一项政策：南沙17页PDF+ZIP清单和2成员50引用、深圳3官方文件21引用，独立核验全部匹配。",
+        "显式审核界面初始确认项均未勾选，逐项核范围/隐私/缺口/来源变化后独立发表，各v1；37项公开交付与8项审核检查均通过。",
+        "日常受理配置已恢复2/UTC日，实际本日4记录保留，单执行槽、待审10及source600不变；当前无未结任务。",
+        "仍有2条新候选等待日常预算推进，且当前个案材料与省级规则/后续变化存在partial范围；这些属于运营与数据工作，不推定自动穷尽。"
+      ]
+    },
+    {
+      "id": "gd-stream-bounded-private-original-archive",
+      "title": "有界私有原件：保存、下载及备份独立恢复已验，覆盖仍partial",
+      "status": "partial",
+      "body": "migration7私有raw bytea归档已生产health200，worker_error/archive_error均null。默认64MiB global、2versions/source、3MiB/doc，hard256MiB/3MiB/10versions，记录source/raw SHA、URL、current status及lease cleared；get每次SHA verify，raw body隐藏不入JSON。实际生产保存12份原件共654105 bytes；南沙ZIP251816 bytes下载SHA256=eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4，与原件匹配。原件browser12项全部通过：anon401、ordinary403、owner download hash match、safe.bin/no execute、logout无Storage及mobile；admin octet-stream Blob attachment、CSP sandbox/no-store/nosniff边界保留，不inline execute/OCR/unzip、不公开或继承私任务hash。生产backup及独立restore已实际PASS：migrations7、research9、publications3、watches104、candidates5、archives12/654105 bytes、daily390checks/2research与live逐项一致，12份payload SHA全部valid；manifest SHA256=02f94213d6290d0181069c9cecad22d943d659f18dd4e3274fd44b8e64c04b3e，dump SHA256=62ed12500f6cc2fe30aa445306dba0e2d13951b87d987d41d04098e2836480a9。通过仅证明本次已存原件的交付与恢复，不关闭未归档历史或未读正文缺口。",
+      "acceptance": [
+        "实际12份/654105 bytes与南沙ZIP251816 bytes下载SHA已记实；缺saved baseline无conditional取200、304仅复用实际saved、raw SHA/current status与lease清理仍按真实记录核验，历史缺失不猜填。",
+        "ZIP/DOCX/XLSX只有有效PK原始字节digest、attachment_bytes与gap，不能称已提取plaintext；PDF unchanged，模型原生附件读取是独立研究步骤。",
+        "原件browser12项与unit220、archive5 PG focused已通过；backup/独立restore实际PASS，migrations7/research9/publications3/watches104/candidates5/archives12及654105 bytes/daily390checks2research与live一致，逐12payload SHA全valid；不外推历史全覆盖。",
+        "archive错误单列且不阻source检查，记录实际容量与淘汰，不伪造historic coverage；原件、候选、研究、法律效力及public counts各自独立。"
+      ]
+    },
+    {
+      "id": "gd-stream-operational-review-traceability",
+      "title": "运营复核可追溯与长期调度可靠性",
+      "status": "verified",
+      "body": "schema9已上线，公开声明账本与原模型说明分离，绑定确切不可变公开快照及追加声明哈希链；南沙和深圳各登记受委托AI声明revision1，声明时间与原审批时间分列，不冒成人工审定。两项确定性调度故障经独立真PG证实已修：明确补证失败可显式拒绝释放容量，250不健康主题不再挡住第251健康主题。未增模型调用和预算，旧内容及私有研究不变。verified仅限本轮声明与调度机制，不等同数据/法律完整性。 本版进一步保证同一公开请求中的政策、维护事实和声明共享同一只读快照与时点，避免分次读取混合；原快照/声明链及其哈希不改。",
+      "acceptance": [
+        "254应用检查、68真PG通过；普通suite8个PG skip不算通过。",
+        "48项真实声明验收：哈希复算、旧政策与历史不变、权限与隐私、时钟不倒填、CAS409及71条引用/报告保持。",
+        "15项MCP/复制/输入验收：7工具不变，两详情声明一致，完整复制含修订/hash/71条引用，本地多行拒绝无POST，未受管无无效历史按钮，移动端和退出清理通过。",
+        "明确补证failed/cancelled的拒绝不改变原快照、预算、发布门禁或重新调用模型；unknown/interrupted/cancelpending不能释放。",
+        "LIMIT前健康种子筛选与循环门禁共同保留，250坏+251健康测试仅扣1次原日预算受理。"
+      ]
+    },
+    {
+      "id": "gd-stream-source-inspection-facts",
+      "title": "巡检响应与能力限制分层：真实ZIP超限已回读",
+      "status": "verified",
+      "body": "南沙已审成果被HTTP0误标来源不可用的根因已用真实来源复查纠正：官网返回200，ZIP声明4491713字节超出3145728字节本地限额，系统停止读取并如实保存受限。公开API、MCP、页面、复制与报告一致展示，原政策/50条引文/旧模型说明/版本历史/复核声明保持不变。270应用、75真PG和37项真实交付检查通过。verified仅指本次巡检事实机制，不说明该ZIP已被本次巡检完整读取或全部政策有效。",
+      "acceptance": [
+        "schema10以可空有界数字追加来源和修订事实，旧迁移1—9、旧HTTP0和政策快照不改。",
+        "真实HTTP200、限额3145728与声明长度4491713进入公开摘要，状态inspection_limited与needs_review，无本期完整字节基线。",
+        "现3响应异常+1受限=4需关注，历史11保留；未读正文和现行效力缺口未关闭。",
+        "原下载与归档容量、SSRF/TLS、正常来源600/日和研究2/日、待审10保持；本轮仅正常来源复查，无新模型调用。",
+        "270应用/75真PG/37真实交付验收分层保存，不累加旧测试数量或将来源条目等同政策数。"
+      ]
+    },
+    {
+      "id": "gd-stream-coherent-public-read-snapshots",
+      "title": "公开正文、维护与声明同快照读取：并发边界已验",
+      "status": "verified",
+      "body": "同一公开响应的正文、统计、来源事实和复核声明已统一到单一PG只读事务及评估时点，旧版竞态先在独立PG复现，修复后8项确定性并发用例通过。上线57项只读交付核验了5副本和149引文及全部原政策/说明/历史/声明/巡检事实保持，MCP与报告正常。本轮无模型、研究发布或数据库结构变化；verified仅指请求内读取一致性，不扩大数据覆盖或法律结论。",
+      "acceptance": [
+        "276应用检查、83真PG通过；292项普通suite中的16PGskip单独列示，不当成通过。",
+        "共享单连接/单只读事务、回滚与迟到调用拒绝、跨仓储组合拒绝、并发请求隔离及统一时点的6项作用域测试通过。",
+        "8项真实PG并发用例覆盖详情、目录/搜索、MCP公共取回、报告、同ID并发重发、正式受管替换与跨日历边界。",
+        "57项上线验收覆盖5副本149条引用与原审阅材料不变、目录同评估时点、MCP7工具、报告及桌面手机布局。",
+        "研究4、巡检438及日常2/600/待审10不变，schema仍10，未发起任何新模型研究或补证。"
+      ]
+    },
+    {
+      "id": "gd-stream-owner-evidence-operations",
+      "title": "原会话补证与私有历史运营入口：只读和摘要门禁已验",
+      "status": "verified",
+      "body": "补齐了原会话一次补证、资格检查、原快照回看与审核状态的运营界面，绑定所见摘要并明确unknown不重发。9项真实HTTP+PG测试采用模拟原生适配器，34项真实浏览器模拟请求及39项生产只读验收均通过；南沙完整原快照/10保存引文片段及全部149公开引文、政策与声明历史保持。本轮schema仍10，无真实模型补证或研究发布。verified限于运营入口、权限和状态合同，不代表新模型轮次实际执行或政策法律效力。",
+      "acceptance": [
+        "276应用检查、92真PG通过；普通suite跳过的PG不计成功，9个运营HTTP用例中的原生调用是fake受理而非真实完成。",
+        "只读资格不消耗once/事件/日账/文件；并发补证一次、旧SHA的补证/批准/驳回409零写，损坏私有历史不输出。",
+        "34浏览器模拟API检查含双击一次、原默认确认未勾、unknown/409不重发、恶意原文不执行、10片段原格式和私有权限/退出清理。",
+        "39生产GET只读检查含approved记录回看、实际onceused/公开不可补证、原5unique/10片段逐字、oldSHA与scope/gaps、anon/普通用户拒绝、手机布局、0写请求。",
+        "5公开副本和149引用、公开版本与运营声明前后保持，7MCP工具及真实日预算2/600/待审10不变，0新增真实模型调用。"
+      ]
+    },
+    {
+      "id": "gd-stream-candidate-current-scope-and-wait-reasons",
+      "title": "候选当前授权与等待原因：正常配置变更已复现修复",
+      "status": "verified",
+      "body": "两条旧版当前授权缺口先在独立PG复现，修复后候选准入和只读admission共用当前父/种子/词/文档判定；自动流程跳过正常配置变更遗留的失配候选，不更改其历史。生产两条候选均准确显示正常预算等待，手动/自动门禁及UTC条件边界清楚。278应用、98真PG、30浏览器模拟和40生产只读检查通过；原5副本149引文与声明历史保持，0新增真实模型调用。verified只指本轮准入授权和诊断机制，不承诺候选研究完整性、预算恢复时即时执行或法律适用。",
+      "acceptance": [
+        "旧158df73使用正常saveWatch变更授权词/退休seed，两个CURRENT_SCOPE_REGRESSION用例真实失败，修复后通过。",
+        "13项真实发现PG用例含新增6项，覆盖手动拒失配零写、自动跳过旧队头、历史重定向边界、只读准确诊断及历史/幂等决定。",
+        "30浏览器模拟API验收覆盖未知禁写、DOM禁用绕过防护、说明必填、409/429不重发、手动/自动门禁分开和退出手机布局。",
+        "40生产只读检查确认new2/admitted2/dismissed1和child/主题/预算不变，诊断不含其他研究ID/目标，原公开5副本149引文保持。",
+        "日常2研究/UTC日、来源600/日和待审10、schema10与原SSRF/TLS/下载限制不变；本轮未在生产准入或排除候选，无新原生调用。"
+      ]
+    },
+    {
+      "id": "gd-stream-public-history-delivery-and-mcp-skill",
+      "title": "公开历史与完整MCP使用Skill：只读交付已验",
+      "status": "verified",
+      "body": "已有公共留存从原JSON接口补齐有界目录、所选历史详情与对应报告；严格快照/声明同RR绑定、撤下隐藏规则通过真实PG验证。29模拟浏览器和52生产GET-only验收通过，真实3系列仅v1、旧政策149引文未改。配套完整MCP Skill及无依赖客户端通过格式、18Schema示例、9离线和13真实只读检查；本轮没有真实模型调用或发布。verified只指本轮可核对交付与使用合同，不代表全国覆盖、实时受理或法律效力。",
+      "acceptance": [
+        "279应用、107真实PG通过；9新历史用例含真实替换/撤下/并发与HTTP报告字节、认证和参数门禁。",
+        "历史目录不拉全量旧正文，保存记录计数明确两层可能重复，详情报告不混当前窗口或源事实。",
+        "52生产只读保持5副本149引文和声明历史，真实报告下载与HTTP41405字节一致。",
+        "Skill七工具真实18示例参数校验、9离线客户端与13只读流程通过，0写工具和0新模型。",
+        "全局安装被自动审批拒绝后不绕过；可移植完整包和项目使用入口保留供用户使用。"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "id": "gd-change-boluo-20250211",
+      "title": "博罗县人民政府关于博罗县部分行政区划变更的公告",
+      "city_name": "惠州市",
+      "county_name": "博罗县",
+      "before": [
+        "长宁镇",
+        "福田镇"
+      ],
+      "after": [
+        "长宁镇"
+      ],
+      "announcement_on": "2025-02-11",
+      "published_on": "2025-02-11",
+      "effective_on": null,
+      "source_url": "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+      "quote": "经广东省人民政府同意，现将博罗县部分行政区划变更情况公告如下：　　撤销长宁镇、福田镇，合并设立新的长宁镇，以原长宁镇、福田镇的行政区域为新的长宁镇的行政区域，长宁镇人民政府驻博罗县长宁镇长宁大道1号（原长宁镇人民政府驻地）。",
+      "tls_verified": null,
+      "gaps": [
+        "公告已正式发布且明确撤并，但未单列法律生效日期；effective_on不以落款日冒充。",
+        "新长宁镇与原长宁镇同名；remove两旧实体后add同名新实体。",
+        "未采集新设单位官方行政区划代码，不推算代码。"
+      ],
+      "area_ids": [
+        "gd2026-8b6008a2ffeb086d",
+        "gd2026-aa7db24b8b365f0e"
+      ]
+    },
+    {
+      "id": "gd-change-fengkai-20260309",
+      "title": "封开县人民政府关于封开县部分行政区划变更的公告",
+      "city_name": "肇庆市",
+      "county_name": "封开县",
+      "before": [
+        "平凤镇",
+        "江川镇"
+      ],
+      "after": [
+        "平凤镇"
+      ],
+      "announcement_on": "2026-03-09",
+      "published_on": "2026-03-16",
+      "effective_on": null,
+      "source_url": "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+      "quote": "经省人民政府批复同意，现就我县部分行政区划变更有关事项公告如下：　　撤销平凤镇、江川镇，合并设立新的平凤镇。以原平凤镇、江川镇的行政区域为新的平凤镇的行政区域，新的平凤镇人民政府驻广东省肇庆市封开县平凤镇平安路1号（原平凤镇人民政府驻地）。",
+      "tls_verified": null,
+      "gaps": [
+        "正式公告落款2026-03-09、网页发布2026-03-16，未给出省批复日期或明确实施日期；可证2026正式变更，不能据此回溯到2025。",
+        "2025年9月征求意见稿不能作为实施依据；尚未取得2025年末已实施的正式公告。",
+        "2025年度总表1609与三项2025正式公告推导1610存在时间证据缺口，不以2026公告硬凑2025。",
+        "新平凤镇与原平凤镇同名；remove两旧实体后add同名新实体。",
+        "未采集新设单位官方行政区划代码，不推算代码。"
+      ],
+      "area_ids": [
+        "gd2026-a5553b65af6e447c",
+        "gd2026-1a97c46ff4fa7bcc"
+      ]
+    },
+    {
+      "id": "gd-change-rongcheng-20250909",
+      "title": "揭阳市榕城区人民政府关于撤销中山街道和西马街道设立进贤门街道的公告",
+      "city_name": "揭阳市",
+      "county_name": "榕城区",
+      "before": [
+        "中山街道",
+        "西马街道"
+      ],
+      "after": [
+        "进贤门街道"
+      ],
+      "announcement_on": "2025-09-09",
+      "published_on": "2025-09-09",
+      "effective_on": null,
+      "source_url": "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+      "quote": "揭榕府公〔2025〕19号 经揭阳市人民政府同意，现将榕城区部分行政区划变更情况公告如下： 撤销中山街道和西马街道，合并设立进贤门街道。 进贤门街道的行政区域为原中山街道和西马街道管辖范围，辖区总面积3.864平方公里，下辖永革、东门、南门、店马、仙滘、西郊、西门、北市、新风、滘墘、西关11个社区居民委员会。街道办事处驻榕城区西关路122号（原西马街道办事处驻地）。 特此公告。揭阳市榕城区人民政府2025年9月9日",
+      "tls_verified": false,
+      "gaps": [
+        "公告未单列法律生效日期；effective_on不以落款日冒充。",
+        "原HTTP超时；HTTPS同host同path证书主机名不匹配，显式关闭TLS校验后取得HTTP200正文；传输身份认证不完整，元数据保留tls_verified=false及原失败日志。",
+        "未采集新设单位官方行政区划代码，不推算代码。"
+      ],
+      "area_ids": [
+        "gd2026-9445e5dc6a85becf",
+        "gd2026-bba73ee06686b243"
+      ]
+    },
+    {
+      "id": "gd-change-shanwei-20251104",
+      "title": "汕尾市城区人民政府关于部分行政区划变更的公告",
+      "city_name": "汕尾市",
+      "county_name": "城区",
+      "before": [
+        "东洲街道"
+      ],
+      "after": [
+        "田墘街道",
+        "遮浪街道"
+      ],
+      "announcement_on": "2025-11-04",
+      "published_on": "2025-11-05",
+      "effective_on": null,
+      "source_url": "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+      "quote": "经汕尾市人民政府同意，现将汕尾市城区部分行政区划变更情况公告如下：　　撤销东洲街道，将其原下辖的湖东村民委员会划归田墘街道管辖，将其原下辖的东一、东二、东三、东四等4个村民委员会划归遮浪街道管辖。",
+      "tls_verified": null,
+      "gaps": [
+        "公告落款2025-11-04，网页发布2025-11-05；未单列法律生效日期，effective_on保持null。",
+        "正文从既有官方HTML的DETAIL JSON静态解析，无网页JS执行；fetched_at依据既有文件mtime，不是本次重新联网抓取。",
+        "田墘、遮浪为保留街道并调整辖域，不作为新设街道。",
+        "不推算或虚构任何官方行政区划代码。"
+      ],
+      "area_ids": [
+        "gd2026-852ba92ce66c0e4c",
+        "gd2026-29fc7f3202c31d96",
+        "gd2026-f64f97b205b74e9f"
+      ]
+    },
+    {
+      "id": "gd-change-sihui-20260312",
+      "title": "四会市人民政府关于四会市部分行政区划变更的公告",
+      "city_name": "肇庆市",
+      "county_name": "四会市",
+      "before": [
+        "地豆镇",
+        "罗源镇"
+      ],
+      "after": [
+        "地豆镇"
+      ],
+      "announcement_on": "2026-03-12",
+      "published_on": "2026-03-12",
+      "effective_on": null,
+      "source_url": "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html",
+      "quote": "经广东省人民政府同意，现将四会市部分行政区划变更情况公告如下：　　撤销地豆镇、罗源镇，合并设立新的地豆镇，以原地豆镇、罗源镇的行政区域为新的地豆镇的行政区域，地豆镇人民政府驻四会市地豆镇镇府路1号（原地豆镇人民政府驻地）。",
+      "tls_verified": true,
+      "gaps": [
+        "正式公告发布及落款均为2026-03-12，未给出省批复日期或单列法律生效日期；不得回溯作为2025变更。",
+        "新地豆镇与原地豆镇同名；remove两旧实体后add同名新实体。",
+        "未采集新设单位官方行政区划代码，不推算代码。",
+        "本任务仅有界核验指定四项及追加四会项，不穷尽2026年全部区划变更；派生观测集不能标为完整current。"
+      ],
+      "area_ids": [
+        "gd2026-2c8bae8a6ce0580d",
+        "gd2026-b2de82c663d7a5ab"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "gd-issue-source-binding-gd2026-ba5ce08a46af5d89",
+      "title": "清远市/连南瑶族自治县：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-ba5ce08a46af5d89"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。县级全名不改，服务目录简称的独立身份对照另列pending项。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-c401ac1fc0d854cf",
+      "title": "清远市/连山壮族瑶族自治县：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-c401ac1fc0d854cf"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。县级全名不改，服务目录简称的独立身份对照另列pending项。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-f07e04e04db57b91",
+      "title": "云浮市/罗定市/䓣塘镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-f07e04e04db57b91"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/img/1/1439/1439494/4689216.png",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-c53218ecfffc7592",
+      "title": "惠州市/龙门县/蓝田瑶族乡：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-c53218ecfffc7592"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/hzs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-31ed1e4f468ade57",
+      "title": "汕尾市/海丰县/小漠街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-31ed1e4f468ade57"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-4d69bc4c3f75fe03",
+      "title": "汕尾市/海丰县/赤石街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-4d69bc4c3f75fe03"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-9b055c762167d4a9",
+      "title": "汕尾市/海丰县/鲘门街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-9b055c762167d4a9"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-5183985b4ba9da02",
+      "title": "汕尾市/海丰县/鹅埠街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-5183985b4ba9da02"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-1e0c70b7dadec9f7",
+      "title": "江门市/开平市/赤坎镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-1e0c70b7dadec9f7"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/jms/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-cf4b4789adf4c5ef",
+      "title": "河源市/龙川县/岩镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-cf4b4789adf4c5ef"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/hys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-31b0d64e11754530",
+      "title": "清远市/英德市/下石太镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-31b0d64e11754530"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-47ac0672919aee2b",
+      "title": "湛江市/吴川市/塘㙍镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-47ac0672919aee2b"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zjs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-4bc78bb9b2fcfc3a",
+      "title": "湛江市/吴川市/梅菉街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-4bc78bb9b2fcfc3a"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zjs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-f97ccf41fed70a2c",
+      "title": "珠海市/香洲区/横琴镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-f97ccf41fed70a2c"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zhs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-a5841d1ce8b44528",
+      "title": "肇庆市/四会市/大旺街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-a5841d1ce8b44528"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-7e8f5cd0444640c0",
+      "title": "肇庆市/广宁县/螺岗镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-7e8f5cd0444640c0"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-198d8d9e6949a801",
+      "title": "肇庆市/德庆县/新圩镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-198d8d9e6949a801"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-47e6b4603d3b406e",
+      "title": "肇庆市/德庆县/武垄镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-47e6b4603d3b406e"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-18c98d18475044d0",
+      "title": "肇庆市/怀集县/下帅壮族瑶族乡：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-18c98d18475044d0"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-5323e3f944179d67",
+      "title": "肇庆市/怀集县/汶朗镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-5323e3f944179d67"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。另有未fetch的怀集撤并候选，未核前不删除或改名。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-b6a4c76831fba29c",
+      "title": "阳江市/阳春市/河塱镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-b6a4c76831fba29c"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/img/1/1439/1439513/4689191.png",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-e7fbe9428d08d30c",
+      "title": "韶关市/始兴县/深渡水瑶族乡：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-e7fbe9428d08d30c"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sgs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-service-alias-lianshan",
+      "title": "连山壮族瑶族自治县与“连山县”身份对照待核",
+      "kind": "service_name_mapping",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-c401ac1fc0d854cf"
+      ],
+      "body": "官方服务目录使用“连山县”，法定年度名录保留“连山壮族瑶族自治县”。尚未取得可追溯的独立简称身份对照，不能仅凭近似名称或服务码推定同一实体；这是名称身份核验项，与该县的来源挂接项分别保留。",
+      "next_steps": [
+        "取得官方名称、机构身份或行政沿革中明确连结全名与简称的原文。",
+        "核对发布机关、父级、时点及唯一性，记录quote和locator后人工审阅。"
+      ],
+      "acceptance": [
+        "至少一份独立官方正文明确证明简称对应法定全名，并可排除跨级或同名误挂。",
+        "证据与映射一并复核后发布新版本；未获证据前保持pending和法定全名。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-service-alias-liannan",
+      "title": "连南瑶族自治县与“连南县”身份对照待核",
+      "kind": "service_name_mapping",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-ba5ce08a46af5d89"
+      ],
+      "body": "官方服务目录使用“连南县”，法定年度名录保留“连南瑶族自治县”。尚未取得可追溯的独立简称身份对照，不能仅凭近似名称或服务码推定同一实体；这是名称身份核验项，与该县的来源挂接项分别保留。",
+      "next_steps": [
+        "取得官方名称、机构身份或行政沿革中明确连结全名与简称的原文。",
+        "核对发布机关、父级、时点及唯一性，记录quote和locator后人工审阅。"
+      ],
+      "acceptance": [
+        "至少一份独立官方正文明确证明简称对应法定全名，并可排除跨级或同名误挂。",
+        "证据与映射一并复核后发布新版本；未获证据前保持pending和法定全名。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-ownership-139",
+      "title": "139条来源归属仍未匹配",
+      "kind": "source_ownership",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "既有历史快照2423条集成来源登记中139条归属未匹配，涉及跨级、部门或引用身份，不能按链接出现在某市页面就强配该市或县镇。source-discovery阶段653输入行中的161未映射是另一阶段口径，不与139相加或互相替代。 历史未匹配缺口未因持续维护机制关闭；动态维护登记不采用本历史总数。",
+      "next_steps": [
+        "按部门、跨级引用和行政来源分批列出待核对象。",
+        "逐条核发布机构、服务对象、法定辖属与发现页provenance；不能唯一归属时维持未匹配。"
+      ],
+      "acceptance": [
+        "139条逐项有可复核身份及辖属依据，已挂接和仍未挂接分别计数。",
+        "部门来源不自动成为所附城市政府主站，也不自动成为下辖县镇政策成果。"
+      ],
+      "source_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current",
+        "https://www.sg.gov.cn/fgj/gkmlpt/index",
+        "https://www.mohrss.gov.cn/",
+        "http://www.chinatax.gov.cn",
+        "http://hrss.gd.gov.cn/",
+        "http://kjj.maoming.gov.cn/zwgk/ldfg/"
+      ]
+    },
+    {
+      "id": "gd-issue-independent-town-policy-sources",
+      "title": "独立乡镇政策源与县镇正文研究尚未完成",
+      "kind": "independent_town_policy_sources",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "来源发现阶段2024历史1613乡级槽为1558未发现、55父级共享目录待定位、独立核验0，仍非2026观察1608乡级政策完成率。PG持续检查与授权topic auto已运行，新增南沙reviewed partial 1项；不能再绝对称尚无研究，也不能据此认定独立乡镇政策库已齐。规则、PDF/OCR、其余县镇正文及适用性仍待核。",
+      "next_steps": [
+        "在已授权主题与owner确认的小批次范围逐个定位本地栏目；持续服务结果先入review队列，未审或范围未核不发布为县镇完成。",
+        "沿官网、发文部门、本期通知、正文及附件逐项核验，记录quote、locator和适用关系。",
+        "区分独立站、可定位的共享镇栏目、只有服务入口及未发现来源。"
+      ],
+      "acceptance": [
+        "每个已核县镇具备有证据的来源身份、明确范围、正式正文和适用关系。",
+        "未做正文的地区继续pending，不因父级或国家政策关系自动标记已研究。"
+      ],
+      "source_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current",
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11075977.html"
+      ]
+    },
+    {
+      "id": "gd-issue-2026-change-exhaustiveness",
+      "title": "2026区划调整未穷尽，观察集保持partial",
+      "kind": "administrative_change_exhaustiveness",
+      "priority": "P0",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "1608乡级观察名录来自2024基线和5条已归档正式公告，不能保证截至2026-12-02所有法定调整已经穷尽。怀集汶朗镇还有未fetch正文的候选；总量等于或不等于官方年度参考都不能替代逐项时点核验。",
+      "next_steps": [
+        "另行有界核对后续省市县官方变更目录，逐条区分正式公告、征求意见和未核候选。",
+        "对有正式原文的调整保存日期、前后实体、quote、locator和原件哈希，再发布新快照。"
+      ],
+      "acceptance": [
+        "明确已核范围、未核期间和仍未决候选；未取得覆盖全部后续调整的依据前保持partial。",
+        "候选未核不改变行政节点，正式公告也不填造未载的生效日。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+        "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+        "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+        "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+        "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html",
+        "https://www.huaiji.gov.cn/gkmlpt/content/3/3255/mpost_3255666.html#20746"
+      ]
+    },
+    {
+      "id": "gd-issue-huaiji-wenlang-candidate",
+      "title": "怀集汶朗镇2026撤并候选：未fetch、未核、未应用",
+      "kind": "administrative_change_candidate",
+      "priority": "P0",
+      "status": "unverified",
+      "area_ids": [
+        "gd2026-5323e3f944179d67"
+      ],
+      "body": "该公开链接仅被动搜索发现，既有记录未fetch正文；尚未核验标题、正式性、前后实体、公告及生效时间。它是待核候选而非已核变更，本内容未新抓正文，不据此删除汶朗镇，也不宣称已完成2026调整对账。",
+      "next_steps": [
+        "人工确认后再取得候选URL对应官方正文和附件，记录原文、哈希及locator。",
+        "核对发布机关、是否征求意见、正式实施表述与三个日期字段，再判定是否应建立变更关系。"
+      ],
+      "acceptance": [
+        "取得可复核正式原文才可升级候选状态；只返回HTTP200或搜索摘要不满足验收。",
+        "如证据仍不完整或不是正式公告，继续unverified并保留现有节点。"
+      ],
+      "source_urls": [
+        "https://www.huaiji.gov.cn/gkmlpt/content/3/3255/mpost_3255666.html#20746"
+      ]
+    },
+    {
+      "id": "gd-issue-official-code-inventory",
+      "title": "官方行政区划代码需单独采集",
+      "kind": "official_code_inventory",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "民政原表未给行政代码，当前未单独采集权威行政代码及变更映射。内部ASCII area_id和service_code分别用于系统定位与服务目录原值，均不能冒充法定行政区划代码。",
+      "next_steps": [
+        "另行选定有权威和时点的官方代码来源，核对行政实体、层级及有效期间。",
+        "对撤并、新设同名单位和保留单位分别记录旧新代码映射依据，未获代码保持null。"
+      ],
+      "acceptance": [
+        "每个新增官方代码有原文URL、原值、时点、适用实体与变更依据。",
+        "无推导或伪造代码；不将服务码前缀直接写入法定代码字段。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-cross-year-denominators",
+      "title": "2024/2025/2026时间与分母差异待官方证据解释",
+      "kind": "snapshot_reference_boundary",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "2024年末逐名完整1613、2025年末官方参考1609、2026观察1608 partial属于不同时间和证据层。三条2025正式调整由2024推导1610与2025官方总表1609存在证据缺口；再叠加2026封开、四会后观察1608，不能靠2026公告倒填2025或虚造一个镇凑数。",
+      "next_steps": [
+        "另核2025年末逐名清单或能够解释差异的官方正式变更与实施时点。",
+        "保留封开2026-03-09落款/03-16网页发布与四会2026-03-12的原精度，不以征求意见补实施日期。"
+      ],
+      "acceptance": [
+        "参考统计与观察名单分别展示as_of、适用期间、已核范围和差异说明。",
+        "取得独立官方依据后才能解释跨年差异；未获依据不称2025全名单reconciled或2026current complete。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+        "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+        "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+        "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+        "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html"
+      ]
+    },
+    {
+      "id": "gd-issue-local-research-scope",
+      "title": "广州与南沙研究语境不等于全县镇已研究",
+      "kind": "policy_research_scope",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "既有广州语境国家税费优惠两副本仍是同一优惠。本轮新增南沙2026港澳青年就业创业通知reviewed partial 1项，67/67原文quote比对、真实UI四项检查后发布v1；3 public items不是3项独立policy。配套规则未读、effectiveness unknown、申请资格未穷尽；Nansha context、national及父级来源不向辖下传播研究完成，仍需扩充数据与review队列。",
+      "next_steps": [
+        "按地区、主题、期间明确人工研究批次，逐条核本地正式文件或明确适用条款。",
+        "副本、去重政策、研究语境与地方发文分开计数，不靠标题或数组序号复用政策snapshot。"
+      ],
+      "acceptance": [
+        "县镇仅因其自身证据新增研究或适用关系，未做地区继续未研究。",
+        "国家语境关系保持非地方成果，不自动继承给下辖县镇。"
+      ],
+      "source_urls": [
+        "http://www.gz.gov.cn/",
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11075977.html"
+      ]
+    },
+    {
+      "id": "gd-issue-portal-discovery-coverage",
+      "title": "官网发现与HTTP检查仍有未核范围",
+      "kind": "source_discovery_coverage",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "21市已有官方官网原链接，其中18市本轮取得HTTP200和政府标题；梅州521、清远412、揭阳502或请求失败仅为本次可达性观察。县官网发现81/122个县名，其中7个县名官网完成HTTP标题检查；其余未核范围不能称官网不存在或政策为空。",
+      "next_steps": [
+        "从已有官方入口分批复核失败目标及未发现县级入口，保留每次结果和时间。",
+        "按机构身份、栏目范围与正文三阶段验收，不把HTTPchecked提升为政策完整。"
+      ],
+      "acceptance": [
+        "官网发现数与HTTP检查数按阶段分别对账，无法访问和未发现均保留。",
+        "乡级独立栏目需另核，不由市县官网成功推定完成。"
+      ],
+      "source_urls": [
+        "http://www.meizhou.gov.cn/",
+        "http://www.gdqy.gov.cn/",
+        "http://www.jieyang.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-issue-web-visual-acceptance",
+      "title": "已验界面与新版本、原件交付回读仍分阶段验收",
+      "kind": "web_visual_acceptance",
+      "priority": "P2",
+      "status": "partial",
+      "area_ids": [],
+      "body": "历史desktop/mobile14与v4报告UI/MCP15按轮次保留；本轮候选UI15项实际通过，含blank note拒绝、预算429无child且不reset、non-admin403、settings roundtrip、logout无Storage及mobile。新原件browser12项也已实际通过，含anon401、ordinary403、owner下载hash匹配、safe.bin/no execute、logout无Storage及mobile；backup与独立restore也已实际PASS，live/restore计数一致、12份payload SHA全部valid；v5不可变导入回读仍需其自身实际验收。",
+      "next_steps": [
+        "导入不可变v5后实际回读content_id、状态及plain text页面消费。",
+        "候选15项、原件browser12项及backup/独立restore通过分别留证；新版本回读未执行的步骤继续待验。"
+      ],
+      "acceptance": [
+        "候选UI15项、原件browser12项与backup/独立restore保持已验；v5回读须取得其自身实际证据。",
+        "附件部分读取、行政候选、规则/OCR、effectiveness unknown及资格缺口不因下载或UI通过标完成。"
+      ],
+      "source_urls": []
+    },
+    {
+      "id": "gd-issue-huxi-alias",
+      "title": "普宁鲘溪乡与后溪别名缺独立官方原文",
+      "kind": "name_alias_evidence",
+      "priority": "P2",
+      "status": "unverified",
+      "area_ids": [
+        "gd2026-8f0776f6462010ba"
+      ],
+      "body": "省民政原文为“鲘溪乡”，既有材料未取得可用独立官方正文证明“后溪”为同一实体别名；保留原名和原字形，不自动改写。",
+      "next_steps": [
+        "另取明确同一行政实体的官方原文名称对照，核对所属市县、层级和适用时间。",
+        "记录quote和locator后人工核验别名；未获得证据不更名。"
+      ],
+      "acceptance": [
+        "别名依据可回溯、身份唯一且时点明确；否则继续unverified。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/jys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-pingshi-service-code-conflict",
+      "title": "坪石镇多个服务目录码待核",
+      "kind": "service_code_conflict",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-fe0c81729bde864d"
+      ],
+      "body": "既有目录对同一坪石镇记录多个服务码（440281108000、440281451000），不得任取一值当唯一行政代码，也不能因此删除真实行政节点。",
+      "next_steps": [
+        "对照原目录条目、父级和机构身份核查多码是否属于不同服务记录或历史条目。",
+        "分别记录每条服务记录provenance；行政代码继续等待独立官方采集。"
+      ],
+      "acceptance": [
+        "多码处理依据可追溯并明确唯一性或保留冲突，服务码与法定行政代码严格分离。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sgs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-maintenance-exceptions-and-unreviewed-research",
+      "title": "维护运行后续异常处理与未审研究",
+      "kind": "maintenance_review_followup",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [],
+      "body": "持续维护运行中，历史104/374/18及240/2用尽记录不作当前常量。最新checks390/600、research2/2及376sources never0/due0；历史19 recorded failures含1 retired，当前active failures18，不能称全部good。旧南沙67quotes/public_scope未确认null保持；深圳私有27quotes明确不公开且partial/window unknown，新南沙私有5quotes也不公开。候选5入PG后4new/1dismissed、admitted0无child；两个新真实native studies尚未跑，需等待UTC研究预算，额外quota请求超时不作许可。 本版来源复查更新：2026-12-02T12:44:57.766Z当前异常3条（404/412/521）未绕过，历史失败11条与当前启用状态分开；五个已证实官方HTTPS入口均200且原件摘要匹配。模型额度2/2未变，两份新候选研究仍等待2026-12-03T00:00:00Z恢复，不能由来源检查或运维台账通过关闭整体验收。",
+      "next_steps": [
+        "owner在#/admin按实际usage/day reset与due/never_checked/leased/paused/reserved/eligible/backlog处理，公开只读，Key仅内存clear/logout清。",
+        "新submit需global/live watch enabled/auto、4 pause gates、UTC600 network checks/2 model researches、单native及review10和冷却；已有记录对账，known429/runtime unavailable持久退避，unknown不重create。",
+        "等待既有running不重复submit；新pin完整input limits、超freshness seed不reserved、编码后URL<=3000；仅owner恢复completed，原evidence不改。",
+        "未来managed publish须privacy review，可用approved result.scope/as_of；旧67quote v1 scope=null不任意补，running/HTTP200不当已完成或法律有效。"
+      ],
+      "acceptance": [
+        "真实研究、quote复核、owner审阅与公开发布分状态，临时publish既有private completed study已撤下，不算新policy。",
+        "前轮历史29 PG/151 DB-free/14 UI/MCP7/owner isolation仅证明已测机制；旧97/9是前轮历史记录不作本轮总数，不扩全覆盖。",
+        "深圳私有27quotes明确不公开；所有私有研究不自动公开，规则、附件、资格和行政候选继续未决，不以模型等待或传输恢复宣称完成。"
+      ],
+      "source_urls": [
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11075977.html",
+        "https://hrss.sz.gov.cn/tzgg/content/post_12430449.html",
+        "https://www.yfyunchengqu.gov.cn/",
+        "https://www.yunan.gov.cn/",
+        "https://www.gdyunan.gov.cn/",
+        "https://www.boluo.gov.cn/",
+        "https://www.sgrh.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-issue-bounded-operational-strategy-review",
+      "title": "后续运行策略与待审结果的有界复核",
+      "kind": "operational_strategy_review",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [],
+      "body": "本轮机制及真实UI/隔离已验，数据仍partial。深圳零种子私有研究已completed/27quotes对照通过，未公开且partial/window unknown；旧南沙未确认public_scope=null、规则未读、effectiveness unknown和资格未穷尽继续保留。只列一项有界后续策略review，不把pipeline或传输恢复当full coverage，不另起无限任务。",
+      "next_steps": [
+        "深圳私有completed及27quotes对照保持已验但明确不公开；unknown不自动create，其他候选与研究仍须按显式授权和预算执行。",
+        "后续周期实际读取UTC预算与backlog各状态复核pause/退避/freshness；检查扩至600仅影响network，不增加model2额度，不以超时许可请求启动额外研究。",
+        "如有新证据，另review并发不可变新版本；行政快照、5 changes、prior IDs及unknown台账保留。"
+      ],
+      "acceptance": [
+        "深圳私有completed与27quotes对照不代表已公开或完全适用；后续策略review凭真实审阅证据另版更新，HTTP200不能提前关闭。",
+        "未来scope/as_of有显式review依据，旧未确认null不随意回填，publication window及quote原文不改。",
+        "v4新增附件原则/流程/partial工作线/问题各1属历史增量；v5仅+1原则、+1流程、+2partial工作线、+2问题，全部prior IDs及未决台账保留。"
+      ],
+      "source_urls": [
+        "https://hrss.sz.gov.cn/tzgg/content/post_12430449.html"
+      ]
+    },
+    {
+      "id": "gd-issue-attachment-coverage-and-data-review",
+      "title": "附件解析未覆盖范围与政策复核数据",
+      "kind": "attachment_coverage_review",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [],
+      "body": "原生DOCX/XLSX/ZIP有界解析与持久报告交付已完成验证；仍未覆盖页眉、脚注、图片/OCR和旧DOC/XLS转换，非UTF8 ZIP opaque成员名相关warning保留。南沙主guide正文58段两次一致且新private研究completed/5quotes，仅局部材料已读；嵌套样例只读5/32，主通知、配套规则、后续变更及全部材料未复核，资格与effectiveness不能标全核。新增这一项有界复核任务，既有行政、来源、策略review和全部prior问题继续保留。",
+      "next_steps": [
+        "在既有授权明确的材料批次核对主通知、规则、后续变更与附件关系，沿原始精确member链及next_offset复核，不猜成员编码或伪造全文。",
+        "逐项标记已读/未读/截断/不支持及warning，结论对应quote与locator、源/成员hash和提取器版本；旧unknown保持，不因提取成功补法律效力。",
+        "私有报告交付可复用持久结果，无需新模型；拟公开时再做privacy/scope/as_of审阅，保留旧公开67quotes，新private partial不覆盖。"
+      ],
+      "acceptance": [
+        "附件缺口只在取得对应原文和明确读取覆盖证据后逐项关闭，不以native注册、报告下载、HTTP200或15 UI checks替代政策材料复核。",
+        "五条行政changes、旧ID、未决身份/代码/候选及跨年分母完整保留；不新增推定行政值，不将3 public items当3 unique政策。",
+        "v4的+1附件原则/流程/partial工作线/问题为历史增量；v5文档积累与私有归档仍partial，当前600检查额度不扩大模型2/UTC日，不宣称全面服务数据已齐。"
+      ],
+      "source_urls": [
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11075977.html"
+      ]
+    },
+    {
+      "id": "gd-issue-document-accumulation-and-native-study-followup",
+      "title": "两项文档真实研究与交付已验；持续覆盖和未读范围仍待运营",
+      "kind": "document_accumulation_followup",
+      "priority": "P2",
+      "status": "partial",
+      "area_ids": [],
+      "body": "原先两项候选未admit的验收阻塞已解除。用户明确自行调优后仅额外两项受理，日计数2→4保留且日常配置提前恢复2；两项原Harness研究完成，南沙原会话一次补证后50引用和深圳21引用全部独立匹配，经显式AI运营复核公开，37项公开交付检查通过。verified仅限这两项有限服务路径；省级规则、其余模板、后续变更和其他地区数据仍有缺口，不将研究完成等同政策效力或资格审定。 本轮补齐公开运营复核可追溯层及两项长期调度故障：2份声明rev1真实登记，原71条引用与旧历史不改，254应用/68真PG和48+15分层验收通过；模型受理与预算本轮均未增加。剩余partial仍是文献与覆盖工作，不得把声明自述当人工/官方法律审定。",
+      "next_steps": [
+        "继续按日常2研究/UTC日、单槽和待审门禁推进剩余真实候选；不复用本次临时4上限，不无限重试，异常按已记录状态处理。",
+        "保留南沙首次partial快照和原5条引用，源附件变化应形成后续版本，不重写既有已审历史；原有私有研究不自动公开。",
+        "逐项补仍未读取的法规/模板与后续变化，只有实际原文与定位成立时才能关闭对应内容缺口，不由本次服务验收批量清空数据待核项。"
+      ],
+      "acceptance": [
+        "本次两项候选研究、待审、显式复核、独立公开版本、普通MCP和报告下载均已取得真实证据；71条引用逐字对照与报告原样交付。",
+        "240应用、57PG、37公开交付、8显式审核、10私有交付检查记录分层保存，不用测试总数冒充政策覆盖或官方审定。",
+        "日常配置2研究/日、source600/日、待审10与隐私白名单保持；本日实际4为明确授权例外，一次补证额外模型轮次透明记载。",
+        "公开声明只绑定本次不可变公开快照，原研究生成时说明与后续自述分层；声明缺失不自动推定人工/AI，未来版本不继承旧声明。"
+      ],
+      "source_urls": [
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/index.html",
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11098928.html",
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_11089234.html",
+        "https://www.gzns.gov.cn/zwgk/zcwjjjd/zcdx/content/post_10615483.html",
+        "https://hrss.sz.gov.cn/tzgg/content/post_13085813.html"
+      ]
+    },
+    {
+      "id": "gd-issue-private-original-download-recovery-and-coverage",
+      "title": "私有原件保存、下载及恢复已验，历史与未读覆盖仍partial",
+      "kind": "private_original_archive_followup",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [],
+      "body": "生产migration7已启用health200且worker/archive error null；实际已保存12份原件共654105 bytes，刚激活stored0/due0属历史。南沙ZIP251816 bytes下载SHA256=eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4匹配，原件browser12项实际通过anon401、ordinary403、owner download hash match、safe.bin/no execute、logout无Storage及mobile。默认64MiB global/2versions per source/3MiB doc和hard256MiB/3MiB/10versions保持，URL/raw SHA/current status/lease清理及每次get SHA按实际记录核验；不能从私有研究文献hash补历史原件。生产backup及独立restore已实际PASS：migrations7、research9、publications3、watches104、candidates5、archives12/654105 bytes、daily390checks/2research与live逐项一致，12份payload SHA全部valid；manifest SHA256=02f94213d6290d0181069c9cecad22d943d659f18dd4e3274fd44b8e64c04b3e，dump SHA256=62ed12500f6cc2fe30aa445306dba0e2d13951b87d987d41d04098e2836480a9。历史缺失和正文未读范围仍保留gap。 本次schema8恢复已覆盖38份原件/2845171 bytes，逐件SHA有效，1份旧partial快照及1个补证once标记、5公开副本与3版本清单均与live一致；仍不保证未归档历史与未来所有来源。 本版进一步区分归档缺失与巡检能力限制：真实4491713字节ZIP超过单次3145728字节读取上限后未捕获新原件，并不表示官网失联；原生研究曾读取该附件的证据独立保留。公开状态及37项真实交付已核对，未扩大单件归档或巡检上限，历史未捕获原件不补造。",
+      "next_steps": [
+        "保留12份654105 bytes及南沙ZIP字节/下载SHA实证，在既有600 network checks预算继续正常巡检；无saved baseline无conditional取200，304仅复用真实saved。",
+        "保留原件browser12项、admin octet-stream Blob隔离及backup/独立restore通过证据，按实际淘汰、遗失或新版本继续核SHA和范围，不以本次恢复推定所有历史已存。",
+        "归档错误单独记且不阻source checks；有效PK ZIP/DOCX/XLSX只存attachment_bytes digest和未读gap，不inline execute、OCR或unzip，不改变PDF读取边界。"
+      ],
+      "acceptance": [
+        "保存、下载、backup及独立restore已实测；live/restore计数逐项一致且12payload SHA全部valid，本次证据仅限实际保存的12份原件。",
+        "缺失、淘汰和未归档期间明确留gap，不宣称historical coverage；原件不公开且不从私任务hash猜填。",
+        "本工作线保持partial，候选不等于policy，原件保存不等于全文已读、legal有效或全面服务完成。",
+        "真实HTTP响应和读取受限有独立安全元数据；服务器声明长度不是下载量，受限无新哈希，原政策、引用和声明不变。"
+      ],
+      "source_urls": []
+    }
+  ]
+}

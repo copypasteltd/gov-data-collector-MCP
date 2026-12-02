@@ -1,0 +1,6 @@
+{
+  "collection": "public",
+  "query": "人才",
+  "limit": 20,
+  "offset": 0
+}

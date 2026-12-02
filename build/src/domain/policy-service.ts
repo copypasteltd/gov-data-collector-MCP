@@ -58,6 +58,27 @@ export class PolicyService {
     },this.clock?.());
   }
   async publicReport(publicId:string,policyId:string){return{format:'markdown',report:renderPublicPolicyReport(await this.publicDetail(publicId,policyId))};}
+  async publicVersions(publicId:string,options:{limit?:number;before_version?:number}={}){
+    if(!this.maintenance)throw new AppError('not_ready','公开版本目录尚未配置。',503);
+    return this.repository.readPublicSnapshot(()=>this.maintenance!.publicationVersions(publicId,options));
+  }
+  async publicSnapshot(publicId:string){
+    if(!this.maintenance||!this.declarations)throw new AppError('not_ready','公开历史快照尚未配置。',503);
+    return this.repository.readPublicSnapshot(async()=>{
+      const value=await this.maintenance!.publicationVersion(publicId),operational_review=await this.declarations!.state(publicId);
+      if(operational_review.version!==value.version||operational_review.snapshot_sha256!==value.snapshot_sha256)throw new AppError('invalid_state','历史快照与运营复核绑定不一致。');
+      return{archived:true as const,public_id:publicId,...value,operational_review,notice:'这是已保存公开快照，不是今天的来源检查或受理判断；窗口按保存时原值展示，未重新按今天推算。原研究说明和运营者自述分别保留，均不构成官方或法律效力认证。'};
+    });
+  }
+  async archivedDetail(publicId:string,policyId:string){
+    return this.repository.readPublicSnapshot(async()=>{
+      const value=await this.publicSnapshot(publicId),p=value.publication,policy=p.policies.find(item=>item.policy_id===policyId);
+      if(!policy)throw new AppError('not_found','该留存版本没有此政策事项。');
+      return{public_scope:p.public_scope??null,as_of:p.as_of??null,scope_notice:'本页仅展示保存时的公开研究范围，不引入私有请求或当前来源事实。',public_id:p.public_id,published_at:p.published_at,updated_at:p.updated_at,origin:p.origin,partial:p.partial,research_gaps:p.gaps,review_note:p.review_note,
+        policy:withTopLevelEvidence(policy,p.evidence),operational_review:value.operational_review,archive:{version:value.version,reviewed_at:value.reviewed_at,is_current:value.is_current,current_public_id:value.current_public_id,snapshot_sha256:value.snapshot_sha256,mode:'stored_public_snapshot' as const,notice:value.notice}};
+    });
+  }
+  async archivedReport(publicId:string,policyId:string){return{format:'markdown',report:renderPublicPolicyReport(await this.archivedDetail(publicId,policyId))};}
   private async withMaintenance<T extends {items:PolicyListItem[]}>(page:T):Promise<T> {
     if (!this.maintenance&&!this.declarations) return page;
     const ids=[...new Set(page.items.map(item=>item.public_id).filter((value):value is string=>!!value))];

@@ -1,5 +1,67 @@
 # Testing and verification evidence
 
+## R13 — public version archive, exact history and selected report evidence
+
+The integration owner supplied these **completed** results for the deployed implementation. Evidence
+layers are separate; none establishes nationwide coverage or present legal validity. R12/R11 and older
+counts below are preserved unchanged, not added to this round.
+
+| Evidence layer | Completed result and scope |
+| --- | --- |
+| Application | **279 PASS**. Ordinary **304** includes **25 PG skips**, not passes. One new report unit checks historical rendering rather than current-source/calendar substitution. |
+| Real isolated PostgreSQL | **107 PASS** = **9 new public-version archive + 13 discovery + 9 operations HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 5 archives + 5 public-service + 15 core**. |
+| Browser with fully simulated APIs | **29 Playwright PASS**. All API fixtures intercepted; **0 production writes**. Simulated download assertions prove the selected report link only, not an actual completed browser download. |
+| Production GET-only | **52 PASS**, with **0 production writes / 0 new model work / 0 new publication**. Real production has **3 managed series, v1 only**; no production v2 is claimed. |
+| Real report delivery | **3 historical reports** have actual HTTP evidence. An actual Edge download is **41,405 bytes**, SHA-256 `461275099d32941f8a643f7eb733e6418ade376454fcca19ec12abd158357c5f`, identical to HTTP. |
+| Preservation | Original **5 public copies / 149 quotations**, declaration history, candidates and usage unchanged. **2 unmanaged copies** receive no invented version. **7 MCP tools**, schema **10**, actual UTC-day **441 checks / 4 research**, routine **2 research/day + 600 checks/day + pending 10** and Cloudflare/TLS/download limits unchanged. |
+| Full independent restore | **Passed:** active v14, schema 10, 11 tasks, 5 public copies, 106 watches, 3 public versions, candidates 2/2/1, original private revision/once flag, 2 valid declaration chains, 6 size observations and all 38 payload hashes / 2,845,171 bytes matched. All manifests and accounting 441 checks / 4 research matched. |
+| Portable MCP usage skill | Official format validator, 18 examples against live schemas, 9 local mock client cases and 13 live read-only checks passed; ZIP extraction, identical resources and extracted client tests passed. No new research or write-tool call. |
+| Hosted CI | Observe the exact delivered commit workflow. |
+
+### Nine new real-PG public-version archive cases
+
+1. Use real approve + declare for v1, then approve v2 replacement. Old live-detail ID remains 404;
+   historical v1 preserves exact old windows, quotes and document metadata with an independently
+   computed canonical SHA. The v2 publication does not inherit the v1 declaration.
+2. Exercise metadata-only descending keyset directory/cursors and invalid/unknown **400/404**, without
+   fetching 250 full snapshots for frontend pagination. References include actual saved policy IDs.
+3. Render a selected historical report from its original approval/version/hash/quote/model note,
+   without current inspection/source facts or today's calendar assessment.
+4. Repeated GETs leave original tables unchanged and return no private fields. Directory reference
+   counts include both policy/package saved records, possibly repeated, not unique quotations.
+5. Withdraw the current copy: all old/current archives and declaration history become **404**, without
+   affecting a different watch or proving absence/deletion of retained history.
+6. Corrupt a nested private key or canonical SHA: strict stored snapshot/detail/report reads return
+   **409**, with no partial body, sanitized substitute or reconstructed original JSON.
+7. Cross-series, demo and unmanaged lookups return **404**, with no private/current fallback.
+8. Make **real loopback HTTP** requests for selected report bytes, headers, no-store and Content-Length;
+   verify parameter **400**, non-GET **405**, anonymous-disabled **401** and ordinary-Key **200** (no admin
+   requirement). This is one of the nine PG cases, not an extra tenth case or a real model call.
+9. Use an outside connection to **COMMIT withdrawal during an established RR read**. In-flight output
+   stays complete at its old snapshot, while the next request is **404**. Shared versions/snapshot/
+   detail/report reads use `repo.readPublicSnapshot`; no cross-request permanent snapshot is implied.
+
+### Twenty-nine browser checks with simulated APIs
+
+The fixture contains **12 versions** to prove two metadata pages, unlike production's v1-only series.
+Checks cover page failure retaining read content as unknown, manual retry at the same cursor, refusal
+of malformed/drifting cursor/total/current pointer until re-entry, withdrawn/unknown state, actual policy
+reference navigation and selected-snapshot report links. Quote CRLF and script-like text remain exact
+in inert textContent; the original model note is preserved. Declaration version/hash/approved-time
+mismatch refuses the whole historical body and copy/report entry. Copy includes version/hash/original
+approval time, and both **390 px** mobile views avoid overflow. The historical banner remains even when
+selected `is_current:true`. Anonymous public requests omit Authorization. All API behavior is simulated;
+link assertions alone are not download-success evidence or production writes.
+
+### Fifty-two real production GET-only checks
+
+Read the **three real managed series, each with only v1**, and match exact stored windows, quotes,
+canonical hashes and selected declarations. Check three actual HTTP report bodies/headers and the real
+Edge download above. Preserve original **5 publications / 149 quotations**, declaration history,
+candidates and usage; two unmanaged targets remain without invented version. Seven MCP tools remain.
+No new approval, replacement, declaration, research or publication is performed to manufacture a
+production test fixture. Current-source/Cloudflare/TLS/download restrictions remain unchanged.
+
 ## R12 — current authorization, read-only advice and candidate UI
 
 Schema remains **10**, with no DDL, new endpoint, MCP-tool change or model allowance increase.

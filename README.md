@@ -12,6 +12,89 @@ This project does not implement another agent reasoning loop or ship a national 
 > observations, methods, and verified policy conclusions are different layers. Installation and
 > passing unit tests do not establish that your research runtime is connected.
 
+## Use the MCP with the complete skill
+
+The [policy-research-mcp skill](<skills/policy-research-mcp/SKILL.md>) provides a practical workflow,
+all seven tool contracts, evidence checks, seven useful application directions and a Python standard-library
+client. Start with the [connection and first-query guide](<skills/policy-research-mcp/references/quickstart.md>)
+and [ready-to-use scenarios](<skills/policy-research-mcp/references/use-cases.md>).
+
+Install the complete skill folder in your client's supported skill directory, configure the operator-provided
+Streamable HTTP endpoint and service key, then ask:
+
+~~~text
+Use $policy-research-mcp to search existing talent-support policies first.
+List conditions, exclusions, verbatim evidence and unread attachments. Do not start new research.
+~~~
+
+For a terminal client, run Python 3.10+ from the skill folder:
+
+~~~text
+python scripts/policy_mcp.py check
+python scripts/policy_mcp.py call policy_search --args-file examples/public-search.json --print-data
+~~~
+
+Set POLICY_MCP_URL and inject POLICY_MCP_API_KEY through your credential manager. For new research,
+use the supplied start template after setting a bounded objective, date and unique logical request key;
+use research_get/research_list for later reads. The package contains no credentials or deployment addresses.
+Validation passed: official skill-format checker, 18 examples against live tool schemas, 9 local client
+tests and 13 real read-only checks, with no new model work or write-tool calls.
+
+## R13 — public version directory and exact saved-snapshot reading
+
+The deployed service now exposes a read-only managed-publication version directory and an explicit
+saved-history reader. From a current detail's operator-declaration panel, open `#/versions/:id`,
+then select an actual saved policy reference at `#/versions/:id/:policyId`. The directory loads
+**10 versions per page** with server-side descending keyset pagination, not 250 full snapshots followed
+by client-side paging. Evidence-reference counts include both policy-level and package-level saved
+records: **the two layers may repeat the same quotation; these are not unique-quote counts**.
+
+- `GET /api/publications/:anchorId/versions` accepts `limit=1..20` (default **10**) and optional
+  `before_version=1..2147483647`. It returns metadata, saved policy references, total and next cursor;
+  `anchor_public_id` preserves the requested anchor, independently of `current_public_id`.
+- `GET /api/publications/:id/snapshot` returns the exact approved public-only stored publication,
+  selected-version operator declaration, original approval time and canonical SHA-256.
+  `GET /api/publications/:id/snapshot/policies/:policyId` returns its public detail plus archive identity;
+  appending `/report` downloads real Markdown for that selected snapshot, not the current detail.
+- Saved windows keep their original status/dates/note; no today's-calendar derivation or current
+  maintenance/source hydration is applied. Original quotations, document metadata and model note are
+  preserved. Even `is_current:true` remains a **saved-history view**, never a current-status assessment.
+- Each request shares `repo.readPublicSnapshot` repeatable-read consistency. The same managed series
+  must still have a real current public copy. Withdrawal hides **all old/current archives and declaration
+  history with 404**; this does not prove no history was retained. A replaced old live-detail ID still
+  returns 404: no private/current fallback. Invalid parameters **400**, non-GET **405**, unknown **404**,
+  corrupt nested private keys or SHA **409**, with no partial body or reconstructed original JSON.
+- All new routes are **GET / no-store** and retain the existing public-read policy. When
+  `anonymousPublicRead=false`, an ordinary Key suffices; no admin role is needed. Anonymous public
+  requests send no Authorization. The old raw-history route keeps its sanitizer/shape compatibility;
+  it has not been relabelled as paginated or strict stored-snapshot reading.
+
+The historical UI keeps a prominent banner, exact inert text/CRLF/model notes, and version/hash/original
+approval time in copied text. Report links point to the selected snapshot. Declaration version/hash/
+approval-time mismatch refuses the entire historical body, copy and report entry. Failed page loads
+retain read pages as uncertain and allow manual retry of the **same cursor**; cursor/total/current-pointer
+drift stops paging and requires re-entry. Desktop and **390 px** mobile views passed without overflow.
+
+**Completed evidence supplied by the integration owner:** **279 application PASS**; ordinary **304**
+includes **25 PG skips**, not passes. **107 real-PG PASS** = **9 public-version archive + 13 discovery +
+9 operations HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 5 archives +
+5 public-service + 15 core**. **29 Playwright checks with fully simulated APIs PASS** (no production
+writes; simulated downloads check links only). **52 production GET-only checks PASS**, including three
+real managed series with **v1 only**, three HTTP reports and an actual Edge download of **41,405 bytes**,
+SHA-256 `461275099d32941f8a643f7eb733e6418ade376454fcca19ec12abd158357c5f` matching HTTP.
+No production v2 is claimed. All **5 public copies / 149 quotations**, declaration histories, candidates
+and usage remained unchanged; two unmanaged copies acquire no invented version. **Seven MCP tools**,
+**0 production writes / 0 new model work / 0 new publication**, schema **10**, actual UTC-day **441 checks /
+4 research**, routine **2 research/day + 600 checks/day + pending 10**, and Cloudflare/TLS/download limits
+remain unchanged.
+
+Active content v14 and the full independent restore matched production: 3 public versions, candidate
+decisions/parent scope, 1 original private revision/once flag, both declaration chains, source observations
+and all 38 payload hashes / 2,845,171 bytes. Counts, manifests and recorded accounting 441 checks /
+4 research matched. Hosted CI is checked on the exact delivered commit. Older counts below stay historical.
+See [API](<docs/api.md>), [operations](<docs/operations.md>), [testing](<docs/testing.md>) and
+[release verification](<docs/release-verification.md>).
+
 ## Features
 
 - Search published policies or the current key owner's private research results.

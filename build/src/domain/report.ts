@@ -7,6 +7,7 @@ export interface PublicPolicyReportData {
   policy: Policy; public_id: string; published_at: string; updated_at: string;
   origin: ResearchResult['origin']; partial: boolean; research_gaps: string[]; review_note: string;
   public_scope?: string | null; as_of?: string | null; scope_notice?: string;operational_review?:OperationalReviewState;
+  archive?:{version:number;reviewed_at:string;is_current:boolean;current_public_id:string;snapshot_sha256:string;mode:'stored_public_snapshot';notice:string};
   maintenance?: { version?: number; reviewed_at?: string | null; last_source_check_at?: string | null; last_source_change_at?: string | null; freshness?: string; validity?: string; note?: string;inspection?:SourceInspectionSummary } | null;
 }
 
@@ -200,7 +201,15 @@ function sourceInspection(report:Report,inspection:SourceInspectionSummary|undef
 /** Reads public fields only. Never inspect a private result, objective or arbitrary properties. */
 export function renderPublicPolicyReport(data: PublicPolicyReportData): string {
   const report = new Report();
-  report.add('# 公开政策事项报告\n\n');
+  if(data.archive){
+    report.add('# 历史公开快照报告\n\n');
+    report.field('保存版本',String(data.archive.version));report.field('原审批时间',data.archive.reviewed_at);
+    report.field('公开快照SHA-256',data.archive.snapshot_sha256);report.field('当前系列公开副本ID',data.archive.current_public_id);
+    report.field('是否系列最新保存版本',data.archive.is_current?'是；仍为保存快照视图':'否；本页为已替换的历史版本');
+    report.field('历史视图边界',data.archive.notice);
+    report.add('窗口展示保存时原值，未按今天重新推算；本报告不附当前来源巡检状态，不代表当前可受理性或政策法律效力。\n');
+  }else report.add('# 公开政策事项报告\n\n');
+
   report.field('公开副本ID', data.public_id);
   report.field('发布时间', data.published_at); report.field('副本更新时间', data.updated_at);
   report.add('研究执行状态：公开视图未提供，不从公开记录反推completed或研究成功。\n');
@@ -212,6 +221,7 @@ export function renderPublicPolicyReport(data: PublicPolicyReportData): string {
   operationalReview(report,data.operational_review);
   policySection(report, data.policy, 0);
   report.list('研究包缺口（公开视图）', data.research_gaps, '未列明研究包缺口；这不证明覆盖完整。');
+  if(data.archive){report.add('\n## 历史来源状态边界\n\n当时的巡检快照未随本公开版本留存；不把当前巡检结果套入历史版本。\n');return report.finish();}
   report.add('\n## 维护状态（公开摘要）\n\n');
   const maintenance = data.maintenance;
   if (!maintenance) report.add('未提供维护状态；不推定内容已持续核实。\n');

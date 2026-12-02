@@ -1,5 +1,62 @@
 # Operations and failure semantics
 
+## R13 — operate saved public-version reading without changing evidence
+
+1. From a current public detail's operator-declaration section, open `#/versions/:id`. The server
+   supplies **10 metadata-only versions per page**, descending keyset with limit + 1, not a 250-body
+   download. Choose a returned policy reference to open `#/versions/:id/:policyId`. The directory's
+   reference count includes policy/package saved records; **the two layers may repeat the same quote**.
+2. Read the prominent **saved-history** banner, selected version, original approval time, SHA-256 and
+   current pointer before relying on any content. `is_current:true` does not turn a saved view into a
+   live availability assessment. Saved status/dates/note are not derived against today's calendar;
+   maintenance/current source inspection is omitted. Original quotations, document metadata and model
+   note are preserved, not re-researched or rewritten.
+3. Copy contains version/hash/original approval time. Use only the **selected snapshot** report link
+   for a real Markdown attachment. The report includes historical identity, approval time, hash/current
+   pointer, original quote/document/model note, not current sources or today's window assessment.
+   Declaration version/hash/approved-time mismatch refuses the complete historical body and copy/report
+   entry. Do not bypass that refusal or reconstruct a usable JSON/report from current/private data.
+4. Page-load failure retains previously read pages as **uncertain**. Explicitly retry the **same cursor**;
+   do not silently skip forward. If cursor, total or current pointer changes, stop and re-enter the
+   directory. Withdrawal/unknown 404 is not proof that no historical records exist. One RR request may
+   finish with its established complete old view while a concurrent withdrawal commits; the next is 404.
+5. All four new endpoints are read-only **GET / no-store**, within shared `repo.readPublicSnapshot`.
+   Existing `anonymousPublicRead=false` requires an ordinary Key, not an admin Key; anonymous public
+   requests carry no Authorization. Keep credentials out of URLs, storage and copied text.
+
+| Response | Meaning and next action |
+| --- | --- |
+| **400** | Invalid directory limit/cursor or other parameter. Use integer limit 1–20 (default 10), optional before_version 1–2147483647; do not treat it as an empty page. |
+| **401** | Anonymous reading is disabled and no valid ordinary Key was supplied. This is not an admin-role requirement. |
+| **405** | Method is not GET on a new read-only route. Do not retry as a mutation. |
+| **404** | Unknown/cross-series/demo/unmanaged identity, missing selected policy, or no real current public copy in that series. Withdrawal hides all old/current archives and declaration history. Retention is not disproved. |
+| **409** | Strict stored snapshot has an invalid public shape/nested private key or canonical SHA mismatch. No partial body is available; stop the historical view, never strip/rebuild/fallback. |
+
+A replacement leaves the **old live ID's current-detail 404** unchanged. Historic reading requires the
+explicit snapshot routes, not fallback to private research or the new current copy. The older raw-history
+endpoint retains its original sanitizer/shape; do not describe it as paginated or newly strict.
+
+### Completed release evidence and immediate closeout
+
+The integration owner reports healthy deployment, **279 application / 107 real-PG PASS**, **29 fully
+simulated-API Playwright PASS** and **52 production GET-only PASS**. Production has **three managed series,
+each v1 only**; replacement/v2 behavior was proved in isolated PostgreSQL, not fabricated in production.
+Three historical HTTP reports matched their saved evidence. A real Edge attachment download contained
+**41,405 bytes**, SHA-256 `461275099d32941f8a643f7eb733e6418ade376454fcca19ec12abd158357c5f`,
+matching HTTP; simulated UI downloads check only selected links, not completed downloads.
+
+The original **5 public copies / 149 quotations**, declarations/history, candidates and usage were
+unchanged; two unmanaged copies get no invented version. Schema **10**, **seven MCP tools**, actual UTC-day
+**441 checks / 4 research**, routine **2 research/day + 600 checks/day + pending 10**, and existing
+Cloudflare/TLS/download limits are unchanged. This release performed **0 production writes / 0 new model
+work / 0 new publication**. See [testing](<testing.md>) for the 107-case breakdown and exact boundaries.
+
+The v14 ledger and full independent restore passed: public versions, candidate decisions and parent scope,
+private original revision/once flag, declaration chains, source observations and all 38 payload hashes /
+2,845,171 bytes matched production. Counts, manifests and accounting 441 checks / 4 research matched.
+Observe hosted CI on the exact delivered commit. Older R12/R11 evidence stays below,
+unchanged; a prior v13 restore or older CI run is not R13 evidence.
+
 ## R12 — operate current-scope candidate admission
 
 1. Open the admin candidate list and explicitly refresh before deciding. Each new item shows

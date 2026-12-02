@@ -10,6 +10,7 @@ import { ADVISORY_NAMESPACE } from '../storage/schema.js';
 import { AppError } from '../domain/errors.js';
 import{evidenceSupplementStatusIn,expectedEvidenceDigest,type EvidenceSupplementRuntime}from'../domain/evidence-supplement.js';
 import {documentProvenance} from '../domain/provenance.js';
+import{projectPublicReviewSnapshot,canonicalPublicSnapshotSha256}from'./review-declarations.js';
 import type { Principal, Publication, ResearchRecord, ResearchResult, Policy, Evidence, StartInput } from '../domain/types.js';
 import { DEFAULT_MAINTENANCE, maintenanceRunInput, submissionCode } from './types.js';
 import type { MaintenanceConfig, WatchInput, MaintenanceWatch, WatchedSource, InspectionResult, MaintenanceRun, MaintenanceReview, ApproveReviewInput, PublicationMaintenance, PendingMaintenanceRun, SubmissionError } from './types.js';
@@ -474,6 +475,33 @@ export class MaintenanceRepository {
       }));
     });
   }
+  /** Exact immutable public snapshot, visible only while its series still has a real public current copy. */
+  async publicationVersion(publicId:string){
+    return this.read(async c=>{
+      const row=await one(c,"SELECT v.version,v.public_id,v.reviewed_at,v.snapshot_json,w.current_public_id FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) JOIN publications current_public ON current_public.public_id=w.current_public_id WHERE v.public_id=$1 AND current_public.origin='real'",[publicId]);
+      if(!row)throw new AppError('not_found','公开留存版本不存在或该系列已撤下。');
+      const publication=projectPublicReviewSnapshot(row.snapshot_json);
+      if(publication.public_id!==publicId||!Number.isSafeInteger(row.version)||row.version<1||!iso(row.reviewed_at))throw new AppError('invalid_state','公开留存版本元数据不完整。');
+      return{version:Number(row.version),reviewed_at:iso(row.reviewed_at)!,is_current:row.current_public_id===publicId,current_public_id:String(row.current_public_id),snapshot_sha256:canonicalPublicSnapshotSha256(publication),publication};
+    });
+  }
+  async publicationVersions(publicId:string,options:{limit?:number;before_version?:number}={}){
+    const limit=options.limit??10,before=options.before_version;
+    if(!Number.isSafeInteger(limit)||limit<1||limit>20||before!==undefined&&(!Number.isSafeInteger(before)||before<1||before>2147483647))throw new AppError('invalid_input','公开版本分页参数无效。');
+    return this.read(async c=>{
+      const anchor=await one(c,"SELECT v.watch_id,w.current_public_id FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) JOIN publications current_public ON current_public.public_id=w.current_public_id WHERE v.public_id=$1 AND current_public.origin='real'",[publicId]);
+      if(!anchor)throw new AppError('not_found','公开留存版本不存在或该系列已撤下。');
+      const total=Number(required(await one(c,'SELECT count(*)::int total FROM maintenance_publication_versions WHERE watch_id=$1',[anchor.watch_id])).total);
+      const found=await rows(c,"SELECT v.version,v.public_id,v.reviewed_at,v.snapshot_json->>'title' title,v.snapshot_json->>'published_at' published_at,v.snapshot_json->>'updated_at' updated_at,v.snapshot_json->>'origin' origin,v.snapshot_json->'partial' partial,jsonb_array_length(v.snapshot_json->'policies') policy_count,jsonb_array_length(v.snapshot_json->'evidence')+(SELECT COALESCE(sum(jsonb_array_length(p->'evidence')),0)::int FROM jsonb_array_elements(v.snapshot_json->'policies') p) evidence_count,(SELECT jsonb_agg(jsonb_build_object('policy_id',p->>'policy_id','title',p->>'title') ORDER BY n) FROM jsonb_array_elements(v.snapshot_json->'policies') WITH ORDINALITY f(p,n)) policies FROM maintenance_publication_versions v WHERE v.watch_id=$1 AND ($2::int IS NULL OR v.version<$2) ORDER BY v.version DESC LIMIT $3",[anchor.watch_id,before??null,limit+1]);
+      const items=found.slice(0,limit).map(v=>{
+        const validId=(value:unknown)=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,200}$/.test(value);
+        if(!validId(v.public_id)||!Number.isSafeInteger(v.version)||v.version<1||v.origin!=='real'||typeof v.title!=='string'||typeof v.partial!=='boolean'||!Number.isSafeInteger(v.policy_count)||v.policy_count<1||v.policy_count>200||!Number.isSafeInteger(Number(v.evidence_count))||Number(v.evidence_count)<0||!Array.isArray(v.policies)||v.policies.length!==v.policy_count||v.policies.some((p:any)=>!validId(p.policy_id)||typeof p.title!=='string')||![v.published_at,v.updated_at,iso(v.reviewed_at)].every(value=>typeof value==='string'&&Number.isFinite(Date.parse(value))))throw new AppError('invalid_state','公开版本目录元数据完整性校验失败。');
+        return{version:Number(v.version),public_id:String(v.public_id),reviewed_at:iso(v.reviewed_at)!,published_at:String(v.published_at),updated_at:String(v.updated_at),title:v.title,partial:v.partial,policy_count:v.policy_count,evidence_count:Number(v.evidence_count),is_current:v.public_id===anchor.current_public_id,policies:v.policies.map((p:any)=>({policy_id:p.policy_id,title:p.title}))};
+      });
+      return{anchor_public_id:publicId,current_public_id:String(anchor.current_public_id),items,total,next_before_version:found.length>limit?items.at(-1)!.version:null,notice:'仅列本次分页的已保存公开版本；版本不是独立政策数。历史可见性依该系列当前仍有真实公开副本，撤下后不继续公开。目录不是全文核验或法律效力证明。'};
+    });
+  }
+
   async publicationHistory(publicId: string): Promise<{version:number;reviewed_at:string;publication:PublicSnapshot}[]> {
     return this.read(async c=>(await rows(c,'SELECT v.version,v.reviewed_at,v.snapshot_json FROM maintenance_publication_versions v WHERE v.watch_id=(SELECT watch_id FROM maintenance_publication_versions WHERE public_id=$1) AND EXISTS(SELECT 1 FROM maintenance_watches mw JOIN publications current_public ON current_public.public_id=mw.current_public_id WHERE mw.watch_id=v.watch_id AND current_public.origin=$3) ORDER BY v.version DESC LIMIT $2',[publicId,250,'real'])).map(r=>({version:r.version,reviewed_at:iso(r.reviewed_at)!,publication:snapshot(r.snapshot_json as Publication)})));
   }

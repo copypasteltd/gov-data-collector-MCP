@@ -11,6 +11,77 @@
 > 干净安装的公开政策数为 **0**。行政名录、来源观察、研究方法与已核政策结论分层保存。
 > 安装依赖、编译成功或单元测试通过，不等于当前机器已经接通模型、搜索和真实研究。
 
+## 直接使用完整 MCP Skill
+
+[policy-research-mcp 完整技能](<skills/policy-research-mcp/SKILL.md>)包含接入、真实七工具契约、
+有效研究方法、七个高价值使用方向、可复制任务与 Python 标准库客户端。先读
+[接入与首次查询](<skills/policy-research-mcp/references/quickstart.md>)，再按
+[场景模板](<skills/policy-research-mcp/references/use-cases.md>)提出问题。
+
+将完整技能目录放入客户端支持的 Skill 目录，配置运营者提供的 Streamable HTTP 地址和服务 Key，然后说：
+
+~~~text
+使用 $policy-research-mcp，先查询已有的人才补贴。
+逐项列出适用条件、互斥事项、原文证据和未读附件，不启动新研究。
+~~~
+
+也可在技能目录用 Python 3.10+ 直接调用：
+
+~~~text
+python scripts/policy_mcp.py check
+python scripts/policy_mcp.py call policy_search --args-file examples/public-search.json --print-data
+~~~
+
+地址取 POLICY_MCP_URL，Key由凭据管理注入 POLICY_MCP_API_KEY；包内不含真实凭据或部署地址。
+需要新研究时按模板写明地区、截至时点和唯一幂等键；后续通过 get/list 取回，不能重复 start 查进度。
+官方格式校验、18组实时Schema示例、9项客户端测试及13项真实只读检查已通过，无新增模型或写工具调用。
+
+## R13 — 公开版本目录与精确保存快照阅读
+
+已实现并部署只读的受管公开版本目录与保存视图。从当前详情的运营声明区进入
+`#/versions/:id`，再按实际保存的政策引用进入 `#/versions/:id/:policyId`。
+目录每页 **10** 条，服务端按版本倒序 keyset 分页，不先取 250 份全文再由前端切页。
+引用数统计 policy/package 两层保存记录，**两层记录可能重复，不是 unique 引文数**。
+
+- `GET /api/publications/:anchorId/versions`：`limit=1..20`，默认 **10**；可选
+  `before_version=1..2147483647`。返回 metadata、政策引用、total 和下一游标；
+  `anchor_public_id` 保留请求值，与 `current_public_id` 分开。
+- `GET /api/publications/:id/snapshot`：严格原 public snapshot、所选版本运营声明、原审批时间和
+  canonical SHA-256。`GET /api/publications/:id/snapshot/policies/:policyId` 返回原 public detail
+  DTO 与 archive 身份；同路径追加 `/report` 真正下载所选快照 Markdown，不跳到当前版本。
+- 窗口保留保存时的 status/date/note，不按今天日历 derive；省略 maintenance，不套用当前来源巡检。
+  原引文、文档元数据及 model note 精确保留。即使 `is_current:true` 也始终是**历史保存视图**，
+  不是当前效力或可申请判断。
+- 每次请求共享 `repo.readPublicSnapshot` 的 RR 一致性，同系列必须仍有真实 current public copy。
+  撤回 current 后，全部 old/current 档案及声明 history 一律 **404**，不代表数据库没有历史。
+  被替换的 old live ID 在 current detail 中仍为 404，不 fallback 到私人结果或当前版本。
+  参数错误 **400**、非 GET **405**、未知 **404**；嵌套 private key／坏 SHA **409**，不返回 partial，
+  不重建原 JSON。旧 raw history 保留原 sanitizer/shape，不能宣称已变为新分页或 strict 接口。
+- 全部新路由只读 **GET / no-store**，沿用匿名策略；`anonymousPublicRead=false` 时普通 Key 即可，
+  不要求 admin。匿名 public 请求不带 Authorization。
+
+历史页强提示保存视图，quote 的 CRLF/script 通过惰性 textContent 保持精确且不执行；复制带版本、hash
+和原审批时间，报告链接绑定所选快照。声明 version/hash/approved time 不一致时，整个历史正文、复制和
+报告入口均拒绝 render。分页失败保留已读内容并标未知，可同 cursor 手动 retry；cursor/total/current
+pointer 变化则停止并要求重新进入。桌面及 **390 px** 手机无横向溢出。
+
+**本轮已完成验收：279 应用 PASS**；普通 **304** 含 **25 PG skip，不计 pass**。
+**107 真实 PG PASS** = **9 public-version archive + 13 discovery + 9 运营 HTTP + 8 public-read +
+28 maintenance + 8 declarations + 7 supplement + 5 archives + 5 public-service + 15 core**。
+**29 项全模拟 API Playwright PASS**，全部拦截，0 生产写入；模拟下载只验 link，不冒称下载成功。
+**52 项生产 GET-only PASS**：真实 **3 个 managed series 均仅 v1**，不假称生产有 v2；原窗口、引文、hash、
+声明及 3 份 HTTP 报告一致。实际 Edge 下载 **41,405 bytes**，SHA-256
+`461275099d32941f8a643f7eb733e6418ade376454fcca19ec12abd158357c5f` 与 HTTP 完全一致。
+原 **5 份公开副本 / 149 条引文**、声明历史、候选和 usage 不变；2 个 unmanaged 副本不编造 version。
+**7 MCP、0 生产写入、0 新模型工作、0 新发布**；schema **10**、实际 UTC-day **441 checks / 4 research**，
+routine **2 次研究/日 + 600 次巡检/日 + pending 10** 及 Cloudflare/TLS/download 限制不变。
+
+第十四版台账与完整独立恢复已通过：3个公开版本、候选决定与父授权、原私有revision/once、两条声明链、
+来源观察及38份原件全部哈希／2,845,171字节与生产一致，计数、清单和441巡检／4研究账目匹配。
+CI以实际交付提交的工作流为准；下方R12/R11及更早历史计数保持。
+详见 [API](<docs/api.md>)、[运营](<docs/operations.md>)、[测试](<docs/testing.md>)、
+[发布验收](<docs/release-verification.md>)。
+
 ## 定位与功能
 
 - 检索已有公开政策，或当前 Key 归属用户的私人研究事项，不隐式启动研究。

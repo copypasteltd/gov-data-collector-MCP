@@ -1,0 +1,365 @@
+{
+  "contract": "tools/list observed; no model call",
+  "tools": [
+    {
+      "name": "policy_search",
+      "description": "在已有公开库或自己的研究中检索事项；不隐式启动新研究。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "",
+              "open",
+              "closed",
+              "upcoming",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "collection": {
+            "type": "string",
+            "enum": [
+              "public",
+              "research"
+            ]
+          },
+          "research_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "allOf": [
+              {
+                "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+              },
+              {
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "policy_get",
+      "description": "读取政策事项、条件、窗口、文档关系与引用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "policy_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "allOf": [
+              {
+                "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+              },
+              {
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              }
+            ]
+          },
+          "collection": {
+            "type": "string",
+            "enum": [
+              "public",
+              "research"
+            ]
+          },
+          "research_id": {
+            "$ref": "#/properties/policy_id"
+          }
+        },
+        "required": [
+          "policy_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "research_start",
+      "description": "向独立DeepSeek Harness提交研究目标。URL可空；必须给幂等键，不要重复创建以查询进度。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "objective": {
+            "type": "string",
+            "maxLength": 6000,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$",
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+          },
+          "as_of": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+          },
+          "seed_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 3000,
+              "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$",
+              "minLength": 1
+            },
+            "maxItems": 20
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "max_runtime_seconds": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 86400
+              },
+              "max_turns": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "objective",
+          "idempotency_key"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "research_get",
+      "description": "读取自己的研究状态、结构化结果、Markdown报告或业务事件。view=report由已存PG结果生成，不执行新研究。关闭Chat不会取消任务。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "research_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "allOf": [
+              {
+                "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+              },
+              {
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              }
+            ]
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "status",
+              "result",
+              "events",
+              "report"
+            ]
+          },
+          "after_seq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "research_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "research_list",
+      "description": "列出当前Key归属用户的任务，用于跨Chat取回。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "starting",
+              "running",
+              "needs_input",
+              "cancel_pending",
+              "interrupted",
+              "completed",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "research_reply",
+      "description": "回答原生Harness会话的当前问题，复用原会话且按幂等键去重。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "research_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "allOf": [
+              {
+                "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+              },
+              {
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              }
+            ]
+          },
+          "question_id": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$",
+            "minLength": 1
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 10000,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$",
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "research_id",
+          "question_id",
+          "answer",
+          "idempotency_key"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "research_cancel",
+      "description": "请求停止研究；只有Harness确认后才cancelled，不能确认返回cancel_pending。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "research_id": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "allOf": [
+              {
+                "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]*$"
+              },
+              {
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "research_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ]
+}

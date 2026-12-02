@@ -1,0 +1,4 @@
+interface:
+  display_name: "政策研究 MCP"
+  short_description: "用七个真实工具查询地方政策、创建可追溯研究并核对原文与缺口"
+  default_prompt: "使用 $policy-research-mcp，先查已有政策，再按需要研究并核对条件、互斥、引用和未读材料。"
