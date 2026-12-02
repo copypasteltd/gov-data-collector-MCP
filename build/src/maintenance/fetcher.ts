@@ -17,13 +17,15 @@ export interface SourceInspection {
   raw_sha256: string | null; content_sha256: string | null; title: string | null;
   text_excerpt: string; links: { url: string; title: string; kind: 'html' | 'pdf' }[];
   not_modified: boolean; error_code: string | null;
+  /** Private in-process handoff only; never enumerable in JSON responses. */
+  raw_body?: Buffer;
 }
 export type SourceResolver = (host: string, options: { all: true; verbatim: true }) => Promise<LookupAddress[]>;
 export type SourceRequestTransport = (url: URL, options: https.RequestOptions, callback: (response: IncomingMessage) => void) => ClientRequest;
 export interface InspectSourceOptions {
   etag?: string | null; last_modified?: string | null; max_bytes?: number; timeout_ms?: number; max_links?: number;
   /** Literal hostname roots in addition to gov.cn; no IPs, URLs, globs or special-use names. */
-  allowed_domains?: string[];
+  allowed_domains?: string[]; capture_body?: boolean;
   resolver?: SourceResolver;
   request_transport?: SourceRequestTransport;
   /** Alias of request_transport, NOT WHATWG/global fetch: must honor the pinned lookup. */
@@ -32,7 +34,7 @@ export interface InspectSourceOptions {
 export type FetchErrorCode = 'INVALID_OPTIONS' | 'INVALID_URL' | 'UNSAFE_URL' | 'DOMAIN_NOT_ALLOWED' |
   'DNS_ERROR' | 'UNSAFE_DNS' | 'NETWORK_ERROR' | 'TLS_ERROR' | 'TLS_CERTIFICATE_ERROR' | 'TIMEOUT' | 'REDIRECT_LIMIT' | 'INVALID_REDIRECT' |
   'INVALID_RESPONSE' | 'UNSUPPORTED_CONTENT_TYPE' | 'UNSUPPORTED_ENCODING' | 'BODY_TOO_LARGE' |
-  'INVALID_PDF' | 'UNSUPPORTED_CHARSET' | 'DECODE_ERROR' | 'HTML_LIMIT';
+  'INVALID_PDF' | 'INVALID_ATTACHMENT' | 'UNSUPPORTED_CHARSET' | 'DECODE_ERROR' | 'HTML_LIMIT';
 const MESSAGES: Record<FetchErrorCode, string> = {
   INVALID_OPTIONS: 'Invalid bounded source options', INVALID_URL: 'Invalid bounded HTTP(S) URL',
   UNSAFE_URL: 'Unsafe source URL refused', DOMAIN_NOT_ALLOWED: 'Source hostname is not allowed',
@@ -42,7 +44,8 @@ const MESSAGES: Record<FetchErrorCode, string> = {
   REDIRECT_LIMIT: 'Source redirect limit exceeded', INVALID_REDIRECT: 'Invalid source redirect',
   INVALID_RESPONSE: 'Invalid source response', UNSUPPORTED_CONTENT_TYPE: 'Unsupported source content type',
   UNSUPPORTED_ENCODING: 'Compressed source responses are not accepted', BODY_TOO_LARGE: 'Source exceeds byte limit',
-  INVALID_PDF: 'Source has no PDF signature', UNSUPPORTED_CHARSET: 'Unsupported source charset',
+  INVALID_PDF: 'Source has no PDF signature', INVALID_ATTACHMENT: 'Source has no supported attachment signature',
+  UNSUPPORTED_CHARSET: 'Unsupported source charset',
   DECODE_ERROR: 'Source text could not be decoded', HTML_LIMIT: 'Source HTML exceeds parsing complexity limit',
 };
 export type TlsFailure = 'certificate' | 'handshake' | 'bad_ec_point';
@@ -86,6 +89,16 @@ function requestFailure(error: unknown, url: URL, signal: AbortSignal): KnownFet
 }
 const SPECIAL_HOST = /(?:^|\.)(?:localhost|local|internal|lan|home|test|invalid|onion)$/i;
 const MIME_TYPES = new Set(['text/html', 'application/xhtml+xml', 'text/plain', 'application/pdf']);
+const ATTACHMENT_MIME_TYPES = new Set([
+  'application/zip', 'application/x-zip-compressed',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+]);
+function zipSignature(bytes: Buffer): boolean {
+  // Header markers only, never an archive/Office validity claim; no extraction or parser.
+  return bytes.length >= 4 && [0x04034b50, 0x06054b50, 0x08074b50].includes(bytes.readUInt32LE(0));
+}
+const OLE_SIGNATURE = Buffer.from('d0cf11e0a1b11ae1', 'hex');
 function publicAddress(address: string): boolean {
   // Conservative unicast policy from runtime-profile/pdf-tool.core.mjs; no mapped/transition IPv6.
   if (isIP(address) === 4) {
@@ -354,10 +367,11 @@ function challenge(title: string | null, text: string): boolean {
 
 /** HTTP errors return metadata + error_code without reading their body. Unsafe/transport/limit
  * failures throw KnownFetchError. 304 has empty body/links and null hashes: caller retains prior
- * hashes. PDFs have raw hash only, null content hash and an explicit native-read-pending notice.
+ * hashes. PDFs/attachments have raw hash only, null content hash and an explicit read-pending notice.
  */
 export async function inspectSource(input: string, options: InspectSourceOptions = {}): Promise<SourceInspection> {
   if (!options || typeof options !== 'object' || Array.isArray(options)) throw new KnownFetchError('INVALID_OPTIONS');
+  if(options.capture_body!==undefined&&typeof options.capture_body!=='boolean')throw new KnownFetchError('INVALID_OPTIONS');
   const maxBytes = integer(options.max_bytes, 3 * 1024 * 1024, 1, 20 * 1024 * 1024);
   const timeout = integer(options.timeout_ms, 20000, 1, 30000);
   const maxLinks = integer(options.max_links, 120, 0, 120);
@@ -376,7 +390,7 @@ export async function inspectSource(input: string, options: InspectSourceOptions
   try {
     for (let hop = 0; ; hop++) {
       const address = await resolveAddress(url, resolver, signal);
-      const headers: Record<string, string> = { Accept: 'text/html,application/xhtml+xml,text/plain,application/pdf', 'Accept-Encoding': 'identity', 'User-Agent': 'PolicyHarness-Maintenance/1.0', Connection: 'close' };
+      const headers: Record<string, string> = { Accept: [...MIME_TYPES, ...ATTACHMENT_MIME_TYPES, 'application/octet-stream'].join(','), 'Accept-Encoding': 'identity', 'User-Agent': 'PolicyHarness-Maintenance/1.0', Connection: 'close' };
       if (url.origin === requested.origin) { if (etag) headers['If-None-Match'] = etag; if (modified) headers['If-Modified-Since'] = modified; }
       const response = await requestSource(url, address, headers, transport, signal, tlsRetry);
       try {
@@ -397,9 +411,26 @@ export async function inspectSource(input: string, options: InspectSourceOptions
         };
         if (status === 304) return result;
         if (status !== 200) { result.error_code = 'HTTP_' + status; return result; }
-        if (!MIME_TYPES.has(mime)) throw new KnownFetchError('UNSUPPORTED_CONTENT_TYPE');
-        if ((header(response, 'content-encoding') ?? 'identity').trim().toLowerCase() !== 'identity') throw new KnownFetchError('UNSUPPORTED_ENCODING');
-        const bytes = await readBody(response, maxBytes, signal); result.raw_sha256 = digest(bytes);
+        const path = decodeURIComponent(url.pathname); // Final checked URL only; query/Content-Disposition do not grant a suffix.
+        const attachmentSuffix = /\.(?:zip|docx|xlsx)$/i.test(path);
+        const attachment = ATTACHMENT_MIME_TYPES.has(mime) || (mime === 'application/octet-stream' && attachmentSuffix);
+        if (/\.(?:doc|xls|docm|xlsm)(?:$|;)/i.test(path) ||
+          (!MIME_TYPES.has(mime) && !attachment) || (attachmentSuffix && !attachment)) throw new KnownFetchError('UNSUPPORTED_CONTENT_TYPE');
+        const encoding = header(response, 'content-encoding');
+        if ((response.headers['content-encoding'] !== undefined && encoding === null) ||
+          (encoding ?? 'identity').trim().toLowerCase() !== 'identity') throw new KnownFetchError('UNSUPPORTED_ENCODING');
+        const bytes = await readBody(response, maxBytes, signal);
+        if(options.capture_body)Object.defineProperty(result,'raw_body',{value:bytes,enumerable:false});
+        if (bytes.subarray(0, 8).equals(OLE_SIGNATURE)) throw new KnownFetchError('UNSUPPORTED_CONTENT_TYPE');
+        if (attachment) {
+          if (bytes.length < 8 || !zipSignature(bytes)) throw new KnownFetchError('INVALID_ATTACHMENT');
+          result.raw_sha256 = digest(bytes);
+          result.text_excerpt = '附件本次仅检查HTTP响应、PK签名与原始字节哈希以检测字节变更，未解压、未执行parser、未读取正文；正文需 read_policy_document 读取核验，本次不判断政策内容或效力。';
+          return result;
+        }
+        // Binary attachment bytes mislabeled as HTML/plain text must never become policy正文.
+        if (zipSignature(bytes)) throw new KnownFetchError('UNSUPPORTED_CONTENT_TYPE');
+        result.raw_sha256 = digest(bytes);
         if (mime === 'application/pdf') {
           if (bytes.length < 8 || bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new KnownFetchError('INVALID_PDF');
           result.text_excerpt = 'PDF正文待 native 读取；本次仅检查HTTP响应、PDF签名与原始字节哈希，未执行Poppler或OCR。'; return result;

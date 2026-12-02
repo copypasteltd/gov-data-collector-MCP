@@ -2,11 +2,37 @@
 
 [Overview](<../README.md>) · [中文入口](<../README.zh-CN.md>) · [Operations](<operations.md>)
 
-## Evidence levels
+## R4 candidate/archive checkpoint — 2026-12-02
+
+These are integration-owner reports, not reruns by the documentation author. This pass only reads and
+edits the eight authorized documentation/configuration files; it uses no Git, DB, SSH, browser, network,
+credentials, Docker or WSL. Implementation/testing alone does not complete external-service acceptance.
+
+| Check | Reported evidence / remaining boundary |
+| --- | --- |
+| Application suite | **220 passed**, including private raw-byte handoff, missing-archive baseline refresh, archive-failure isolation and discovery regressions. |
+| Isolated real PostgreSQL | **45 passed**:6 discovery +14 maintenance +5 public-service +15 core +5 dedicated archives. Includes active-versus-historical source health and recovered-result capacity/no-new-debit checks. Fixtures are synthetic, not policy findings. |
+| Dedicated archive PG run | All **5 cases passed** in a focused real-PG rerun: restart persistence, bounded parallel retention,304 semantics, stale-source rejection and corrupt-payload refusal. |
+| Candidate UI | **15 bounded live checks passed**:5 real candidates; non-admin403; blank-note block; budget429 without child; mode round trip, no browser storage, logout and mobile. Existing published Nansha same-URL candidate was dismissed, retaining1 history and4 new candidates. This is no new-policy native research. |
+| Deployed accumulation | Healthy schema7 / HTTP200 reported. Two authorized parent topics only: Nansha talent/employment/entrepreneurship/subsidies and Shenzhen employment/entrepreneurship/training subsidies, each discovery limit5. Source inspection limit changed240→600/UTC with240 consumed checks preserved; verification snapshot390/600, never-checked0, due0 and18 active exceptions;19 recorded failures include one retired source. Zero backlog is not every-source success. Research2/day and pending10 unchanged. |
+| Archive activation and UI | **10 archive unit and12 real UI checks passed**. Production retained12 originals/654,105 bytes at the verification snapshot. The official ZIP251,816 bytes downloaded through the owner browser and rehashed to `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`; anonymous401/non-admin403, fixed binary filename, no inline execution, no credential storage, logout cleanup and mobile layout passed. Responses use octet-stream, attachment, nosniff, sandbox CSP and no-store. |
+| New document-native execution | Two fresh-document native studies have **not run**. Today’s2 research admissions were consumed; unanswered extra-quota requests are not permission. No continuous policy/data growth is claimed. |
+| Private/public boundary | The27-quote Shenzhen study explicitly marked private stays private. Public catalogue remains3 copies, including2 copies of the same national tax benefit;3 is not3 unique policy identities. Private material is not repurposed to fill the catalogue. |
+| Schema7 delivery restore | A fresh dump restored to an independent verification DB:7 migrations,9 research,3 public copies,104 watches,5 candidate decisions,12 originals/654,105 bytes and UTC390 checks/2 research matched. All12 original payload SHA-256 values and the archive manifest matched. |
+| Hosted CI / broad readiness | No new CI execution, nationwide coverage, legal-current completeness or all-future unattended-operation claim. |
+
+The stored-original capture, private download and independently restored schema7 bytes/metadata are verified.
+An authorized real new-document research/review cycle remains outstanding. Candidate/source/archive
+counts alone cannot satisfy those gates. Maintenance raw attachment checks preserve
+attachment_text_unavailable; they do not prove DOCX/XLSX/ZIP text extraction. Existing native document
+and PDF evidence remains separate. Current [API](<api.md>) and [operations](<operations.md>) describe
+these boundaries; earlier verification sections below are historical.
+
+## Historical evidence levels
 
 | Check | Evidence and limits |
 | --- | --- |
-| R3 application suite (integration-owner report) | **185 passed**: prior151 +30 report +4 document-provenance checks. This replaces the current total; do not add older totals again. |
+| R3 application suite (integration-owner report) | **185 passed**: prior151 +30 report +4 document-provenance checks. This was the r3 total; r4 supersedes it above. Do not add historical totals. |
 | R3 native document safety/registration (integration-owner report) | **41 passed**, including actual official `defineTool` registration. Windows worker subprocesses were slow but exited0; latency is not a failure or a throughput guarantee. |
 | R3 isolated real PostgreSQL (integration-owner report) | **31 passed**:5 public-service +15 core +11 maintenance. The two new public-service cases cover failed-result export and provenance; all test fixtures remain synthetic. |
 | R3 real official ZIP/core extraction (integration-owner report) | Nansha source251,816 bytes; SHA-256 `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`. Selected DOCX returned58 paragraphs completely, next_offset=null; two reads matched hashes/blocks exactly. Nested two-member selection retained partial5/32 coverage. Opaque legacy filenames were selected exactly, not claimed correctly decoded Chinese. |
@@ -159,7 +185,7 @@ native protocol cannot implement. Future CI/results belong in this evidence tabl
 中文简注：r3主报告185项应用、41项文档安全/真实注册、31项真PG（公开5+核心15+维护11）通过；
 真实ZIP指南58段完整、两次哈希/块一致，nested两层5/32为partial。正式SDK握手及原服务健康切换已报告，
 真实原生附件研究已完成、两次工具调用、5引文且仍partial未公开；HTTP报告200与匿名401/跨人404通过。
-报告MCP/UI15项已通过；新原生研究5处引文的独立对照仍待主补证。文档作者未连DB、运行测试、取源或操作浏览器。
+报告MCP/UI15项已通过；5处原生研究引文已独立对照匹配。以上为r3历史；r4以顶部矩阵为准。文档作者未连DB、运行测试、取源或操作浏览器。
 r2的151/29（内含240组parity）为历史，不累加本轮。
 旧97/9、桌面移动与0请求/4确认1批准、独立非admin客户端、67/67引用和版本1均为历史，仍partial、效力未知。
 旧12geo/7content亦是历史，不累加冒充本轮。

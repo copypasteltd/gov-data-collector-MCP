@@ -1,5 +1,31 @@
 # Repository publication verification / 仓库发布验证
 
+## R4 candidate/archive checkpoint — 2026-12-02
+
+These are integration-owner reports, not reruns by the documentation author. This pass only reads and
+edits the eight authorized documentation/configuration files; it uses no Git, DB, SSH, browser, network,
+credentials, Docker or WSL. Implementation/testing alone does not complete external-service acceptance.
+
+| Check | Reported evidence / remaining boundary |
+| --- | --- |
+| Application suite | **220 passed**, including private raw-byte handoff, missing-archive baseline refresh, archive-failure isolation and discovery regressions. |
+| Isolated real PostgreSQL | **45 passed**:6 discovery +14 maintenance +5 public-service +15 core +5 dedicated archives. Includes active-versus-historical source health and recovered-result capacity/no-new-debit checks. Fixtures are synthetic, not policy findings. |
+| Dedicated archive PG run | All **5 cases passed** in a focused real-PG rerun: restart persistence, bounded parallel retention,304 semantics, stale-source rejection and corrupt-payload refusal. |
+| Candidate UI | **15 bounded live checks passed**:5 real candidates; non-admin403; blank-note block; budget429 without child; mode round trip, no browser storage, logout and mobile. Existing published Nansha same-URL candidate was dismissed, retaining1 history and4 new candidates. This is no new-policy native research. |
+| Deployed accumulation | Healthy schema7 / HTTP200 reported. Two authorized parent topics only: Nansha talent/employment/entrepreneurship/subsidies and Shenzhen employment/entrepreneurship/training subsidies, each discovery limit5. Source inspection limit changed240→600/UTC with240 consumed checks preserved; verification snapshot390/600, never-checked0, due0 and18 active exceptions;19 recorded failures include one retired source. Zero backlog is not every-source success. Research2/day and pending10 unchanged. |
+| Archive activation and UI | **10 archive unit and12 real UI checks passed**. Production retained12 originals/654,105 bytes at the verification snapshot. The official ZIP251,816 bytes downloaded through the owner browser and rehashed to `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`; anonymous401/non-admin403, fixed binary filename, no inline execution, no credential storage, logout cleanup and mobile layout passed. Responses use octet-stream, attachment, nosniff, sandbox CSP and no-store. |
+| New document-native execution | Two fresh-document native studies have **not run**. Today’s2 research admissions were consumed; unanswered extra-quota requests are not permission. No continuous policy/data growth is claimed. |
+| Private/public boundary | The27-quote Shenzhen study explicitly marked private stays private. Public catalogue remains3 copies, including2 copies of the same national tax benefit;3 is not3 unique policy identities. Private material is not repurposed to fill the catalogue. |
+| Schema7 delivery restore | A fresh dump restored to an independent verification DB:7 migrations,9 research,3 public copies,104 watches,5 candidate decisions,12 originals/654,105 bytes and UTC390 checks/2 research matched. All12 original payload SHA-256 values and the archive manifest matched. |
+| Hosted CI / broad readiness | No new CI execution, nationwide coverage, legal-current completeness or all-future unattended-operation claim. |
+
+The stored-original capture, private download and independently restored schema7 bytes/metadata are verified.
+An authorized real new-document research/review cycle remains outstanding. Candidate/source/archive
+counts alone cannot satisfy those gates. Maintenance raw attachment checks preserve
+attachment_text_unavailable; they do not prove DOCX/XLSX/ZIP text extraction. Existing native document
+and PDF evidence remains separate. Current [API](<api.md>) and [operations](<operations.md>) describe
+these boundaries; earlier verification sections below are historical.
+
 ## R3 document and report delivery — 2026-12-02
 
 The following results are the integration owner’s reports. This documentation pass only read local

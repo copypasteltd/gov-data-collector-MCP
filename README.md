@@ -168,6 +168,37 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## Candidate discovery and private originals (r4)
+
+Optional per-topic discovery defaults off. Review mode collects candidates for an admin’s explicit,
+nonblank-note admission; auto mode prepares separate document children only while normal admission
+budget is available. Concrete official same-host HTML/PDF links must match literal topic terms and
+policy words; personal lists, statistics and batch subsidy notices are excluded. New candidates have
+an independent `discovery_limit` capacity30 (configurable1–100); the legacy
+`max_discovered_per_watch` caps source collection only. Admit/dismiss frees candidate slots and keeps decisions
+for deduplication. Updating discovery clears conditional validators without advancing due time or
+resetting counters. A candidate/source row is **not a policy**.
+
+Children reference their parent, keep discovery off, and have independent publication series. Pausing
+a parent gates child checks/new starts immediately, while submitted work may settle. The parent
+directory itself does not reserve research; adding policy B never withdraws policy A. Single native
+execution, unsettled/pending10 gates and default2 maintenance research admissions/UTC day remain.
+An exhausted admission returns429 with no child or budget debit. Candidate filters and50-row pages
+are in the owner console; [API](<docs/api.md>) defines the list/admit/dismiss contract.
+
+Append-only schema6 adds candidates and schema7 adds private PostgreSQL bytea originals;1–5 stay
+immutable. Normal HTTP200 inspections may save raw bytes with default64MiB total/2 versions/source/
+3MiB per document, bounded by hard256MiB/10/3MiB ceilings and deterministic eviction. Archive errors
+stay separate from inspection success. No model, OCR, unzip or source execution runs in this capture;
+ZIP/DOCX/XLSX maintenance checks validate signatures and hash bytes, retaining attachment-text gaps.
+An old hash without saved bytes causes a normal next inspection to omit validators, without extra
+quota or a reset;304 reuses only actually saved bytes.
+
+**查看私有巡检原件** downloads via an admin header/Blob, verifies SHA and serves safe .bin attachment
+with octet-stream/nosniff/CSP sandbox/no-store, never inline original HTML. Public archive status has
+stored_versions/total_bytes/notice only, without private URLs, bytes or objectives. Archive byte counts
+do not count policies. See [operations](<docs/operations.md>) for defaults, privacy and restore scope.
+
 ## Documents, provenance and report downloads (r3)
 
 `read_policy_document` is a native tool inside the independent official Harness; the public MCP
@@ -282,39 +313,28 @@ console is intentionally not a full RBAC platform. See [coverage](<docs/data-cov
 
 ## Verification and navigation
 
-For r3 the integration owner reports **185 application checks** (151 + 30 report + 4 provenance),
-**41 document safety/native-registration checks**, and **31 isolated PostgreSQL cases**
-(5 public-service + 15 core + 11 maintenance) passed. The real official Nansha ZIP was 251,816 bytes,
-SHA-256 `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`; its selected DOCX
-returned all 58 paragraphs with no next page, and two reads matched byte hashes and blocks exactly.
-A two-member nested chain exposed partial coverage (5 of 32), not a complete read. The official SDK
-bundle session/workdir handshake passed without a model prompt, and the original service was activated
-with health confirmed, schema still 5 and stored counts/budgets preserved. A prior failed probe remains
-recorded separately. A real private attachment study completed with two observed native document-tool
-calls, one policy and five quotes at P7/P15/P17/P42/P43; it retained source/member identity and partial
-coverage because other attachments/rules were not checked. It remained unpublished. Direct public
-and owner HTTP reports returned200 with attachment/nosniff headers; anonymous private access returned401
-and cross-owner access404. **Fifteen live report UI/MCP checks passed**, covering the seven-tool
-interface,27 private/67 public quotes, owner Blob/no-Key-leak, restored buttons, no browser storage,
-logout, mobile layout and no browser errors. The five new native-study quotes remain recorded source
-observations pending separate independent matching. No new publication or coverage count is implied. These are integration-owner reports, not reruns by
-the documentation author.
+R4 verification completed with **220 application checks**, **45 isolated real-PG cases**
+(6 discovery +14 maintenance +5 public-service +15 core +5 archives), **15 live candidate UI checks**
+and **12 private-original UI checks**. A real official ZIP downloaded through the owner UI retained its
+251,816-byte identity and SHA-256. A full schema7 backup restored independently, including all12 retained
+original payloads and their verified hashes. [Release verification](<docs/release-verification.md>) separates
+these observed results from synthetic fixtures and still-pending native new-document research.
 
-Historical r2 evidence: **151 DB-free checks passed** and **29 isolated PostgreSQL
-cases passed**: 3 public-service (including 240 JS/SQL window comparisons), 15 core and 11 maintenance.
-The original service applied migration 5 with budgets intact; 14 desktop/mobile scope/window/Key
-checks and strict live source retrieval passed. A new URL-free private study completed autonomously
-with **27/27 independently matched quotations**, keeping unknown application dates and partial gaps.
-The prior **97 DB-free / 9 maintenance PG** results and following actual operations are historical,
-not additional r2 passes. Earlier
-desktop/mobile console checks covered Key/no-storage behavior, edit/save/pause, disabled new themes,
-logout and explicit approval. The first Nansha incremental result had **67/67 quotations matched** to
-its sources and became managed version 1 only after owner review; it remains **partial**, with legal
-effectiveness unknown. These bounded observations do not establish universal readiness. Historical
-12 geography/7 content/PDF evidence stays separate. A separate non-admin MCP client
-verified all seven tools, public reads, admin/private-owner denial and one completed unpublished
-research with the staged validator. **CI is not green until its execution is observed**.
-Details: [testing](<docs/testing.md>).
+The deployed accumulation service is reported healthy at schema7 with two authorized topics only,
+each discovery limit5. Its source-network allowance rose240→600/UTC while preserving240 consumed
+checks; the verification snapshot is390/600, never-checked0 and due0, with18 active source exceptions
+and19 retained historical failures (one source retired). The12 originals occupy654,105 bytes.
+A zero backlog does not establish every source succeeded. Research remains
+2/day and pending10. No fresh-document native studies ran because today’s allowance was consumed;
+unanswered extra-quota requests are not authorization. This does not demonstrate continuing new-policy
+growth. The27-quote private Shenzhen study stays private; public copies remain3, including2 describing
+the same tax benefit. Source/candidate/archive counts never substitute for reviewed policy results.
+
+Historical r3 evidence includes41 native document safety/registration checks, a private partial study
+with two native document calls and five independently matched exact-locator quotes, and15 report
+UI/MCP checks. Earlier r2/v1 results and schema5 backup restoration remain historical. None establishes
+nationwide coverage, legal validity, every future unattended run or full external-service acceptance.
+**CI is not green until its execution is observed**. Detailed evidence: [testing](<docs/testing.md>).
 
 | Guide | Read for |
 | --- | --- |

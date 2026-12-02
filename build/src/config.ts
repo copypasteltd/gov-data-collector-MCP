@@ -145,7 +145,8 @@ export async function loadConfig(): Promise<AppConfig> {
     max_checks_per_cycle:integer(m.max_checks_per_cycle,'maintenance.max_checks_per_cycle',4,1,20),max_checks_per_day:integer(m.max_checks_per_day,'maintenance.max_checks_per_day',120,1,2000),
     max_research_per_day:integer(m.max_research_per_day,'maintenance.max_research_per_day',2,0,20),max_pending_reviews:integer(m.max_pending_reviews,'maintenance.max_pending_reviews',10,1,100),
     max_discovered_per_watch:integer(m.max_discovered_per_watch,'maintenance.max_discovered_per_watch',30,0,200),research_max_runtime_seconds:integer(m.research_max_runtime_seconds,'maintenance.research_max_runtime_seconds',300,30,upper.max_runtime_seconds),
-    refresh_days:integer(m.refresh_days,'maintenance.refresh_days',7,1,365), research_max_turns:normal.max_turns
+    refresh_days:integer(m.refresh_days,'maintenance.refresh_days',7,1,365), research_max_turns:normal.max_turns,
+    archive_enabled:finiteBoolean(m.archive_enabled,true),archive_max_total_bytes:integer(m.archive_max_total_bytes,'maintenance.archive_max_total_bytes',67108864,1,268435456),archive_max_versions_per_source:integer(m.archive_max_versions_per_source,'maintenance.archive_max_versions_per_source',2,1,10),archive_max_document_bytes:integer(m.archive_max_document_bytes,'maintenance.archive_max_document_bytes',3145728,1,3145728)
   };
   if (maintenance.enabled && !keys.some(key=>key.user_id===maintenance.owner_user_id&&key.admin)) throw new AppError('invalid_input','持续维护须指定已有admin拥有者，不能借用普通用户归属。');
   const config: AppConfig = {

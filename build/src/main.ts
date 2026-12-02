@@ -14,6 +14,7 @@ import { AreaService } from './domain/area-service.js';
 import { createHttpServer } from './http.js';
 import { MaintenanceRepository } from './maintenance/repository.js';
 import { MaintenanceService } from './maintenance/service.js';
+import {ArchiveStore}from'./maintenance/archive.js';
 
 async function main(): Promise<void> {
   const config = await loadConfig();
@@ -22,7 +23,7 @@ async function main(): Promise<void> {
   const geography = new GeographyRepository(repository);
   const research = new ResearchService(repository, harness, config, region => geography.researchContext(region));
   const maintenanceRepository = new MaintenanceRepository(repository);
-  const maintenance = new MaintenanceService(maintenanceRepository, repository, research, config.maintenance);
+  const maintenance = new MaintenanceService(maintenanceRepository, repository, research, config.maintenance,undefined,new ArchiveStore(repository));
   const policies = new PolicyService(repository, maintenanceRepository);
   const areas = new AreaService(geography);
   const server = createHttpServer({ config, repository, research, policies, areas, maintenance });

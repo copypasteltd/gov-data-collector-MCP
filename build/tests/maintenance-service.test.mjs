@@ -13,7 +13,7 @@ const inspected = (extra={}) => ({requested_url:url,final_url:url,status:200,che
 const deferred = () => {let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 function setup(t, {store:storeOverrides={},repo:repoOverrides={},research:researchOverrides={},inspect,config={}}={}) {
   const calls={claims:0,reservations:0,inspections:[],completed:[],attached:[],starts:[],saved:[],published:0};
-  const store={pendingRuns:async()=>[],claimSources:async()=>{calls.claims++;return [];},reserveRun:async()=>{calls.reservations++;return null;},
+  const store={pendingRuns:async()=>[],admitNextDiscovery:async()=>null,claimSources:async()=>{calls.claims++;return [];},reserveRun:async()=>{calls.reservations++;return null;},
     getWatchFlags:async()=>({enabled:true,auto_research:true}),pinRunInput:async(id,input)=>({run_id:id,run_input:input}),deferSubmission:async()=>{},recordInspection:async(...args)=>calls.inspections.push(args),completeRun:async(...args)=>calls.completed.push(args),attachResearch:async(...args)=>calls.attached.push(args),
     saveWatch:async(...args)=>{calls.saved.push(args);return args[0];},publicStatus:async()=>({watches:0}),adminStatus:async()=>({}),listWatches:async()=>[],...storeOverrides};
   const repo={getResearchByKey:async()=>null,getInternal:async()=>null,listUnsettled:async()=>[],nextQueued:async()=>null,
@@ -43,12 +43,12 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
     await service.kick();assert.equal(fetches,1);assert.equal(calls.inspections.length,1);assert.equal(calls.reservations,0);assert.equal(service.runtime().stopped,true);
   });
 
-  it('passes conditional validators and the claimed lease while bounding relevant discoveries',async t=>{
+  it('passes all bounded discovery leads and the claimed lease without legacy-slot truncation',async t=>{
     const current=source(1);let options;
     const {service,calls}=setup(t,{config:{auto_research:false,max_discovered_per_watch:2},store:{claimSources:async()=>[current]},inspect:async(request,opts)=>{assert.equal(request,current.url);options=opts;return inspected({links:[{url:url+'/news',title:'Weather',kind:'html'},{url:url+'/p',title:'政策通知',kind:'html'},{url:url+'/a.pdf',title:'Attachment',kind:'pdf'},{url:url+'/extra',title:'申报',kind:'html'}]});}});
     await service.start();await service.kick();await service.stop();
     assert.deepEqual(options,{etag:current.etag,last_modified:current.last_modified});
-    assert.equal(calls.inspections[0][1].lease_token,current.lease_token);assert.deepEqual(calls.inspections[0][1].links.map(l=>l.url),[url+'/p',url+'/a.pdf']);assert.equal(calls.inspections[0][2],2);
+    assert.equal(calls.inspections[0][1].lease_token,current.lease_token);assert.deepEqual(calls.inspections[0][1].links.map(l=>l.url),[url+'/news',url+'/p',url+'/a.pdf',url+'/extra']);assert.equal(calls.inspections[0][2],2);
   });
 
   it('records failed inspections without fabricated hashes or leaking thrown details and continues the cycle',async t=>{
@@ -83,5 +83,14 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
     const {service,calls}=setup(t,{store:{reserveRun:async()=>{calls.reservations++;available=true;return {run:reservation,watch};},pendingRuns:async()=>available?[{run:reservation,watch,live_flags:{enabled:true,auto_research:true}}]:[],attachResearch:async(id,rid)=>{reservation.research_id=rid;}}});
     await service.start();await service.kick();await service.stop();
     assert.equal(calls.reservations,1);assert.equal(calls.starts.length,1);assert.equal(calls.starts[0].input.idempotency_key,reservation.run_key);assert.equal(calls.published,0);assert.ok(service.runtime().last_cycle_at);
+  });
+
+  it('captures non-enumerable raw bytes after a committed inspection, refreshes missing baselines and isolates archive failures',async t=>{
+    const raw=Buffer.from('SYNTHETIC private source bytes'),order=[],options=[];const make=()=>{const value=inspected();Object.defineProperty(value,'raw_body',{value:raw,enumerable:false});return value;};let hasBaseline=false,throws=true;
+    const archives={list:async()=>({items:hasBaseline?[{sha256:'a'.repeat(64)}]:[]}),record:async(id,value)=>{order.push('archive');assert.equal(value.raw_body,raw);assert.equal(JSON.stringify(value).includes('raw_body'),false);if(throws)throw Error('SYNTHETIC fail');}};
+    const store={pendingRuns:async()=>[],claimSources:async()=>[{...source(1),raw_sha256:'a'.repeat(64)}],recordInspection:async(id,value)=>{order.push('inspection');assert.equal(value.raw_body,undefined);},admitNextDiscovery:async()=>null,reserveRun:async()=>null};
+    const repo={listUnsettled:async()=>[],nextQueued:async()=>null},service=new MaintenanceService(store,repo,{}, {...DEFAULT_MAINTENANCE,enabled:true,auto_research:false},async(url,value)=>{options.push(value);return make();},archives);t.after(()=>service.stop());
+    await service.start();await service.kick();assert.deepEqual(order,['inspection','archive']);assert.equal(options[0].capture_body,true);assert.equal(options[0].etag,null);assert.equal(service.runtime().archive_error,'archive_write_failed');
+    hasBaseline=true;throws=false;order.length=0;await service.kick();assert.equal(options[1].etag,source(1).etag);assert.equal(service.runtime().archive_error,null);await service.stop();
   });
 });

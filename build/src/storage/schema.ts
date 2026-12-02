@@ -5,6 +5,9 @@ import { GEOGRAPHY_CONTENT_SQL } from './geography-content.js';
 import { MAINTENANCE_SQL } from '../maintenance/schema.js';
 import { MAINTENANCE_RELIABILITY_SQL } from '../maintenance/reliability-schema.js';
 import { PUBLIC_SERVICE_RELIABILITY_SQL } from './public-service-schema.js';
+import { DISCOVERY_SQL } from '../maintenance/discovery-schema.js';
+import { ATTACHMENT_MONITOR_SQL } from '../maintenance/attachment-schema.js';
+import {SOURCE_ARCHIVE_SQL}from'../maintenance/archive-schema.js';
 
 export const ADVISORY_NAMESPACE = 1347374169;
 export const MIGRATION_LOCK_KEY = 1;
@@ -91,4 +94,6 @@ export const MIGRATIONS: readonly { version: number; name: string; sql: string }
   { version: 3, name: 'postgres_geography_system_content', sql: GEOGRAPHY_CONTENT_SQL },
   { version: 4, name: 'postgres_policy_maintenance', sql: MAINTENANCE_SQL },
   { version: 5, name: 'postgres_policy_service_reliability', sql: MAINTENANCE_RELIABILITY_SQL + PUBLIC_SERVICE_RELIABILITY_SQL },
+  { version: 6, name: 'postgres_document_discovery', sql: DISCOVERY_SQL + ATTACHMENT_MONITOR_SQL },
+  {version:7,name:'postgres_source_archives',sql:SOURCE_ARCHIVE_SQL},
 ];

@@ -169,8 +169,17 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
           const run=await repository.readGeography(async client=>(await client.query('SELECT run_id,research_id FROM maintenance_runs WHERE run_id=$1 AND owner_user_id=$2',[pathId(recoverPath[1]!,'run_id'),principal.user_id])).rows[0]);
           if(!run?.research_id)throw new AppError('not_found','维护研究不存在。',404);
           await research.recoverCompletedResult(principal,run.research_id);const record=await repository.getResearch(principal.user_id,run.research_id);
-          json(res,200,success(await maintenance.store.completeRun(run.run_id,record)));return;
+          json(res,200,success(await maintenance.store.completeRun(run.run_id,record,maintenance.config.max_pending_reviews)));return;
         }
+        if(path==='/api/admin/maintenance/sources'){method(req,res,['GET']);json(res,200,success({items:url.searchParams.get('archived')==='true'&&maintenance.archives?await maintenance.archives.sources(250):await maintenance.store.listSources(url.searchParams.get('watch_id')?pathId(url.searchParams.get('watch_id')!,'watch_id'):undefined),notice:'最多返回250条来源；只有已检查且有留存的版本才可下载归档，不代表全部原件。'}));return;}
+        const sourceArchive=new RegExp('^/api/admin/maintenance/sources/([^/]+)/archives(?:/([a-f0-9]{64}))?$').exec(path);
+        if(sourceArchive){method(req,res,['GET']);if(!maintenance.archives)throw new AppError('not_ready','私有原件归档未启用。',503);const sourceId=pathId(sourceArchive[1]!,'source_id');if(!sourceArchive[2]){json(res,200,success(await maintenance.archives.list(sourceId,10)));return;}const item=await maintenance.archives.get(sourceId,sourceArchive[2]);res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="source-'+sourceArchive[2]+'.bin"','Content-Length':item.bytes.length,'X-Content-Type-Options':'nosniff','Content-Security-Policy':"sandbox; default-src 'none'",'Cache-Control':'no-store'});res.end(item.bytes);return;}
+        if(path==='/api/admin/maintenance/candidates'){
+          method(req,res,['GET']);const state=url.searchParams.get('status')??'new';if(!['new','admitted','dismissed','all'].includes(state))throw new AppError('invalid_input','候选状态不支持。');
+          json(res,200,success(await maintenance.store.listCandidates({status:state==='all'?undefined:state as 'new'|'admitted'|'dismissed',watch_id:url.searchParams.get('watch_id')?pathId(url.searchParams.get('watch_id')!,'watch_id'):undefined,limit:queryInt(url.searchParams.get('limit'),'limit',50,1,100),offset:queryInt(url.searchParams.get('offset'),'offset',0,0,5000)})));return;
+        }
+        const candidateDecision=new RegExp('^/api/admin/maintenance/candidates/([^/]+)/(admit|dismiss)$').exec(path);
+        if(candidateDecision){method(req,res,['POST']);const input=object(await body(req));fields(input,['note']);const note=string(input.note,'note',2000,true),candidateId=pathId(candidateDecision[1]!,'candidate_id');const result=candidateDecision[2]==='admit'?await maintenance.store.admitCandidate(candidateId,maintenance.config,principal,note):await maintenance.store.dismissCandidate(candidateId,principal,note);json(res,200,success({...result,notice:candidateDecision[2]==='admit'?'已登记逐文档研究主题；仍须来源检查、日预算、原生执行与公开复核，不代表已研究或公开。':'已记录排除理由；未启动模型或改变公开政策。'}));return;}
         if (path==='/api/admin/maintenance/reviews') {
           method(req,res,['GET']); const state=url.searchParams.get('status')??'pending';
           if (!['pending','approved','rejected'].includes(state)) throw new AppError('invalid_input','审核状态不正确。');

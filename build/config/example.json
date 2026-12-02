@@ -61,6 +61,10 @@
     "max_research_per_day": 2,
     "max_pending_reviews": 10,
     "max_discovered_per_watch": 30,
+    "archive_enabled": true,
+    "archive_max_total_bytes": 67108864,
+    "archive_max_versions_per_source": 2,
+    "archive_max_document_bytes": 3145728,
     "research_max_runtime_seconds": 300,
     "refresh_days": 7
   }

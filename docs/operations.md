@@ -32,6 +32,57 @@ native sessions remain JSONL in the separate profile. Back these layers up coher
 is not a transactionally consistent PG backup. Test restores with an independent database/credentials.
 Synthetic fixtures and backup archives are not official policy evidence and must not be published.
 
+## Candidate queue and document children (r4)
+
+Append-only migration6 introduces independent new/admitted/dismissed candidate decisions; migration7
+adds private source archives. Migrations1–5 remain immutable. A source or candidate row is not a policy,
+and archive bytes do not increase policy counts. Review-mode discovery collects only; an admin must
+admit with a nonblank note. Auto mode prepares a child only with research-admission budget available.
+The parent directory does not reserve a directory-wide study. Each child references its parent, keeps
+discovery off, and owns an independent publication series, so adding B does not withdraw policy A.
+
+Only concrete official same-host HTML/PDF paths matching literal topic terms and policy words enter
+the queue; exclude personal lists, statistics and batch subsidy-disbursement notices. New candidates
+use the watch’s discovery_limit (default30, configurable1–100). The legacy
+maintenance.max_discovered_per_watch is only the30-source collection cap; it consumes no candidate
+slots. Admit/dismiss frees new capacity and retains old decisions for deduplication. Discovery mode/terms/limit are optional and default off. Editing these
+settings clears ETag/Last-Modified without advancing next_due or resetting budget. Candidate lists use
+50-row pagination and explicit waiting state. A429 for exhausted daily admission creates no child and
+spends no research budget; reuse the same candidate identity when reconciling retries.
+
+Parent pause immediately blocks child checks and new native starts; already submitted work may settle.
+The single-native/unsettled gate, global pending10 and default2 research admissions/day still apply.
+Result recovery must recheck pending10 before restoring awaiting_review; full capacity returns429 with
+the result retained, no re-prompt and no new debit. See [HTTP contracts](<api.md>).
+
+## Private inspection-source archive (r4)
+
+The worker captures raw200 inspection response bytes into PostgreSQL bytea, private by default and
+without a model, OCR, unzip or source execution. A non-enumerable capture cannot leak through ordinary
+JSON. Writeback requires the exact source URL, last HTTP result, current raw SHA and cleared inspection
+lease to agree. A separate archive_error records archive failure without blocking the main inspection.
+ZIP/DOCX/XLSX maintenance checks validate signatures/hash raw bytes only: attachment_bytes in the
+digest and attachment_text_unavailable as a gap. Native document text extraction is a separate flow;
+PDF and strict pinned TLS behavior remain unchanged.
+
+Default capture is enabled when maintenance inspections run, with64MiB total,2 versions/source and
+3MiB/document. The hard ceilings are256MiB total,10 versions/source and3MiB/document. Both total and
+per-source eviction remove old versions deterministically. If an old hash has no stored bytes, the next
+normal inspection omits conditional validators to get200; it adds no extra fetch/quota debit and resets
+no counters. A304 can reuse only a genuinely saved SHA, never invent a raw version.
+
+In the owner console, **查看私有巡检原件** uses archive metadata then a header-authenticated Blob
+download. Source lists are bounded to250: archived=true selects saved sources, while a watch_id list
+is not exhaustive. Download recomputes SHA and refuses mismatches; response is octet-stream attachment
+with a safe .bin name, nosniff, CSP sandbox and no-store. Never inline original HTML. Public status
+exposes stored_versions/total_bytes/notice only, without private URLs, bytes or objectives.
+
+Back up and independently restore the schema7 bytea rows alongside their source metadata and research
+state. Previous schema5 restore evidence does not prove a v7 restore. The integration owner reports
+schema7 production health200 and archive count0 before the next due inspection; this is no stored-byte
+or download pass. UI download and v7 backup/restore remain separate acceptance checks in
+[release verification](<release-verification.md>).
+
 ## Attachment reading and retained source identity (r3)
 
 The native `read_policy_document` tool runs inside the independently configured official Harness.
@@ -51,7 +102,8 @@ Optional document `final_url`, `source_sha256`, `member_sha256`, `member_path` a
 pass strict validation into private results, public whitelists/history and reports. Keep original and
 final source URLs distinct. Old records are not guessed or backfilled. Hashes identify downloaded or
 selected bytes, not an official authenticity attestation, legal-current status or completeness proof.
-R3 uses the existing structured data storage and **adds no schema migration**; version remains 5.
+Historically, r3 used existing structured data and added no migration; its checkpoint was schema5.
+The r4 candidate/archive changes append migrations6/7 as described above.
 
 ## Saved report download and privacy (r3)
 
@@ -105,6 +157,10 @@ keys, private URLs, research IDs or a site's live settings into the public packa
     "max_research_per_day": 2,
     "max_pending_reviews": 10,
     "max_discovered_per_watch": 30,
+    "archive_enabled": true,
+    "archive_max_total_bytes": 67108864,
+    "archive_max_versions_per_source": 2,
+    "archive_max_document_bytes": 3145728,
     "research_max_runtime_seconds": 300,
     "refresh_days": 7
   }
@@ -136,8 +192,14 @@ behind a queued or unsettled native task; it shares the original **single native
 Unknown/interrupted/cancel-pending native work can therefore hold back maintenance safely. Failed or
 empty output is recorded with a refresh cooldown, not spun into unbounded automatic retries. A same-theme
 new admission also waits at least min(interval_hours,24) hours after its last research; dirty source pages
-do not bypass that cooldown. Reported live UTC 240-check/2-admission day limits remained consumed after
-restart; these observed deployment limits are not the safe 120-check/auto=false package defaults.
+do not bypass that cooldown. The r4 integration owner reports a scoped deployment increase from
+240 to600 source checks/UTC day with the existing240 consumed checks preserved. The latest reported
+verification snapshot is390/600, never-checked0, due0 and18 active source exceptions. The19 retained
+source failures include one retired source; historical exceptions do not pollute current health. Zero backlog is not universal success.
+This is source-network inspection allowance, not model budget. Research stays2/day and pending10.
+The two authorized auto-discovery topics concern Nansha talent/employment/entrepreneurship/subsidies
+and Shenzhen employment/entrepreneurship/training subsidies, each with limit5. This partial two-topic
+scope and its live limits are separate from the safe120-check/auto=false package defaults.
 These admission limits are **not token quotas, fee caps or proof of confirmed native termination**.
 
 ### Reserved-run recovery and retry (r2)

@@ -268,3 +268,83 @@ test('the exact local OpenSSL EPROTO EC-point marker permits one verified retry,
  const result=await inspectSource(SOURCE,opts([{error:local},{}],seen));assert.equal(result.status,200);assert.equal(seen.length,2);assert.equal(seen[1].options.ecdhCurve,'prime256v1');for(const attempt of seen)strictTls(attempt.options);
  for(const message of ['bad ecpoint','write EPROTO error:0A000132:SSL routines:other:bad ecpoint:','ERR_SSL_BAD_ECPOINT']){const calls=[];await assert.rejects(inspectSource(SOURCE,opts([{error:Object.assign(Error(message),{code:'EPROTO'})},{}],calls)),code('NETWORK_ERROR'));assert.equal(calls.length,1);}
 });
+
+// Valid empty ZIP and binary PK fixtures; no archive or Office parser is executed.
+const emptyZip=Buffer.concat([Buffer.from([0x50,0x4b,0x05,0x06]),Buffer.alloc(18)]);
+const attachmentMimes=['application/zip','application/x-zip-compressed',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+const attachmentSpec=(body=emptyZip,mime='application/zip',headers={})=>({chunks:[body],headers:{'content-type':mime,...headers}});
+function rawOnly(value,bytes){
+  assert.equal(value.raw_sha256,sha(bytes));assert.equal(value.content_sha256,null);assert.equal(value.title,null);assert.deepEqual(value.links,[]);assert.equal(value.error_code,null);
+  for(const pattern of [/仅检查/,/未读取正文/,/read_policy_document/,/不判断政策内容或效力/])assert.match(value.text_excerpt,pattern);
+}
+
+test('ZIP and OpenXML MIME accept actual PK bytes as raw evidence only',async()=>{
+  const bodies=[emptyZip,Buffer.from([0x50,0x4b,0x03,0x04,0x14,0,0,0]),Buffer.from([0x50,0x4b,0x07,0x08,0,0,0,0])];
+  for(const mime of attachmentMimes)for(const body of bodies){
+    const seen=[],value=await inspectSource(SOURCE,opts([attachmentSpec(body,mime)],seen));rawOnly(value,body);assert.equal(value.content_type,mime);assert.equal(seen[0].response.destroyed,true);strictTls(seen[0].options);
+    assert.equal(seen[0].options.headers.Cookie,undefined);assert.equal(seen[0].options.headers.Authorization,undefined);
+  }
+  for(const body of [Buffer.alloc(0),Buffer.from([0x50,0x4b,0x03,0x04,0,0,0]),Buffer.from('PK0304-not-binary'),Buffer.from([0x50,0x4b,0x01,0x02,0,0,0,0])])
+    await assert.rejects(inspectSource(SOURCE,opts([attachmentSpec(body)])),e=>safeError(e,'INVALID_ATTACHMENT',null));
+});
+
+test('attachment raw digest is stable for identical bytes and changes for any byte revision',async()=>{
+  const bytes=Buffer.concat([emptyZip,Buffer.from('<main>SYNTHETIC-not-body</main><a href="/next">not-link</a>')]);
+  const a=await inspectSource(SOURCE,opts([attachmentSpec(bytes)])),b=await inspectSource(SOURCE,opts([attachmentSpec(Buffer.from(bytes),'application/x-zip-compressed')]));
+  const revised=Buffer.from(bytes);revised[revised.length-1]^=1;const c=await inspectSource(SOURCE,opts([attachmentSpec(revised)]));
+  rawOnly(a,bytes);rawOnly(b,bytes);rawOnly(c,revised);assert.equal(a.raw_sha256,b.raw_sha256);assert.notEqual(a.raw_sha256,c.raw_sha256);assert.doesNotMatch(a.text_excerpt,/SYNTHETIC-not-body|not-link/);
+  const cached=await inspectSource(SOURCE,opts([{status:304,headers:{etag:'"same"'}}]));assert.equal(cached.raw_sha256,null);assert.equal(cached.content_sha256,null);assert.deepEqual(cached.links,[]);
+});
+
+test('octet-stream permits only final URL pathname ZIP DOCX XLSX suffix',async()=>{
+  for(const path of ['/p.ZIP','/p.docx?download=1','/p.%78lsx'])rawOnly(await inspectSource(new URL(path,SOURCE).href,opts([attachmentSpec(emptyZip,'application/octet-stream')])),emptyZip);
+  for(const path of ['/download?filename=p.zip','/p.zip.exe','/p.zip/','/p.zip;download','/p','/p.docm','/p.xlsm']){
+    const seen=[];await assert.rejects(inspectSource(new URL(path,SOURCE).href,opts([attachmentSpec(emptyZip,'application/octet-stream')],seen)),code('UNSUPPORTED_CONTENT_TYPE'));assert.equal(seen[0].response.destroyed,true);
+  }
+  const redirected=await inspectSource(SOURCE,opts([{status:302,headers:{location:'/p.docx'}},attachmentSpec(emptyZip,'application/octet-stream')]));rawOnly(redirected,emptyZip);assert.equal(redirected.final_url,'https://synthetic.gov.cn/p.docx');
+  await assert.rejects(inspectSource('https://synthetic.gov.cn/p.zip',opts([{status:302,headers:{location:'/download'}},attachmentSpec(emptyZip,'application/octet-stream')])),code('UNSUPPORTED_CONTENT_TYPE'));
+});
+
+test('legacy OLE Office and macro suffixes or MIME cannot become attachment evidence',async()=>{
+  for(const path of ['/p.doc','/p.xls','/p.DOCM','/p.xlsm','/p.%64ocm'])for(const mime of [...attachmentMimes,'text/html']){
+    const seen=[];await assert.rejects(inspectSource(new URL(path,SOURCE).href,opts([attachmentSpec(emptyZip,mime)],seen)),code('UNSUPPORTED_CONTENT_TYPE'));assert.equal(seen[0].response.destroyed,true);
+  }
+  for(const mime of ['application/msword','application/vnd.ms-excel','application/vnd.ms-word.document.macroenabled.12','application/vnd.ms-excel.sheet.macroenabled.12'])await assert.rejects(inspectSource(SOURCE,opts([attachmentSpec(emptyZip,mime)])),code('UNSUPPORTED_CONTENT_TYPE'));
+  const ole=Buffer.concat([Buffer.from('d0cf11e0a1b11ae1','hex'),Buffer.alloc(16)]);
+  for(const mime of [...attachmentMimes,'text/plain'])await assert.rejects(inspectSource(SOURCE,opts([attachmentSpec(ole,mime)])),e=>safeError(e,'UNSUPPORTED_CONTENT_TYPE',null));
+});
+
+test('HTML fake attachments and PK disguised as HTML never become policy body or links',async()=>{
+  const html=Buffer.from('<html><main>fake attachment PK0304</main><a href="/next">bad</a></html>');
+  for(const mime of attachmentMimes)await assert.rejects(inspectSource(SOURCE,opts([attachmentSpec(html,mime)])),code('INVALID_ATTACHMENT'));
+  for(const mime of ['text/html','application/xhtml+xml','text/plain']){
+    await assert.rejects(inspectSource('https://synthetic.gov.cn/p.zip',opts([attachmentSpec(html,mime)])),code('UNSUPPORTED_CONTENT_TYPE'));
+    await assert.rejects(inspectSource(SOURCE,opts([attachmentSpec(Buffer.concat([emptyZip,html]),mime)])),code('UNSUPPORTED_CONTENT_TYPE'));
+  }
+});
+
+test('attachment default 3MiB cap and declared or streamed overruns clean responses',async()=>{
+  for(const spec of [attachmentSpec(emptyZip,'application/zip',{'content-length':String(3*1024*1024+1)}),{headers:{'content-type':'application/zip'},chunks:[emptyZip,Buffer.alloc(3*1024*1024)]}]){
+    const seen=[];await assert.rejects(inspectSource(SOURCE,opts([spec],seen)),code('BODY_TOO_LARGE'));assert.equal(seen[0].response.destroyed,true);
+  }
+  const seen=[];await assert.rejects(inspectSource(SOURCE,opts([attachmentSpec(emptyZip)],seen,{max_bytes:8})),code('BODY_TOO_LARGE'));assert.equal(seen[0].response.destroyed,true);
+  const body=new Readable({read(){}});await assert.rejects(inspectSource(SOURCE,opts([{headers:{'content-type':'application/zip'},stream:body}],[],{timeout_ms:15})),code('TIMEOUT'));assert.equal(body.destroyed,true);
+});
+
+test('attachment encodings stay refused before reading and discovery stays HTML PDF only',async()=>{
+  for(const encoding of ['gzip','br','unknown','identity, gzip',['identity']]){
+    const stream=new Readable({read(){throw Error('Must not read encoded attachment');}});
+    await assert.rejects(inspectSource(SOURCE,opts([{headers:{'content-type':'application/zip','content-encoding':encoding},stream}])),code('UNSUPPORTED_ENCODING'));assert.equal(stream.destroyed,true);
+  }
+  const page='<main>'+['p.zip','p.docx','p.xlsx','p.pdf','p.html'].map(path=>'<a href="/'+path+'">'+path+'</a>').join('')+'</main>';
+  const value=await inspectSource(SOURCE,opts([{body:page}]));assert.deepEqual(value.links.map(x=>x.kind),['pdf','html']);assert.ok(value.links.every(x=>!/[.](zip|docx|xlsx)$/.test(new URL(x.url).pathname)));
+});
+
+test('optional raw-body handoff preserves bytes privately without JSON serialization or 304 fabrication',async()=>{
+ const html='<article>政策原文</article>';const got=await inspectSource(SOURCE,opts([{body:html,headers:{'content-type':'text/html'}}],[],{capture_body:true}));
+ assert.equal(Buffer.isBuffer(got.raw_body),true);assert.equal(got.raw_body.toString('utf8'),html);assert.equal(JSON.stringify(got).includes('raw_body'),false);assert.equal(Object.keys(got).includes('raw_body'),false);
+ const absent=await inspectSource(SOURCE,opts([{body:html,headers:{'content-type':'text/html'}}]));assert.equal(absent.raw_body,undefined);
+ const notModified=await inspectSource(SOURCE,opts([{status:304,headers:{},chunks:[]}],[],{capture_body:true}));assert.equal(notModified.raw_body,undefined);
+});

@@ -211,6 +211,70 @@ Admin writes reject an explicit cross-origin Origin; JSON/body limits above stil
 | POST /api/admin/maintenance/reviews/{review_id}/approve | Owning admin key; explicit confirmation payload below; pending only; returns public_id, version, partial, policy_count |
 | POST /api/admin/maintenance/reviews/{review_id}/reject | Owning admin key; `{"note":"Reason for rejection"}`, note ≤2000; pending only; no public copy |
 
+### Candidate discovery and admission (r4)
+
+A directory observation is a **candidate, not a policy**. Optional watch fields are
+`discovery_mode` (off by default), `discovery_terms` and `discovery_limit`.
+Review mode only collects candidates for explicit admin admission; auto mode may prepare document
+children only while the normal research-admission budget has room. The original reservation debits
+research budget; candidate collection never grants an additional model allowance. The single native
+slot, unsettled-work gate, global pending cap 10 and default 2 maintenance admissions/UTC day remain.
+
+Candidates require an official same-host concrete HTML/PDF path, literal topic terms and policy words.
+Personal lists, statistics and batch subsidy-disbursement notices are excluded. Only `new` candidates
+consume the watch’s independent `discovery_limit` capacity (default30, configurable1–100);
+admit/dismiss releases it while retaining prior decisions for deduplication.
+`maintenance.max_discovered_per_watch` remains the legacy30-source collection cap; source rows do not
+consume candidate slots. Changing discovery configuration clears ETag and
+Last-Modified, without bringing next_due forward or resetting any budget.
+
+| Method and route | Contract |
+| --- | --- |
+| GET /api/admin/maintenance/candidates | Admin; `status=new\|admitted\|dismissed\|all`, optional `watch_id`, `limit`, `offset`; returns `{items,total,limit,offset,next_offset}` |
+| POST /api/admin/maintenance/candidates/{candidate_id}/admit | Admin; `{"note":"Reviewed official document and approved scope"}`; nonblank note required; reuses the same candidate identity for idempotent retry |
+| POST /api/admin/maintenance/candidates/{candidate_id}/dismiss | Admin; `{"note":"Reason for dismissal"}`; nonblank note required; retains decision history |
+
+Admission with no research allowance today returns429, persists no document child and spends no
+research budget. Read state before retrying an uncertain write. The console filters new/admitted/
+dismissed candidates and paginates 50 rows, with a waiting-phase state and a required decision note.
+Each document child references its parent, keeps discovery off and has an independent publication
+series. Pausing the parent immediately gates child checks and new starts; existing submitted work may
+settle. A parent in discovery mode does not reserve research for the whole directory. Publishing new
+policy B does not withdraw independently reviewed policy A.
+
+### Private inspection-source archives (r4)
+
+Append-only migration7 stores bounded raw HTTP200 response bytes in PostgreSQL bytea. Capture is
+private, uses no model, and performs no OCR, decompression or source execution. Raw capture is
+non-enumerable and must never appear through ordinary JSON serialization. Storage follows a completed
+inspection only after exact source URL, last HTTP status, current raw SHA-256 and cleared lease agree;
+archive failure records a separate `archive_error` and cannot fail the primary source inspection.
+
+| Method and route | Contract |
+| --- | --- |
+| GET /api/admin/maintenance/sources?archived=true | Admin; stored archive sources only, at most250; ordinary `watch_id` source listing also returns at most250 and is **not all sources** |
+| GET /api/admin/maintenance/sources/{source_id}/archives | Admin; metadata `{items,notice}`; no raw response body |
+| GET /api/admin/maintenance/sources/{source_id}/archives/{sha256} | Admin; recompute SHA-256 before download and reject a mismatch; attachment only |
+
+Downloads use `application/octet-stream`, a safe `.bin` filename, `nosniff`, CSP `sandbox` and
+`no-store`. The console sends its memory-only Key in a header and downloads via Blob; it never inlines
+original HTML or places a Key in the URL. The public maintenance archive summary is limited to
+`{stored_versions,total_bytes,notice}`: private source URLs, raw byte objects and research objectives
+are excluded. Stored byte/version counts are not policy counts.
+
+Capture defaults: `archive_enabled:true`, `archive_max_total_bytes:67108864`,
+`archive_max_versions_per_source:2`, `archive_max_document_bytes:3145728`. Hard ceilings are
+256MiB total, 3MiB/document and10 versions/source; deterministic oldest-first eviction enforces total
+and per-source limits. When an old hash has no saved original, the next normal budgeted inspection
+omits conditional validators to obtain200, without an extra request debit or quota reset. A304 may
+reuse only an actually saved SHA; it never fabricates archived bytes.
+
+ZIP/DOCX/XLSX inspection validates signatures and hashes raw bytes only; it reports
+`attachment_bytes` in the digest and `attachment_text_unavailable` as a gap. It extracts no attachment
+text. Existing PDF handling and strict pinned TLS remain unchanged; separate native document reading
+retains its own limits. Archive activation/download and restore evidence are tracked separately in
+[release verification](<release-verification.md>).
+
 ### Actual maintenance usage and backlog (r2)
 
 Both public/admin maintenance status return actual PostgreSQL-backed `usage` and `backlog` objects.
@@ -251,6 +315,8 @@ with a mapped native session and persisted completed turn plus subsequent wait-c
 The existing raw result must still pass normal validation; invalid dates/windows remain failed until
 validly resolved. Already-completed research is reused, not rerun. Recovery preserves original material,
 records result_recovered, and settles the maintenance run into its usual review/empty/failure path.
+Before a recovered failed run returns to awaiting_review, the global pending cap is checked again.
+If all10 slots are occupied it returns429, retaining the result without re-prompting or another budget debit.
 It sends **no prompt**, creates no replacement model session and does not approve/publicize a result.
 Missing completion evidence, uncertainty or unrelated failure is not a reason to force recovery.
 
@@ -266,6 +332,9 @@ A full watch payload is:
   "auto_research": false,
   "interval_hours": 24,
   "freshness_days": 7,
+  "discovery_mode": "off",
+  "discovery_terms": [],
+  "discovery_limit": 5,
   "dataset_id": null,
   "area_id": null
 }
@@ -274,8 +343,8 @@ A full watch payload is:
 This is a shape example, **not an approved local-source or production watch**. Name ≤200, region
 ≤200 and objective ≤4000 are required; seeds contain 1–12 credential-free official gov.cn HTTP(S)
 URLs on standard ports. Interval is 1–168 hours (24); freshness 1–90 days (7). A supplied area must
-belong to its dataset; use actual returned identifiers. A theme may retain at most 30 sources;
-removed seeds are retired, not erased. Theme switches cannot override disabled global maintenance
+belong to its dataset; use actual returned identifiers. Existing source limits and the independent
+new-candidate capacity are separate; removed seeds are retired, not erased. Theme switches cannot override disabled global maintenance
 or auto-research configuration. Global config is not changed through these HTTP routes.
 
 An approval request, **only after actual human review**, is:
