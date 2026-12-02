@@ -1,10 +1,11 @@
 import type { Evidence, Policy, PolicyDocument, ResearchResult, ResearchView } from './types.js';
+import type{OperationalReviewState}from'../maintenance/review-declarations.js';
 
 /** Only this public DTO is read; private research input is never a public fallback. */
 export interface PublicPolicyReportData {
   policy: Policy; public_id: string; published_at: string; updated_at: string;
   origin: ResearchResult['origin']; partial: boolean; research_gaps: string[]; review_note: string;
-  public_scope?: string | null; as_of?: string | null; scope_notice?: string;
+  public_scope?: string | null; as_of?: string | null; scope_notice?: string;operational_review?:OperationalReviewState;
   maintenance?: { version?: number; reviewed_at?: string | null; last_source_check_at?: string | null; last_source_change_at?: string | null; freshness?: string; validity?: string; note?: string } | null;
 }
 
@@ -164,6 +165,19 @@ export function renderResearchReport(data: {research: ResearchView; result: Rese
   return report.finish();
 }
 
+function operationalReview(report:Report,state:OperationalReviewState|undefined):void{
+  report.add('\n## 运营复核声明（独立于研究生成时说明）\n\n');
+  if(!state){report.add('本视图未提供运营复核声明记录；不推定人工/AI复核或未审批。\n');return;}
+  report.field('登记状态',state.status);report.field('原审批时间',state.approved_at);report.field('绑定公开版本',state.version===null?null:String(state.version));report.field('公开快照SHA-256',state.snapshot_sha256);
+  const declaration=state.latest;
+  if(!declaration){report.add(state.status==='unmanaged'?'未受管公开副本，复核方式未登记。\n':'尚未登记公开复核方式；未登记不等于未审批，也不推定人工或AI。\n');report.field('声明边界',state.notice);return;}
+  const actor=({human:'运营者自述：人工复核',delegated_ai:'运营者自述：受委托AI复核',unspecified:'运营者自述：方式未说明'})[declaration.actor_kind];
+  report.field('复核类型（自述，非身份认证）',actor);report.field('声明修订',String(declaration.revision));report.field('本次声明时间',declaration.declared_at);
+  report.field('公开复核声明',declaration.statement);report.list('复核限制',declaration.limitations,'未列明，不能推定无限复核。');
+  report.field('前一声明SHA-256',declaration.previous_sha256,'首条声明，无前一声明');report.field('本条声明SHA-256',declaration.declaration_sha256);report.field('声明边界',state.notice);
+  report.add('声明时间不是原审批时间；哈希只绑定公开快照及声明，不认证身份、来源真实性或法律效力。\n');
+}
+
 /** Reads public fields only. Never inspect a private result, objective or arbitrary properties. */
 export function renderPublicPolicyReport(data: PublicPolicyReportData): string {
   const report = new Report();
@@ -171,10 +185,12 @@ export function renderPublicPolicyReport(data: PublicPolicyReportData): string {
   report.field('公开副本ID', data.public_id);
   report.field('发布时间', data.published_at); report.field('副本更新时间', data.updated_at);
   report.add('研究执行状态：公开视图未提供，不从公开记录反推completed或研究成功。\n');
+  report.add('原研究生成时说明作为历史记录保留，不代表当前发布状态或后来复核方式。'+String.fromCharCode(10));
   quality(report, data.partial, data.origin, data.review_note);
   report.field('公开截至口径（as_of，保留原精度）', data.as_of, '公开截至口径未确认；不从私有请求或事项日期补造。');
   report.field('公开研究范围（public_scope）', data.public_scope, '公开研究范围未单独确认；不能推定全面检索。');
   if (data.scope_notice !== undefined) report.field('公开范围说明', data.scope_notice);
+  operationalReview(report,data.operational_review);
   policySection(report, data.policy, 0);
   report.list('研究包缺口（公开视图）', data.research_gaps, '未列明研究包缺口；这不证明覆盖完整。');
   report.add('\n## 维护状态（公开摘要）\n\n');

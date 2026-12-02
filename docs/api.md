@@ -213,6 +213,71 @@ Admin writes reject an explicit cross-origin Origin; JSON/body limits above stil
 | POST /api/admin/maintenance/reviews/{review_id}/approve | Owning admin key; explicit confirmation payload below; pending only; returns public_id, version, partial, policy_count |
 | POST /api/admin/maintenance/reviews/{review_id}/reject | Owning admin key; `{"note":"Reason for rejection"}`, note ≤2000; pending only; no public copy |
 
+### Public operational review declaration ledger (R8)
+
+The `publicReviewDeclaration` ledger is separate from research-time model `review_note`, private admin
+review notes and publication approval. Append-only schema **9** adds
+`maintenance_public_review_declarations` without modifying migrations **1–8**, publication content or
+old version `snapshot_json`. The original model note remains verbatim and is labelled as a historical
+research-generation record; declarations have their own public panel, report section and copy content.
+
+| Method and route | Access and semantics |
+| --- | --- |
+| GET /api/admin/maintenance/publications/{public_id}/review-subject | Current owning admin only; approved, live managed version; inspect the complete original public-safe snapshot and its SHA-256 before declaring |
+| POST /api/admin/maintenance/publications/{public_id}/review-declarations | Current owning admin only; explicit payload below; CAS registration returns **201**, stale revision/hash returns **409**, no write and no automatic resend |
+| GET /api/publications/{public_id}/review-declarations | Existing public-read policy; `limit` **1–50**, default **20**; optional `before_revision > 0`; decreasing revision order |
+
+A declaration submission requires all of:
+
+- `expected_revision`: integer **0–99**, and `expected_snapshot_sha256` from the inspected subject;
+- `actor_kind`: **human / delegated_ai / unspecified**, explicitly selected, never preselected;
+- `statement`: **1–1500** characters, a single paragraph with no newline or control characters;
+- `limitations`: **1–10** entries, each **1–500** characters, single paragraph, no newline/control characters;
+- literal `confirm_public_statement:true`, `privacy_checked:true` and `no_legal_certification:true`.
+
+These confirmations are separate from publication approval and initially unchecked in the console.
+Actor kind is the declarant's self-description, **not authentication of identity or qualifications and
+not official or legal certification**. `declared_at` records the actual registration time independently
+of original `approved_at`; it is never backfilled to suggest earlier review. Public text must not copy
+private admin notes. The Key is sent in the Authorization header, never in URLs or browser storage.
+
+Policy detail, public list and existing MCP `policy_get` expose:
+
+~~~text
+operational_review: {
+  status, public_id, version, approved_at, snapshot_sha256, latest, notice
+}
+latest: {
+  public_id, version, revision, approved_at, declared_at, actor_kind,
+  statement, limitations, snapshot_sha256, previous_sha256, declaration_sha256
+}
+~~~
+
+A legacy managed version with no ledger remains `not_declared` / `latest:null`, never implicitly
+`human`. Unmanaged content has `version:null`. Withdrawal of the current public copy also hides old
+public history and declarations; retained audit records are not deleted or automatically published.
+
+The subject hash is SHA-256 of recursively key-sorted canonical JSON of the **exact stored public-safe
+snapshot**. Do not hash a read-time DTO containing runtime window assessments or rewrite the stored
+snapshot. The declaration body's hash incorporates `previous_sha256`, permitting independent snapshot
+and chain recomputation. Every read verifies the **entire chain**, not just its page/latest row, and
+fails closed on tampering. Each version permits at most **100 declarations**. Drift between current
+live public content and the original snapshot yields `invalid_state` on state, subject and declaration
+paths; a stale CAS returns 409 with no write. Refresh/reconcile before any deliberate new submission.
+No eighth MCP tool, model call, source reread or modification of an earlier declaration is introduced.
+
+### Scheduling safety clarifications (R8)
+
+A persisted `evidence_supplement_started:true` with an explicitly **failed/cancelled** research task
+may be rejected explicitly by the owning admin to release pending-review/run capacity. Approval stays
+refused; the old completed result is not restored and the supplement cannot be retried. Running,
+unknown/interrupted and cancel-pending states remain blocked and keep capacity occupied.
+
+Before applying the **250-row** reservation limit, SQL now filters the required all-seed-health
+predicates. A regression with 250 unhealthy rows ahead of one healthy row proves the 251st eligible
+watch can reserve with exactly **one** admission debit. Budgets, fallback/source gates and freshness
+requirements are not relaxed.
+
 ### Observed attachment context and one-time supplement (r7)
 
 Static inspection extracts `attachment_links` independently of ordinary HTML discovery: up to40

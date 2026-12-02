@@ -83,6 +83,59 @@ schema7 production health200 and archive count0 before the next due inspection; 
 or download pass. UI download and v7 backup/restore remain separate acceptance checks in
 [release verification](<release-verification.md>).
 
+## Public declaration procedure and immutable history (R8)
+
+Current production schema is **9** at the **2026-12-03 Asia/Taipei / 2026-12-02 UTC** deepening
+checkpoint. Only migration 9 and `maintenance_public_review_declarations` are appended; migrations
+**1–8**, existing publications and old version `snapshot_json` stay unchanged. Schema 8 backup evidence
+below is historical: it does **not** establish schema 9 restore or current hosted CI success.
+
+1. Use the existing owner/admin console with its in-memory Key. Only the current owning admin may
+   declare for an approved, live managed public copy. Fetch the `review-subject` route and inspect its
+   **complete original public-safe snapshot**, not a private admin note or a runtime-assessed detail DTO.
+2. Verify policy content, all quotations, scope, limitations, privacy and the subject hash. The original
+   model `review_note` remains verbatim as a research-generation historical record. A later operator
+   declaration has a separate public panel, report section and copy action; it must not overwrite the note.
+3. Explicitly select `human`, `delegated_ai` or `unspecified`; nothing is preselected. These are
+   self-descriptions, not verified identity/qualifications and **not official or legal certification**.
+   Enter a single-paragraph statement and 1–10 bounded limitation paragraphs; do not copy private notes.
+4. Explicitly check all three initially unchecked confirmations: `confirm_public_statement`,
+   `privacy_checked` and `no_legal_certification`. Submit the inspected snapshot SHA-256 and expected
+   revision for CAS. Success is 201. A stale 409 writes nothing: refresh/reconcile, never auto-resend.
+5. Reopen public details, declaration history, report and copy output. Confirm `declared_at` is the
+   actual new time, separate from unchanged `approved_at`. Both existing Nansha 50-quote and Shenzhen
+   21-quote copies received explicit `delegated_ai` revision 1 through owner UI at **2026-12-02 18:03 UTC**.
+   This did not reread all sources or change policies, all **71 quotations**, scope, history or approval dates.
+
+The snapshot hash uses recursive object-key sorting and canonical JSON over exact stored public-safe
+content, excluding runtime window assessments. Declaration SHA-256 includes the previous hash; the
+whole chain is verified on every read and tampering fails closed. Each version has at most 100 entries;
+public pages return decreasing revisions with limit 1–50 (default 20) and optional positive
+`before_revision`. Current-public/snapshot drift rejects state, subject and registration with
+`invalid_state`. Legacy managed versions without a ledger remain `not_declared` / `latest:null`,
+not automatically human-reviewed; unmanaged content has `version:null`. Withdrawal hides older public
+history/declarations while retaining audit data. Backups must include the new ledger and verify its
+snapshot/chain identity on independent restore; until observed, that restore remains pending.
+
+This round adds **zero model work**. Actual UTC-day research usage remains **4**; configuration stays
+**2 research admissions/day**, **600 source checks/day**, **pending 10**. No counters are reset and no
+new public MCP tool, account platform, Docker/WSL, service TLS or Cloudflare exposure is introduced.
+See the [full API bounds](<api.md>) and [current verification gates](<release-verification.md>).
+
+### Supplement terminal rejection and reservation fairness (R8)
+
+When `evidence_supplement_started:true` is durable and the actual research state is explicitly
+**failed/cancelled**, the owning admin can explicitly reject its pending review to release pending/run
+capacity. Approval is still refused, the former completed result is not restored, and no supplement
+retry is enabled. Running, unknown/interrupted or cancel-pending work remains fail closed and occupied;
+requesting cancellation alone is not proof of termination. The historical R7 running-state rule below
+still applies, with this terminal rejection boundary added in R8.
+
+All required all-seed-health predicates now apply in SQL **before LIMIT 250** for research reservation.
+The regression with 250 unhealthy candidates followed by a healthy 251st reserves only the eligible
+watch and debits exactly one admission. This fixes reservation starvation without increasing budgets,
+adding fallback sources, loosening seed freshness or bypassing any source/admission gate.
+
 ## Observed attachment links and one-time supplement (r7)
 
 Native web-fetch Markdown can omit government download anchors kept in raw HTML under a hidden

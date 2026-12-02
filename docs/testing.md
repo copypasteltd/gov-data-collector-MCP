@@ -2,7 +2,34 @@
 
 [Overview](<../README.md>) · [中文入口](<../README.zh-CN.md>) · [Operations](<operations.md>)
 
-## R7 — bounded two-candidate acceptance, 2026-12-02 UTC
+## R8 — declaration-ledger deepening, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+The integration owner's current evidence below supersedes historical totals, without adding them
+together. This is a later operational-declaration pass over two existing approved copies, **not another
+full source-reading or model-research run**. The declarations were registered at **2026-12-02 18:03 UTC**.
+
+| Check | Confirmed evidence / boundary |
+| --- | --- |
+| Application suite | **254 passed**. Ordinary suite total **262** includes **8 PG skips**, which are **not passes**. |
+| Isolated real PostgreSQL | **68 passed**: **8 declarations + 21 maintenance + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. Synthetic regressions do not establish authentic policy conclusions. |
+| Declaration contract | Append-only schema **9** / `maintenance_public_review_declarations`; original migrations **1–8**, publications, old version snapshots and model notes remain unchanged. Legacy no-ledger records are `not_declared` / null, never inferred human review; unmanaged version is null. |
+| Integrity / concurrency | Recursively key-sorted canonical exact stored public-safe snapshot SHA-256, excluding runtime window assessment; declaration hash links previous hash; full-chain verification and tamper fail-closed. Subject/current-public drift rejects `invalid_state`. CAS stale 409 does not write or automatically resend; max 100 declarations/version and bounded decreasing pagination. |
+| Real acceptance | **48 checks, all PASS**: actor initially unselected and confirmations unchecked; owner/admin access and explicit declaration; unchanged old notes/content/snapshots; independent SHA recomputation; stale CAS; public history/panel, reports/copy, all **71 quotations**, desktop/mobile and privacy boundaries. Bounded acceptance is not an exhaustive accessibility or legal review. |
+| Existing two copies | Nansha **50 quotes** and Shenzhen **21 quotes** each have explicit owner-UI `delegated_ai` declaration revision **1**. Actual `declared_at` is separate from unchanged original `approved_at`; policies, scope, history and all quotes stay unchanged. Original private studies stay private. |
+| Supplement terminal rejection | With durable once flag and explicitly **failed/cancelled** research, an explicit owning-admin rejection releases pending/run capacity. Approval stays refused; no old-completed restoration or retry. Unknown/running/interrupted/cancel-pending work retains the gate. |
+| Reservation fairness | All-seed-health SQL predicates apply before **LIMIT 250**. Regression: 250 unhealthy candidates cannot starve the healthy 251st; only one eligible reservation and **one admission debit**, without relaxed budget/source gates. |
+| Runtime / budget | Production schema **9** reported. This pass adds **0 model work**; actual UTC-day usage **4**, configured **2 research/day**, **600 source checks/day**, **pending 10** remain unchanged. |
+| Additional real delivery | **15 further checks passed:** MCP declarations / 71 quotes match public HTTP; complete copy includes revision and both hashes; local multiline rejection sends no POST and retains subject; unmanaged history, logout cleanup and mobile hash wrapping passed. These are separate from the 48 registration checks. |
+| Schema 9 independent restore | **Passed:** 9 migrations, content v9, 11 tasks, 5 public copies, 3 public versions, 1 original private revision/once flag, 2 declarations, and 38 payloads / 2,845,171 bytes matched. Both declaration chains and all payload hashes plus public/version/revision/source manifests matched; routine cap 2/day and recorded UTC 432 checks / 4 admissions matched. |
+| Hosted CI boundary | Observe the workflow on the exact delivered commit; no local result substitutes for hosted green. No new TLS/Cloudflare/Docker/WSL claim. |
+
+Actor `human / delegated_ai / unspecified` is a self-description, not authenticated identity or
+qualifications and **not official or legal certification**. Keep model `review_note` verbatim as the
+historical research-generation note, with declarations in a separate panel/report/copy section.
+The [API](<api.md>) specifies bounds and the [operating procedure](<operations.md>) describes explicit
+registration and no-resend recovery. All sections below retain their historical evidence/test numbers.
+
+## R7 — bounded two-candidate acceptance, 2026-12-02 UTC (historical)
 
 This checkpoint covers exactly two authorized new managed studies, executed through one native slot
 in Nansha→Shenzhen order. PostgreSQL daily research usage increased2→4 with the original2 retained;

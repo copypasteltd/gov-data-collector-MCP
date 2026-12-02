@@ -157,6 +157,27 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 “未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
 
+## 公开运营复核声明（R8）
+
+R8 深化检查点：**2026-12-03 Asia/Taipei / 2026-12-02 UTC**。仅追加 schema **9**，新增
+`maintenance_public_review_declarations` 台账；迁移 **1–8**、现有 publications 和旧版本
+`snapshot_json` 不改。原模型 `review_note` 一字不改，以“研究生成时历史记录”显示，不伪装成
+后来的人工复核。公开运营者声明另有独立 panel、报告段落和复制内容，不复制私有 admin note。
+
+仅当前拥有者 admin 能查看原始 public-safe 快照全文，并对已审批、当前 live public 的受管版本显式登记。
+`human`、`delegated_ai`、`unspecified` 均由声明者自述，**不认证身份或资质，不等于官方或法律审定**。
+界面不预选 actor，三个确认框初始均不勾选。声明实际 `declared_at` 与原 `approved_at` 分开，不倒填。
+
+快照 SHA-256 使用实际存储的 public-safe JSON，递归排序对象 key 后 canonical 序列化，不含运行时窗口
+assessment；声明主体 hash 包含前序 hash，可自行复算。读取验证整条链，篡改时 fail closed。每版本最多
+100 条；CAS 校验预期 revision 和快照 hash，过期返回 409 且不写入、不自动重发。当前 live public 与原快照
+漂移时，state、subject、declare 均以 `invalid_state` 拒绝。历史受管版本无 ledger 时仍为 `not_declared`、
+无 latest，不自动认定 human；非受管内容 `version:null`。撤回当前副本后不再公开旧历史和声明。
+
+既有南沙 **50 条引文**、深圳 **21 条引文**两份副本已由 owner UI 各明确登记 `delegated_ai` revision 1，
+实际声明时间为 **2026-12-02 18:03 UTC**。不是重新读取全部来源；政策、**71 条引文**、历史、scope 和原审批日期
+均不改，旧私有研究仍不公开。MCP 仍为七工具；完整约束见 [API](<docs/api.md>) 与 [运维](<docs/operations.md>)。
+
 ## 已观察附件链接与一次补证（r7）
 
 静态来源巡检独立提取最多40条同官方主机 `attachment_links`（URL、标题与PDF/ZIP/DOCX/XLSX/
@@ -294,6 +315,21 @@ node deploy/guangdong/import_system_content.mjs \
   显式配置的应用维护worker与此分开，随服务停止。
 
 ## 验证与文档导航
+
+**R8 深化检查点（2026-12-03 Asia/Taipei / 2026-12-02 UTC）**：主流程报告 **254 项应用检查通过**，
+以及 **68 项隔离真实 PG 全部通过**，分项为 **8 声明 + 21 维护 + 7 补证 + 7 发现 + 5 归档 + 5 公开服务 +
+15 核心**。普通 suite 共 262 项，其中 **8 项 PostgreSQL skip 不计 pass**，不代替独立真 PG 执行。
+生产当前为 **schema 9**。本轮 **48 项真实验收全部通过**，覆盖 actor 不预选、确认框未勾、历史 note 与快照
+不变、快照/链 hash 独立复算、CAS 409 不写、两份声明历史、全部 **71 条引文**、报告/复制、桌面/移动端和隐私。
+这是有界验收，不是新一轮来源全文研究或法律审定。
+
+本轮 **0 新增模型工作**；实际 UTC 当日研究用量仍为 **4**，配置保持 **2 次研究/日、600 次来源检查/日、
+pending 10**，没有 reset。另有 **15 项 MCP／复制／输入检查通过**，与 48 项登记验收分层记载。
+schema 9 独立恢复已匹配第九版台账、两条声明链、五个公开副本、原私有快照及 38 份原件全部哈希；
+CI 以实际交付提交的工作流结果为准。详见 [发布验证](<docs/release-verification.md>) 和
+[测试边界](<docs/testing.md>)。
+
+### R7 两份研究历史检查点
 
 主流程报告 **240项应用检查、57项隔离真PG**（7补证+18维护+7发现+5归档+5公开服务+15核心）
 通过。此次明确授权恰好新增两份候选研究，单原生顺序南沙后深圳；UTC2026-12-02实耗从2增到4，

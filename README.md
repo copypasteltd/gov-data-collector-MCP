@@ -168,6 +168,35 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## Public operational review declarations (R8)
+
+R8 deepening checkpoint: **2026-12-03 Asia/Taipei / 2026-12-02 UTC**. Append-only schema **9**
+adds the `maintenance_public_review_declarations` ledger; migrations **1–8**, existing publications
+and old version `snapshot_json` remain unchanged. The original model `review_note` is displayed
+verbatim as a historical record from research generation, not rewritten to imply a later human review.
+A separate public panel, report section and copy action show the operator's declaration.
+
+Only the current owning admin can inspect the complete original public-safe snapshot and explicitly
+register a declaration for an approved, live managed publication. The actor is self-described as
+`human`, `delegated_ai` or `unspecified`; this authenticates neither identity nor qualifications
+and is **not official or legal certification**. Actor selection starts empty and all three declaration
+confirmations start unchecked. Private admin notes are never copied into a public declaration.
+
+The snapshot SHA-256 binds recursively key-sorted canonical JSON of the **exact stored public-safe
+snapshot**, excluding runtime window assessments. Each declaration digest includes the previous digest;
+readers can recompute both. Reads verify the entire chain and fail closed on tampering. A version has
+at most 100 declarations; CAS checks the expected revision and snapshot hash. A stale submission returns
+409 with no write: refresh and reconcile, never resend automatically. Drift between current live public
+content and its stored snapshot rejects state/subject/declaration access with `invalid_state`.
+
+Legacy managed versions without a ledger remain `not_declared` with no latest declaration, never
+inferred human review; unmanaged content has `version:null`. Withdrawal hides public history and
+declarations while retaining their private audit records. The two existing Nansha 50-quote and Shenzhen
+21-quote copies each received an explicit owner-UI `delegated_ai` revision 1 at **2026-12-02 18:03 UTC**;
+this is a later `declared_at`, not a backdated `approved_at` or a new source-reading run. Policies,
+all **71 quotations**, history, scope and original approval dates remain unchanged. Seven MCP tools remain.
+See the [API contract](<docs/api.md>) and [operating procedure](<docs/operations.md>).
+
 ## Observed attachment links and one-time evidence supplement (r7)
 
 Static source inspection now retains up to40 same-official-host `attachment_links` (URL, title and
@@ -330,6 +359,24 @@ console is intentionally not a full RBAC platform. See [coverage](<docs/data-cov
   the explicitly configured application maintenance worker is separate and stops with the service.
 
 ## Verification and navigation
+
+At the **R8 deepening checkpoint (2026-12-03 Asia/Taipei / 2026-12-02 UTC)**, the integration owner
+reports **254 application checks passed** and **68 isolated real-PG cases passed**: **8 declarations +
+21 maintenance + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. The ordinary
+262-entry suite includes **8 PostgreSQL skips**, which are not passes and do not replace real-PG execution.
+Production is on **schema 9**. **48 real acceptance checks passed**, covering initially empty actor and
+unchecked confirmations, unchanged historical notes/snapshots, independent snapshot/chain hashes,
+stale CAS 409 with no write, both declaration histories, all **71 quotations**, reports/copy, desktop/mobile
+and privacy. These are bounded reported acceptance results, not new source research or legal certification.
+
+This round used **zero additional model work**; actual UTC-day usage remains **4**, with configuration
+**2 research admissions/day**, **600 source checks/day** and **pending 10** unchanged. An additional
+**15 MCP/copy/input checks passed**, separate from the 48 registration checks. The final schema 9
+independent restore matched content v9, both declaration chains, five public copies, the original
+private revision and all 38 payload hashes. Hosted CI is verified on the exact delivered commit. Details:
+[release verification](<docs/release-verification.md>) and [testing](<docs/testing.md>).
+
+### Historical R7 two-study checkpoint
 
 The integration owner reports **240 application checks** and **57 isolated real-PG cases**
 (7 supplement +18 maintenance +7 discovery +5 archives +5 public-service +15 core). Two explicitly

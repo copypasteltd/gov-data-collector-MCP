@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v8.json
+  data/guangdong/system-content/gd-methods-20261202-v9.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -77,10 +77,15 @@ keeps the same IDs/counts and records safe full-title completion, actual candida
 unread/expired-period boundaries. Older versions are immutable; candidate counts, labels and archived
 bytes never become completed policy research. The [frozen source-repair revision](<../build/data/guangdong/system-content/gd-methods-20261202-v7.json>)
 keeps the same identities and administrative changes, records five actually checked official HTTPS
-repairs and retained originals at that checkpoint. The [current service-acceptance revision](<../build/data/guangdong/system-content/gd-methods-20261202-v8.json>)
+repairs and retained originals at that checkpoint. The [frozen service-acceptance revision](<../build/data/guangdong/system-content/gd-methods-20261202-v8.json>)
 records both real studies, independent71-quote checks, explicit owner-UI publication, working MCP/report
 delivery, preserved private evidence revisions and schema8 restore. Coverage and legal unknowns remain
 explicit; this is a completed bounded service path, not nationwide policy completeness.
+The [current review-trace revision](<../build/data/guangdong/system-content/gd-methods-20261202-v9.json>)
+adds a public-safe operator-declaration ledger bound to immutable public snapshots, separates model
+historical notes from later self-described reviews, and records two tested scheduling fixes. It retains
+all administrative IDs/changes and data gaps: 14 principles, 12 workflow steps, 13 workstreams and 40 issues.
+No new model work or enlarged allowance is implied.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.

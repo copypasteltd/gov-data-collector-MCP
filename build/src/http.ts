@@ -148,12 +148,16 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         if (!maintenance) throw new AppError('not_ready','版本记录不可用。',503);
         json(res,200,success({items:await maintenance.store.publicationHistory(pathId(historyPath[1]!,'public_id'))}));return;
       }
+      const declarationHistory=new RegExp('^/api/publications/([^/]+)/review-declarations$').exec(path);
+      if(declarationHistory){method(req,res,['GET']);if(!config.anonymousPublicRead)requirePrincipal(principalFromRequest(req,config));if(!maintenance?.declarations)throw new AppError('not_ready','公开复核声明记录不可用。',503);json(res,200,success(await maintenance.declarations.publicHistory(pathId(declarationHistory[1]!,'public_id'),{limit:queryInt(url.searchParams.get('limit'),'limit',20,1,50),...(url.searchParams.has('before_revision')?{before_revision:queryInt(url.searchParams.get('before_revision'),'before_revision',1,1,101)}:{})})));return;}
       if (path.startsWith('/api/admin/maintenance')) {
         if (!maintenance) throw new AppError('not_ready','持续维护尚未配置。',503);
         const principal=maintenance.requireAdmin(principalFromRequest(req,config));
         if (!['GET','HEAD'].includes(req.method??'')) {
           const origin=req.headers.origin; if (origin && origin!==urlOrigin(req,config)) throw new AppError('not_found','管理写操作不接受跨来源请求。',403);
         }
+        const declarationPath=new RegExp('^/api/admin/maintenance/publications/([^/]+)/(review-subject|review-declarations)$').exec(path);
+        if(declarationPath){if(!maintenance.declarations)throw new AppError('not_ready','公开复核声明尚未配置。',503);const publicId=pathId(declarationPath[1]!,'public_id');if(declarationPath[2]==='review-subject'){method(req,res,['GET']);json(res,200,success(await maintenance.declarations.subject(principal,publicId)));return;}method(req,res,['POST']);const input=object(await body(req));fields(input,['expected_revision','expected_snapshot_sha256','actor_kind','statement','limitations','confirm_public_statement','privacy_checked','no_legal_certification']);json(res,201,success(await maintenance.declarations.declare(principal,publicId,input)));return;}
         if (path==='/api/admin/maintenance') {method(req,res,['GET']);json(res,200,success(await maintenance.adminStatus(principal)));return;}
         if (path==='/api/admin/maintenance/watches') {
           method(req,res,['GET','POST']);json(res,200,success(req.method==='GET'?{items:await maintenance.store.listWatches()}:await maintenance.saveWatch(principal,await body(req))));return;

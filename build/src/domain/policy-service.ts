@@ -5,6 +5,7 @@ import {renderPublicPolicyReport} from './report.js';
 import type { Evidence, Page, Policy, PolicyListItem, PolicyQuery, Principal, Publication } from './types.js';
 import type { Repository } from '../storage/repository.js';
 import type { MaintenanceRepository } from '../maintenance/repository.js';
+import type {PublicReviewDeclarationStore}from'../maintenance/review-declarations.js';
 export function policySummary(policy: Policy, origin: 'real' | 'demo', publicId?: string): PolicyListItem {
   return { policy_id: policy.policy_id, ...(publicId ? { public_id: publicId } : {}), title: policy.title, region: policy.region, topics: policy.topics, summary: policy.summary, window: policy.window, as_of: policy.as_of, checked_at: policy.checked_at, source_count: new Set(policy.documents.map(d => d.source_url).filter(Boolean)).size, gap_count: policy.gaps.length, origin };
 }
@@ -20,7 +21,7 @@ function withTopLevelEvidence(policy: Policy, evidence: Evidence[]): Policy {
   return { ...policy, evidence: [...combined.values()] };
 }
 export class PolicyService {
-  constructor(private readonly repository: Repository, private readonly maintenance?: MaintenanceRepository, private readonly clock:()=>Date=()=>new Date()) {}
+  constructor(private readonly repository: Repository, private readonly maintenance?: MaintenanceRepository, private readonly clock:()=>Date=()=>new Date(),private readonly declarations?:PublicReviewDeclarationStore) {}
   async search(principal: Principal | null, input: unknown): Promise<Page<PolicyListItem>> {
     const q = policyQuery(input);
     if (q.collection !== 'research') { const page = await this.repository.searchPublic(q); return this.withMaintenance(page); }
@@ -55,13 +56,16 @@ export class PolicyService {
   }
   async publicReport(publicId:string,policyId:string){return{format:'markdown',report:renderPublicPolicyReport(await this.publicDetail(publicId,policyId))};}
   private async withMaintenance<T extends {items:PolicyListItem[]}>(page:T):Promise<T> {
-    if (!this.maintenance) return page;
-    const statuses = await this.maintenance.publicationStatus([...new Set(page.items.map(item=>item.public_id).filter((value):value is string=>!!value))]);
-    return {...page,items:page.items.map(item=>({...item,maintenance:item.public_id?statuses[item.public_id]??null:null}))};
+    if (!this.maintenance&&!this.declarations) return page;
+    const ids=[...new Set(page.items.map(item=>item.public_id).filter((value):value is string=>!!value))];
+    const declarations=this.declarations?await this.declarations.states(ids):null;
+    const statuses = this.maintenance?await this.maintenance.publicationStatus([...new Set(page.items.map(item=>item.public_id).filter((value):value is string=>!!value))]):{};
+    return {...page,items:page.items.map(item=>({...item,maintenance:item.public_id?statuses[item.public_id]??null:null,...(declarations&&item.public_id?{operational_review:declarations[item.public_id]}:{})}))};
   }
   private async publicView(publication: Publication, policy: Policy) {
     const maintenance = this.maintenance ? (await this.maintenance.publicationStatus([publication.public_id]))[publication.public_id]??null : null;
-    return {public_scope:publication.public_scope??null,as_of:publication.as_of??null,scope_notice:publication.public_scope?'公开范围经拥有者确认；未覆盖部分不作穷尽声明。':'该副本未单独确认公开研究范围；不能据此推定已全面检索。',maintenance, public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, research_gaps: publication.gaps, review_note: publication.review_note, policy: {...withTopLevelEvidence(policy, publication.evidence),window:deriveWindow(policy.window,this.clock())} };
+    const operational_review=this.declarations?await this.declarations.state(publication.public_id):undefined;
+    return {...(operational_review?{operational_review}:{}),public_scope:publication.public_scope??null,as_of:publication.as_of??null,scope_notice:publication.public_scope?'公开范围经拥有者确认；未覆盖部分不作穷尽声明。':'该副本未单独确认公开研究范围；不能据此推定已全面检索。',maintenance, public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, research_gaps: publication.gaps, review_note: publication.review_note, policy: {...withTopLevelEvidence(policy, publication.evidence),window:deriveWindow(policy.window,this.clock())} };
   }
   async publish(principal: Principal, researchId: string, title?: string, publicContext?:{public_scope?:unknown;as_of?:unknown}) {
     const context=publicContext?{...(publicContext.public_scope!==undefined?{public_scope:publicContext.public_scope===null?null:sourceText(publicContext.public_scope,'public_scope',20000,true)}:{}),...(publicContext.as_of!==undefined?{as_of:dateValue(publicContext.as_of,'as_of')}:{})}:undefined;

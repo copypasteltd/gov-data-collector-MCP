@@ -189,6 +189,25 @@ describe('Maintenance / isolated opt-in REAL PostgreSQL',{concurrency:false,skip
     assert.equal(await store.reserveRun(await config()),null);await inspect(w);const reserved=await store.reserveRun(await config());assert.equal(reserved?.watch.watch_id,w.watch_id);
   });
 
+  it('reserves the healthy 251st watch past 250 older unhealthy seeds with one UTC research debit',async t=>{
+    const healthy=await watch(t,'healthy-251'),older=Array.from({length:250},()=>randomUUID());
+    for(const id of older)watchIds.add(id);
+    t.after(()=>sql.query('UPDATE maintenance_watches SET enabled=FALSE WHERE watch_id=ANY($1::text[])',[older]));
+    // Bulk synthetic SQL fixtures, all tracked by exact owned IDs; no inspection/network/model work.
+    await sql.query("INSERT INTO maintenance_watches(watch_id,name,region,objective,seed_urls,enabled,auto_research,interval_hours,freshness_days,created_at) SELECT id,$2||'-unhealthy-'||n::text,'SYNTHETIC',$2||' PRIVATE objective',jsonb_build_array($3||id),TRUE,TRUE,24,7,now()-interval '1 day'+n*interval '1 second' FROM unnest($1::text[]) WITH ORDINALITY fixture(id,n)",[older,prefix,url]);
+    await sql.query("INSERT INTO maintenance_sources(source_id,watch_id,url,kind,enabled,content_sha256,error_code,last_http_status,last_checked_at) SELECT id||'-seed',id,$3||id,'seed',TRUE,CASE WHEN n%8=0 THEN NULL ELSE $2 END,CASE WHEN n%8=1 THEN 'http_error' ELSE NULL END,CASE WHEN n%8=2 THEN NULL WHEN n%8=3 THEN 199 WHEN n%8=4 THEN 300 ELSE 200 END,CASE WHEN n%8=5 THEN NULL WHEN n%8=6 THEN now()-interval '8 days' ELSE now() END FROM unnest($1::text[]) WITH ORDINALITY fixture(id,n)",[older,hash('b'),url]);
+    // The eighth group has no enabled seed, despite an otherwise healthy row.
+    await sql.query('UPDATE maintenance_sources SET enabled=FALSE WHERE watch_id=ANY($1::text[])',[older.filter((_,i)=>(i+1)%8===7)]);
+    await sql.query("UPDATE maintenance_sources SET content_sha256=$2,last_http_status=304,last_checked_at=now(),error_code=NULL WHERE watch_id=$1",[healthy.watch_id,hash('b')]);
+    const ordered=(await sql.query('SELECT watch_id FROM maintenance_watches WHERE watch_id=ANY($1::text[]) ORDER BY last_research_at NULLS FIRST,created_at,watch_id',[[...older,healthy.watch_id]])).rows;
+    assert.equal(ordered.length,251);assert.equal(ordered[250].watch_id,healthy.watch_id);
+    const before=await daily(),cfg=await config({max_research_per_day:before.research+1}),reserved=await store.reserveRun(cfg);
+    assert.equal(reserved?.watch.watch_id,healthy.watch_id);assert.equal(reserved.sources.length,1);assert.equal(reserved.sources[0].last_http_status,304);
+    const after=await daily();assert.equal(after.day,before.day);assert.equal(after.checks,before.checks);assert.equal(after.research,before.research+1);
+    assert.equal(Number((await one('SELECT count(*) n FROM maintenance_runs WHERE watch_id=ANY($1::text[])',[older])).n),0);
+    assert.equal(await store.reserveRun(cfg),null);assert.deepEqual(await daily(),after);
+  });
+
   it('persists exponential submission backoff and pinned limits across restart without another UTC debit',async t=>{
     const w=await watch(t,'retry-accounting');await inspect(w);const cfg=await config({research_max_runtime_seconds:60,research_max_turns:2}),d=await daily();
     const reserved=await store.reserveRun(cfg);assert.equal(reserved.watch.watch_id,w.watch_id);const pinned=reserved.run.run_input;
@@ -240,6 +259,42 @@ describe('Maintenance / isolated opt-in REAL PostgreSQL',{concurrency:false,skip
     await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_input'));assert.equal((await store.getReview(p.review.review_id)).status,'pending');
     const approved=await store.approveReview(p.review.review_id,{...approval,acknowledge_source_change:true},principal);assert.equal(approved.version,1);assert.equal(approved.publication.public_scope,p.payload.scope);assert.equal(approved.publication.as_of,p.payload.as_of);const history=await store.publicationHistory(approved.publication.public_id);assert.equal(history[0].publication.public_scope,p.payload.scope);noPrivate(history,[p.payload.summary,p.w.objective]);
     assert.equal(Number((await one('SELECT count(*) n FROM geo_policy_links WHERE public_id=$1 AND area_id=$2',[approved.publication.public_id,p.w.area_id])).n),1);await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_state'));
+  });
+
+  for(const terminal of ['failed','cancelled']) it('explicitly rejects a '+terminal+' supplement without restoring or publishing its old result',async t=>{
+    const first=await pending(t,'supplement-'+terminal),published=await store.approveReview(first.review.review_id,approval,principal);
+    const oldPrivate=await one('SELECT * FROM research WHERE research_id=$1',[first.r.research_id]);
+    const oldPublication=await one('SELECT * FROM publications WHERE public_id=$1',[published.publication.public_id]);
+    const oldVersions=(await sql.query('SELECT * FROM maintenance_publication_versions WHERE watch_id=$1 ORDER BY version',[first.w.watch_id])).rows;
+    await inspect(first.w,{content_sha256:hash('c')});
+    await sql.query("UPDATE maintenance_watches SET last_research_at=now()-interval '25 hours' WHERE watch_id=$1",[first.w.watch_id]);
+    const p=await pending(t,'supplement-next-'+terminal,first.w),frozen=structuredClone(p.review),before=await daily();
+    const unresolved=async()=>Number((await one("SELECT count(*) n FROM maintenance_runs WHERE status IN ('reserved','submitted','awaiting_review')")).n),capacity=await unresolved();
+    // Synthetic SQL state only: never call the supplement/model/harness service.
+    await sql.query('UPDATE research SET status=$2,stage=$2,result_json=NULL,evidence_supplement_started=FALSE WHERE research_id=$1',[p.r.research_id,terminal]);
+    await assert.rejects(()=>store.rejectReview(p.review.review_id,'Not a marked supplement',principal),codeIs('invalid_state'));
+    await sql.query('UPDATE research SET evidence_supplement_started=TRUE WHERE research_id=$1',[p.r.research_id]);
+    for(const state of ['queued','starting','running','needs_input','interrupted','cancel_pending']){
+      await sql.query('UPDATE research SET status=$2,stage=$2 WHERE research_id=$1',[p.r.research_id,state]);
+      await assert.rejects(()=>store.rejectReview(p.review.review_id,'Still unresolved '+state,principal),codeIs('invalid_state'));
+      assert.equal(await unresolved(),capacity);assert.deepEqual(await store.getReview(p.review.review_id),frozen);assert.deepEqual(await daily(),before);
+    }
+    await sql.query('UPDATE research SET status=$2,stage=$2 WHERE research_id=$1',[p.r.research_id,terminal]);
+    await assert.rejects(()=>store.rejectReview(p.review.review_id,'Unauthorized',{...principal,admin:false}),codeIs('not_found'));
+    await assert.rejects(()=>store.rejectReview(p.review.review_id,'Wrong owner',{user_id:prefix+'-stranger',admin:true}),codeIs('not_found'));
+    await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_state'));
+    const reason='SYNTHETIC explicit '+terminal+' supplement rejection',rejected=await store.rejectReview(p.review.review_id,reason,principal);
+    assert.equal(rejected.status,'rejected');assert.equal(rejected.review_note,reason);assert.equal(rejected.result_sha256,frozen.result_sha256);assert.deepEqual(rejected.result,frozen.result);
+    assert.equal((await one('SELECT status FROM maintenance_runs WHERE run_id=$1',[p.run.run_id])).status,'dismissed');assert.equal(await unresolved(),capacity-1);assert.deepEqual(await daily(),before);
+    const actual=await one('SELECT status,result_json,evidence_supplement_started FROM research WHERE research_id=$1',[p.r.research_id]);assert.deepEqual(actual,{status:terminal,result_json:null,evidence_supplement_started:true});
+    assert.equal(await one('SELECT public_id FROM publications WHERE research_id=$1',[p.r.research_id]),undefined);
+    assert.equal((await storedWatch(p.w)).current_public_id,published.publication.public_id);
+    assert.deepEqual(await one('SELECT * FROM research WHERE research_id=$1',[first.r.research_id]),oldPrivate);
+    assert.deepEqual(await one('SELECT * FROM publications WHERE public_id=$1',[published.publication.public_id]),oldPublication);
+    assert.deepEqual((await sql.query('SELECT * FROM maintenance_publication_versions WHERE watch_id=$1 ORDER BY version',[p.w.watch_id])).rows,oldVersions);
+    const audit=await one("SELECT actor,detail_json FROM maintenance_audit_events WHERE review_id=$1 AND action='review_rejected'",[p.review.review_id]);assert.equal(audit.actor,owner);assert.equal(audit.detail_json.reason,reason);
+    await assert.rejects(()=>store.rejectReview(p.review.review_id,reason,principal),codeIs('invalid_state'));assert.equal(await unresolved(),capacity-1);
+    assert.equal(await store.reserveRun(await config()),null);assert.deepEqual(await daily(),before);
   });
 
   it('publishes immutable versions, rolls back replacement atomically and supersedes only this managed watch',async t=>{

@@ -254,7 +254,8 @@ export class MaintenanceRepository {
       const day=await this.daily(c); if (day.research>=cap(config.max_research_per_day,10000)) return null;
       const unresolved=Number((await one(c,"SELECT count(*) n FROM maintenance_runs WHERE status IN ('reserved','submitted','awaiting_review')"))!.n);
       if (unresolved>=cap(config.max_pending_reviews,250)) return null;
-      const candidates=await rows(c,"SELECT w.*,floor(extract(epoch FROM now())/($1::int*86400))::bigint AS refresh_window FROM maintenance_watches w WHERE enabled AND auto_research AND w.discovery_mode='off' AND "+PARENT_GATE+" AND (last_research_at IS NULL OR last_research_at<=now()-LEAST(interval_hours,24)*interval '1 hour') AND (dirty OR last_research_at IS NULL OR last_research_at<=now()-$1::int*interval '1 day') AND NOT EXISTS(SELECT 1 FROM maintenance_runs r WHERE r.watch_id=w.watch_id AND r.status IN ('reserved','submitted','awaiting_review')) ORDER BY last_research_at NULLS FIRST,created_at,watch_id LIMIT $2 FOR UPDATE",[Math.max(1,cap(config.refresh_days,365)),250]);
+      // Filter necessary seed health before the bounded candidate page; the loop still validates the full basis.
+      const candidates=await rows(c,"SELECT w.*,floor(extract(epoch FROM now())/($1::int*86400))::bigint AS refresh_window FROM maintenance_watches w WHERE enabled AND auto_research AND w.discovery_mode='off' AND "+PARENT_GATE+" AND (last_research_at IS NULL OR last_research_at<=now()-LEAST(interval_hours,24)*interval '1 hour') AND (dirty OR last_research_at IS NULL OR last_research_at<=now()-$1::int*interval '1 day') AND EXISTS(SELECT 1 FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND s.enabled AND s.kind='seed') AND NOT EXISTS(SELECT 1 FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND s.enabled AND s.kind='seed' AND (s.content_sha256 IS NULL OR s.error_code IS NOT NULL OR s.last_http_status IS NULL OR NOT(s.last_http_status BETWEEN 200 AND 299 OR s.last_http_status=304) OR s.last_checked_at IS NULL OR s.last_checked_at<now()-w.freshness_days*interval '1 day')) AND NOT EXISTS(SELECT 1 FROM maintenance_runs r WHERE r.watch_id=w.watch_id AND r.status IN ('reserved','submitted','awaiting_review')) ORDER BY last_research_at NULLS FIRST,created_at,watch_id LIMIT $2 FOR UPDATE",[Math.max(1,cap(config.refresh_days,365)),250]);
       for (const w of candidates) {
         const sourceRows=await rows(c,"SELECT *,COALESCE(last_checked_at>=now()-$3::int*interval '1 day',FALSE) baseline_fresh FROM maintenance_sources WHERE watch_id=$1 AND enabled ORDER BY source_id LIMIT $2",[w.watch_id,MAX_SOURCES,w.freshness_days]);
         const sources=sourceRows.map(source),fresh=new Set(sourceRows.filter(s=>s.baseline_fresh).map(s=>s.source_id));
@@ -393,10 +394,14 @@ export class MaintenanceRepository {
       if (v.status!=='pending') throw new AppError('invalid_state','仅待审结果可以拒绝。');
       const r=required(await one(c,'SELECT * FROM maintenance_runs WHERE run_id=$1 FOR UPDATE',[v.run_id]));
       if (r.owner_user_id!==principal.user_id) throw new AppError('not_found','只能审核维护账户自己的研究。',403);
-      const actual=await one(c,'SELECT status FROM research WHERE research_id=$1 FOR UPDATE',[v.research_id]);if(actual?.status!=='completed')throw new AppError('invalid_state','原研究补证或执行尚未终结，暂不改变待审决定。');
-      const updated=required(await one(c,"UPDATE maintenance_reviews SET status='rejected',reviewed_at=now(),review_note=$2 WHERE review_id=$1 RETURNING *",[reviewId,note.slice(0,2000)]));
+      const actual=await one(c,'SELECT status,evidence_supplement_started FROM research WHERE research_id=$1 AND user_id=$2 FOR UPDATE',[v.research_id,r.owner_user_id]);
+      // Only explicit owner/admin rejection can settle a terminal supplement; approval stays digest-bound.
+      const terminalSupplement=actual?.evidence_supplement_started===true&&['failed','cancelled'].includes(actual.status);
+      if(r.status!=='awaiting_review'||r.research_id!==v.research_id||r.watch_id!==v.watch_id||!(actual?.status==='completed'||terminalSupplement)) throw new AppError('invalid_state','原研究补证或执行尚未终结，暂不改变待审决定。');
+      const reason=note.slice(0,2000);
+      const updated=required(await one(c,"UPDATE maintenance_reviews SET status='rejected',reviewed_at=now(),review_note=$2 WHERE review_id=$1 RETURNING *",[reviewId,reason]));
       await c.query("UPDATE maintenance_runs SET status='dismissed',updated_at=now() WHERE run_id=$1",[v.run_id]);
-      await this.audit(c,'review_rejected',v.watch_id,{},principal.user_id,v.run_id,reviewId); return review(updated);
+      await this.audit(c,'review_rejected',v.watch_id,{reason},principal.user_id,v.run_id,reviewId); return review(updated);
     });
   }
   private async statusStats(c:PoolClient,config:MaintenanceConfig):Promise<Record<string,unknown>> {

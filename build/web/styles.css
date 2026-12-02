@@ -607,6 +607,22 @@ summary { min-height: 44px; padding: 9px 0; cursor: pointer; color: var(--teal-s
   #review-detail { scroll-margin-top: 20px; }
 }
 
+.declaration-panel { min-width: 0; overflow-wrap: anywhere; }
+.declaration-panel .metadata-list { grid-template-columns: minmax(115px, auto) minmax(0, 1fr); }
+.declaration-panel .metadata-list dd, .declaration-panel .field, .declaration-snapshot { min-width: 0; }
+.declaration-hash { display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: break-word; font-size: 12px; }
+.declaration-entry { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.declaration-entry h4 { margin: 14px 0 6px; }
+.declaration-panel .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.declaration-panel summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--teal-strong); font-weight: 700; }
+#owner-declaration > form { align-items: end; margin: 18px 0; }
+#owner-declaration > form .field { flex: 1 1 240px; }
+@media (max-width: 620px) {
+  .declaration-panel .metadata-list { grid-template-columns: minmax(0, 1fr); }
+  .declaration-panel .button { width: 100%; white-space: normal; }
+  #owner-declaration > form .field { flex-basis: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }

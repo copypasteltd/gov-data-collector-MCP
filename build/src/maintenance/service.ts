@@ -8,6 +8,7 @@ import { inspectSource } from './fetcher.js';
 import { maintenanceRunInput } from './types.js';
 import {validateDiscoverySettings} from './discovery.js';
 import {ArchiveStore,DEFAULT_ARCHIVE_CONFIG,type ArchiveConfig} from './archive.js';
+import type{PublicReviewDeclarationStore}from'./review-declarations.js';
 import type { MaintenanceConfig, InspectionResult, WatchInput, PendingMaintenanceRun, MaintenanceError, SubmissionError } from './types.js';
 const terminal=new Set(['completed','failed','cancelled']);
 export function officialSourceUrl(value:unknown):string {
@@ -18,7 +19,7 @@ export function officialSourceUrl(value:unknown):string {
 export class MaintenanceService {
   private timer:ReturnType<typeof setTimeout>|undefined;private cycle:Promise<void>|null=null;private stopped=true;private lastError:MaintenanceError|null=null;private lastCycle:string|null=null;private nextCycle:string|null=null;private archiveError:string|null=null;
   readonly principal:Principal;
-  constructor(readonly store:MaintenanceRepository,private readonly repository:Repository,private readonly research:ResearchService,readonly config:MaintenanceConfig,private readonly inspect:(url:string,options?:any)=>Promise<InspectionResult>=inspectSource,readonly archives?:ArchiveStore){this.principal={user_id:config.owner_user_id,admin:true};}
+  constructor(readonly store:MaintenanceRepository,private readonly repository:Repository,private readonly research:ResearchService,readonly config:MaintenanceConfig,private readonly inspect:(url:string,options?:any)=>Promise<InspectionResult>=inspectSource,readonly archives?:ArchiveStore,readonly declarations?:PublicReviewDeclarationStore){this.principal={user_id:config.owner_user_id,admin:true};}
   async start(){this.stopped=false;this.schedule(1000);}
   private schedule(delay=this.config.poll_interval_ms){if(this.stopped)return;if(this.timer)clearTimeout(this.timer);this.nextCycle=new Date(Date.now()+delay).toISOString();this.timer=setTimeout(()=>{this.timer=undefined;this.nextCycle=null;void this.kick().finally(()=>this.schedule());},delay);this.timer.unref();}
   kick():Promise<void>{if(this.stopped)return Promise.resolve();if(!this.cycle)this.cycle=this.tick().finally(()=>{this.cycle=null;});return this.cycle;}

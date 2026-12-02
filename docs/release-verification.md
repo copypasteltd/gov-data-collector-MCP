@@ -1,6 +1,31 @@
 # Repository publication verification / 仓库发布验证
 
-## R7 — two-document acceptance checkpoint, 2026-12-02 UTC
+## R8 — declaration-ledger deepening, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+This checkpoint reports the integration owner's observed facts for the existing two approved public
+copies; it is not another complete source-reading run. Both owner-UI declarations were recorded at
+**2026-12-02 18:03 UTC**, independently of the original approval timestamps.
+
+| Gate | Confirmed result / outstanding work |
+| --- | --- |
+| Application / real PG | **254 application checks passed; 68 real-PG cases passed**: **8 declarations + 21 maintenance + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. The ordinary **262** entries include **8 PG skips**, not passes. Historical totals below are not added. |
+| Production / immutable migration | Current deployed schema **9**. Only `maintenance_public_review_declarations` is appended; migrations **1–8**, publication content and old version `snapshot_json` remain unchanged. |
+| Public declaration separation | Model `review_note` remains verbatim and labelled as a research-generation historical record. A separate operator panel/report/copy shows self-described `human / delegated_ai / unspecified`, not verified identity/qualifications or official/legal certification; no private admin note is copied. |
+| Subject / chain / CAS | Exact stored public-safe canonical JSON with recursively sorted keys, no runtime window assessment, independently recomputable snapshot and previous-linked declaration hashes, full-chain tamper fail-closed, max 100/version. Current-public drift is `invalid_state`; stale CAS 409 writes nothing and is never automatically resent. |
+| Real owner / public acceptance | **48 checks, all PASS**: actor unselected/confirmations unchecked; explicit owner-UI declarations; historical text unchanged; SHA recomputation; CAS 409; public histories/panels, reports/copy, all **71 quotations**, desktop/mobile and privacy. This is bounded acceptance, not exhaustive legal/source/accessibility certification. |
+| Two existing declarations | Nansha **50-quote** and Shenzhen **21-quote** copies each explicitly received `delegated_ai` revision **1**. New `declared_at` does not backdate `approved_at`; policies, history, scope, approval dates and private originals remain unchanged. |
+| Scheduling safety | Explicit terminal failed/cancelled supplement rejection releases capacity only for the owning admin; approval remains blocked, no old-completed restoration/retry, uncertain/running states retained. All-seed-health SQL filtering before LIMIT 250 prevents a healthy 251st watch from starvation and debits only one reservation. |
+| Research / capacity | **0 new model work** this round. Actual UTC-day research usage stays **4**, configuration **2 research admissions/day**, **600 source checks/day**, **pending 10**; no reset or enlarged allowance. |
+| Schema 9 backup / restore | **PASS:** independent restore matched 9 migrations, active content v9, 11 research tasks, 5 public copies, 3 public versions, 1 private original revision/once flag, 2 public declarations and 38 originals / 2,845,171 bytes. All public/version/revision/declaration/source manifests, both snapshot/declaration chains and every payload SHA matched. UTC accounting 432 checks / 4 research admissions and routine research cap 2/day matched. |
+| Final MCP / copy / input | **15 additional checks passed:** seven MCP tools remain; both `policy_get` declarations and all 71 quotations match public HTTP; complete copy includes revision and hashes; invalid multiline statement sends no POST; logout clears subject; unmanaged copies have no invalid history button; mobile hashes wrap and no browser error occurred. |
+| Hosted CI | Consult the workflow for the exact delivered commit; local passing evidence is not a hosted-CI substitute. |
+
+Older managed versions without declarations remain `not_declared` / `latest:null`, never automatic
+human review; unmanaged content has `version:null`. Withdrawal hides public old history and declarations.
+This pass does not deploy Docker/WSL, service TLS or Cloudflare. See [testing](<testing.md>),
+[API](<api.md>) and [operations](<operations.md>) for exact bounds. The sections below are historical.
+
+## R7 — two-document acceptance checkpoint, 2026-12-02 UTC (historical)
 
 The authorized increment is exactly two new managed candidate studies, Nansha then Shenzhen in one
 native slot. Actual daily admissions increased2→4 without resetting the original2. The configured

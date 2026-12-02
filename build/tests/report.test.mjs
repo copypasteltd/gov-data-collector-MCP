@@ -181,3 +181,13 @@ test('output limit applies to UTF-8 bytes including escaping amplification', () 
   assert.throws(() => renderResearchReport(fixture({ summary: '<'.repeat(3 * 1024 * 1024) })), { name: 'RangeError' });
   assert.throws(() => renderResearchReport(fixture({ summary: '汉'.repeat(4 * 1024 * 1024) })), { name: 'RangeError' });
 });
+
+test('public operator declarations are separate from untouched historical model notes and private admin fields',()=>{
+ const declaration={public_id:'public1',version:1,revision:2,approved_at:'2026-12-01T00:00:00.000Z',declared_at:'2026-12-03T00:00:00.000Z',actor_kind:'delegated_ai',statement:'公开方法<script>不执行</script>',limitations:['未核后续变化','不是人工法律审定'],snapshot_sha256:'a'.repeat(64),previous_sha256:'b'.repeat(64),declaration_sha256:'c'.repeat(64),private_admin_note:'PRIVATE-NOTE',declared_by:'PRIVATE-ACTOR'};
+ const state={status:'declared',public_id:'public1',version:1,approved_at:declaration.approved_at,snapshot_sha256:declaration.snapshot_sha256,latest:declaration,notice:'自述不认证身份'};
+ const report=renderPublicPolicyReport(publicData(policy(),{review_note:'原模型：本次未公开',operational_review:state}));assert.ok(report.includes('原模型：本次未公开'));assert.ok(report.includes('研究生成时说明'));assert.ok(report.includes('受委托AI复核'));assert.ok(report.includes('本次声明时间'));assert.ok(report.includes(escape(declaration.declared_at)));assert.ok(report.includes(declaration.snapshot_sha256));assert.ok(report.includes(declaration.declaration_sha256));assert.ok(report.includes('&lt;script&gt;'));assert.ok(!report.includes('<script>'));assert.ok(!report.includes('PRIVATE-NOTE'));assert.ok(!report.includes('PRIVATE-ACTOR'));assert.ok(report.includes('逐字原文'));
+});
+
+test('legacy and unmanaged public records cannot imply a human reviewer or invent a declaration',()=>{
+ for(const status of ['not_declared','unmanaged']){const report=renderPublicPolicyReport(publicData(policy(),{operational_review:{status,public_id:'public1',version:status==='unmanaged'?null:1,approved_at:null,snapshot_sha256:null,latest:null,notice:'未登记不代表人工审阅'}}));assert.ok(report.includes('复核方式未登记')||report.includes('尚未登记公开复核方式'));assert.ok(!report.includes('运营者自述：人工复核'));assert.ok(!report.includes('本条声明SHA'))}
+});
