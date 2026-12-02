@@ -168,7 +168,47 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
-## Public operational review declarations (R8)
+## R9 — response-aware source inspection, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+The integration owner reports deployed **schema 10**, **270 application checks passed** and
+**75 isolated real-PG cases passed**: **28 maintenance + 8 declarations + 7 supplement + 7 discovery +
+5 archives + 5 public-service + 15 core**. The ordinary **278-entry** suite includes **8 PG skips**,
+not passes. These are tests, not policy counts or a legal-completeness assessment.
+
+A Nansha ZIP previously read by native research is **4,491,713 bytes**. Its later maintenance check
+received **HTTP 200** but exceeded the unchanged **3 MiB / 3,145,728-byte** local limit. Former HTTP 0
+error presentation must not mean the official source disappeared. Only an actual response supplies safe
+response metadata; unknown HTTP is public **null**. Schema 10 adds nullable bounded size metadata,
+leaving migrations **1–9** unchanged and old HTTP 0 / NULL metadata unbackfilled. Failures preserve old
+hashes, ETag, gaps and observed links, not a complete current-period read. Error/metadata changes at
+the same HTTP 200 retain revision/audit evidence; metadata-only changes do not dirty a watch, advance
+generation or start research. SSRF protection, all-DNS-public address pinning, strict TLS, **3 MiB**
+and **20 seconds** remain unchanged; download and model allowances do not increase.
+
+Public `maintenance.inspection` separates limited checks from response failures, with counts and at
+most **30 source items**, explicitly scoped. Freshness adds `inspection_limited`; non-limit failures
+retain `sources_unavailable`, labelled “巡检响应异常” in Chinese, not a disappeared official website.
+Stale/missing baselines require `review_due`. PDF/ZIP byte-only `text_pending` describes maintenance
+and **does not negate earlier native full-text reading**. Validity stays `unassessed` or `needs_review`,
+never certified. Web detail, complete copy and Markdown must distinguish HTTP, local limit, server-
+declared length (**not bytes downloaded**), old-baseline capability, text/OCR limits and legal effect.
+Original policies, quotations, public versions and operator declarations remain unchanged.
+
+One normal budgeted Nansha source-check cycle checked **3 sources**, advancing checks **435 → 438**:
+ZIP **200 / limited / body_too_large / byte_limit 3145728 / declared_bytes 4491713 /
+baseline_available false**; PDF **304**, existing byte hash and `text_pending`; main HTML **200**.
+The public snapshot has **3 response failures + 1 limited = 4 attention sources**; **11 recorded
+historical failures** remain. Actual UTC research usage stays **4**; configuration remains **2 research
+admissions/UTC day**, **600 checks/UTC day**, **pending 10**; **0 new model work**, no counter reset.
+
+**37 real public-delivery checks passed**, including matching source facts across HTTP/MCP, full copy
+and Markdown, unchanged policy/quotes/history/declaration, privacy and mobile layout. Schema 10 was
+independently restored with active content v10, both valid declaration chains, exact source-size facts
+and all 38 payload hashes matching. Hosted CI is checked on the exact delivered commit. See
+[API](<docs/api.md>), [operations](<docs/operations.md>) and
+[release verification](<docs/release-verification.md>).
+
+## Public operational review declarations (R8, historical)
 
 R8 deepening checkpoint: **2026-12-03 Asia/Taipei / 2026-12-02 UTC**. Append-only schema **9**
 adds the `maintenance_public_review_declarations` ledger; migrations **1–8**, existing publications
@@ -297,7 +337,7 @@ check or a legal-validity judgment**. See [API boundary rules](<docs/api.md>).
 The console keeps the Key in page memory only, clearing it on refresh/exit; no new username/password,
 OAuth, cookies, URL credentials or browser-storage login is introduced. Private console content is not a
 public publication. Public search/detail exposes maintenance state when available: `current_review`,
-`review_due`, `source_changed`, or `sources_unavailable`. **Freshness is not legal validity**:
+`review_due`, `source_changed`, `inspection_limited`, or `sources_unavailable`. **Freshness is not legal validity**:
 `current_review` still means validity is unassessed, not officially certified. A configured deployment can
 run an explicitly authorized bounded daily service; this is not a persistent Harness goal or schedule-tool job.
 Each task receives a pure result-format validator; an invalid format is not silently accepted. An owner-only
@@ -360,11 +400,11 @@ console is intentionally not a full RBAC platform. See [coverage](<docs/data-cov
 
 ## Verification and navigation
 
-At the **R8 deepening checkpoint (2026-12-03 Asia/Taipei / 2026-12-02 UTC)**, the integration owner
+At the historical **R8 deepening checkpoint (2026-12-03 Asia/Taipei / 2026-12-02 UTC)**, the integration owner
 reports **254 application checks passed** and **68 isolated real-PG cases passed**: **8 declarations +
 21 maintenance + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. The ordinary
 262-entry suite includes **8 PostgreSQL skips**, which are not passes and do not replace real-PG execution.
-Production is on **schema 9**. **48 real acceptance checks passed**, covering initially empty actor and
+Production was on **schema 9** at R8. **48 real acceptance checks passed**, covering initially empty actor and
 unchecked confirmations, unchanged historical notes/snapshots, independent snapshot/chain hashes,
 stale CAS 409 with no write, both declaration histories, all **71 quotations**, reports/copy, desktop/mobile
 and privacy. These are bounded reported acceptance results, not new source research or legal certification.

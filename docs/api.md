@@ -1,5 +1,53 @@
 # MCP and HTTP API
 
+## R9 — response-aware inspection contract (schema 10)
+
+Only after a real HTTP response, `KnownFetchError` may carry the fixed safe `response_observation`
+whitelist: `http_status`, `content_type`, `byte_limit`, `declared_bytes`, `final_url`. No response means
+no fabricated response observation. No headers, body or partial hash are included. A server-declared
+length is not a measurement of downloaded bytes; missing/unknown metadata stays null/absent as defined
+by its layer. Unknown HTTP is public `null`, not HTTP 0 interpreted as official-site disappearance.
+SSRF checks, all-DNS-public address pinning, strict TLS, **3 MiB / 3,145,728 bytes**, and the **20-second**
+deadline are unchanged. This is not a larger-download or model-quota feature.
+
+Append-only schema **10** adds only nullable bounded `last_byte_limit INTEGER` and
+`last_declared_bytes BIGINT` to sources, and `byte_limit` / `declared_bytes` to source revisions.
+Migrations **1–9** remain immutable. Existing HTTP 0 and NULL metadata are not backfilled. Failure
+preserves the prior successful hash, ETag, gaps and observed links; these are retained baseline evidence,
+not a complete read this period. A changed error or metadata at the same HTTP 200 still produces
+revision/audit evidence. Metadata-only changes do not set dirty, advance generation or start research.
+
+Public policy maintenance metadata adds `maintenance.inspection`:
+
+| Field | Contract |
+| --- | --- |
+| `counts` | `total`, `checked`, `limited`, `failed`, `unobserved`, `baseline_missing`, `stale`, `text_pending`, `byte_only`; aggregate dimensions are not policy counts and need not be disjoint. |
+| `items` | At most **30** items, only `source_url`, `kind`, `last_checked_at`, `http_status` (unknown **null**), `state`, `error_code`, `byte_limit`, `declared_bytes`, `baseline_available`, `byte_only`, `text_pending`. |
+| Scope notice | Explain the bounded item range; a 30-item list is not every source, and aggregate last-check time is not every-source success. |
+
+Freshness adds `inspection_limited` for inspection limits. Non-limit failures remain
+`sources_unavailable`, with Chinese presentation “巡检响应异常”, not a claim that an official site
+has vanished. Stale or missing baselines require `review_due`. Validity remains `unassessed` or
+`needs_review`; no effective/legal certification follows from HTTP, hashes or freshness.
+PDF/ZIP byte-only checks expose `text_pending` and explain text/OCR limits. This is the current
+maintenance capability, **not a denial of earlier native full-text reading**.
+
+Public aggregate `unavailable_sources` now excludes limit failures; `inspection_limited_sources`
+counts limits, while `attention_sources` covers all active errors. Historical
+`recorded_source_failures` retains failures including limits. Admin recent failures keep every error,
+its inspection state, actual HTTP (unknown null) and size metadata. Public changes must not label an
+HTTP 200 error/limited check as read. Web detail, complete copy and Markdown reports show actual HTTP,
+local byte limit, server-declared length (**not downloaded bytes**), retained-baseline capability,
+and text/OCR/legal-effect boundaries without changing policies, quotes, versions or declarations.
+
+Integration-owner R9 evidence: schema **10** deployed; **270 application / 75 real-PG passed**
+(**28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service +
+15 core**). Ordinary **278** includes **8 PG skips**, not passes. **37 live public-delivery checks**
+and the **schema 10 independent restore** passed, including content v10, actual ZIP response/limit/size
+metadata, preserved declaration chains and all 38 payload hashes. Hosted CI is checked for the exact
+delivered commit. See
+[release verification](<release-verification.md>); R8/R7 below retain historical scope.
+
 [Overview](<../README.md>) · [中文入口](<../README.zh-CN.md>) · [Operations](<operations.md>)
 
 ## Transport and ownership
@@ -465,7 +513,7 @@ its `as_of` as publication `as_of`, including these in the public-only version s
 
 Managed-publication metadata includes `watch_id`, `version`, `reviewed_at`,
 `last_source_check_at`, `last_source_change_at`, `freshness`, `validity` and a notice.
-Freshness is `current_review`, `review_due`, `source_changed` or `sources_unavailable`.
+Freshness is `current_review`, `review_due`, `source_changed`, `inspection_limited` or `sources_unavailable`.
 Validity is `unassessed` even for current_review; otherwise `needs_review`, not a repeal judgment.
 No metadata/null is not proof that an unmanaged copy was checked. Aggregate recent timestamps
 cannot establish every source was inspected. Withdrawal keeps private/audit state but removes the

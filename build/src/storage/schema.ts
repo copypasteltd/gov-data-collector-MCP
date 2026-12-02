@@ -11,6 +11,7 @@ import {SOURCE_ARCHIVE_SQL}from'../maintenance/archive-schema.js';
 import {SOURCE_LINKS_SQL}from'../maintenance/source-links-schema.js';
 import {REVIEW_REVISION_SQL}from'../maintenance/review-revision-schema.js';
 import{PUBLIC_REVIEW_DECLARATIONS_SQL}from'../maintenance/review-declarations-schema.js';
+import{SOURCE_INSPECTION_SQL}from'../maintenance/inspection-schema.js';
 
 export const ADVISORY_NAMESPACE = 1347374169;
 export const MIGRATION_LOCK_KEY = 1;
@@ -101,4 +102,5 @@ export const MIGRATIONS: readonly { version: number; name: string; sql: string }
   {version:7,name:'postgres_source_archives',sql:SOURCE_ARCHIVE_SQL},
   {version:8,name:'postgres_observed_source_links_and_review_evidence_revisions',sql:SOURCE_LINKS_SQL+REVIEW_REVISION_SQL},
   {version:9,name:'postgres_public_review_declarations',sql:PUBLIC_REVIEW_DECLARATIONS_SQL},
+  {version:10,name:'postgres_bounded_source_inspection_facts',sql:SOURCE_INSPECTION_SQL},
 ];

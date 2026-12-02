@@ -1,5 +1,52 @@
 # Operations and failure semantics
 
+## R9 — diagnose an inspection limit without inventing source loss
+
+At **2026-12-03 Asia/Taipei / 2026-12-02 UTC**, the integration owner reports schema **10** deployed.
+The Nansha ZIP was previously read natively, but a later maintenance check of the **4,491,713-byte**
+ZIP exceeded the unchanged **3 MiB / 3,145,728-byte** local limit. A real **HTTP 200** followed by
+`body_too_large` is **limited**, not proof the official source is unavailable or vanished. Old HTTP 0
+and NULL metadata remain historical unknowns; they must not be backfilled from later observations.
+
+1. Read actual response status separately from inspection outcome. Only a real response can attach
+   `KnownFetchError.response_observation` with `http_status`, `content_type`, `byte_limit`,
+   `declared_bytes`, `final_url`; never headers, body or partial hashes. Unknown public HTTP is null.
+2. Display the local byte limit and server-declared length separately. **Declared length is not actual
+   downloaded volume**. Do not enlarge the **3 MiB / 20-second** inspection allowance to clear a flag.
+   SSRF, all-DNS-public pinning and strict TLS stay intact; no HTTP/TLS/security fallback is added.
+3. Preserve old hash, ETag, gaps and observed links on failure. Retained baseline capability is not a
+   complete current-period read. Same-HTTP-200 error/metadata changes still enter revision/audit;
+   metadata-only changes do not dirty a watch, advance generation or trigger research.
+4. Separate `unavailable_sources` (non-limit failure), `inspection_limited_sources` (limits) and
+   `attention_sources` (all active errors). Keep limits in historical `recorded_source_failures` and
+   every error in admin recent failures, with state, actual HTTP and size metadata.
+5. Use `maintenance.inspection` counts and at most **30** whitelisted source items with a scope notice.
+   Inspect `baseline_available`, `byte_only` and `text_pending`, not only a recent aggregate timestamp.
+   Freshness can be `inspection_limited`; non-limit `sources_unavailable` means “巡检响应异常” in
+   Chinese. Stale or missing baselines require `review_due`. HTTP 200 alone is never “read”.
+6. A PDF/ZIP byte-only `text_pending` notice states the maintenance text/OCR boundary; it **cannot
+   negate prior native full-text reading**. Web, complete copy and Markdown must state that boundary,
+   old-baseline capability and unassessed legal effect. Validity remains `unassessed` / `needs_review`.
+
+Schema **10** appends only nullable bounded sources `last_byte_limit INTEGER`,
+`last_declared_bytes BIGINT` and revisions `byte_limit`, `declared_bytes`; migrations **1–9** stay
+unchanged. Back up new metadata with source/revision/audit state, but **schema 10 restore is not yet
+claimed passed**. Prior schema 9 restore evidence is historical, not a v10 restore substitute.
+
+One normal source-check cycle checked the **3 Nansha sources**, checks **435 → 438**: ZIP
+**200 / limited / body_too_large / limit 3145728 / declared 4491713 / baseline false**; PDF **304**
+with an existing byte hash and `text_pending`; main HTML **200**. The public snapshot has **3 response
+failures + 1 limited = 4 attention sources**; recorded failures remain **11**, including limits.
+Actual UTC research usage remains **4**, routine configuration **2 research/UTC day + 600 checks/UTC
+day + pending 10**, no reset and **0 new model work**. This is no new policy or full-reading run.
+
+Application **270** and isolated real-PG **75** passed as reported by the integration owner; ordinary
+**278** includes **8 PG skips**, not passes. The **37 live delivery checks passed**, including
+matching HTTP/MCP/UI/copy/report facts, retained policy/quotes/history/declaration, privacy and mobile layout.
+The schema 10 independent restore matched content v10, source-size observations, both declaration chains
+and all 38 payload hashes. Hosted CI is checked on the exact delivered commit. See [API](<api.md>) and
+[release verification](<release-verification.md>).
+
 [Getting started](<getting-started.md>) · [Runtime setup](<runtime-setup.md>) · [API](<api.md>)
 
 ## Run a dedicated instance
@@ -85,7 +132,7 @@ or download pass. UI download and v7 backup/restore remain separate acceptance c
 
 ## Public declaration procedure and immutable history (R8)
 
-Current production schema is **9** at the **2026-12-03 Asia/Taipei / 2026-12-02 UTC** deepening
+Production schema was **9** at the historical **2026-12-03 Asia/Taipei / 2026-12-02 UTC** deepening
 checkpoint. Only migration 9 and `maintenance_public_review_declarations` are appended; migrations
 **1–8**, existing publications and old version `snapshot_json` stay unchanged. Schema 8 backup evidence
 below is historical: it does **not** establish schema 9 restore or current hosted CI success.

@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { MaintenanceService, officialSourceUrl } from '../dist/maintenance/service.js';
+import { MaintenanceService, officialSourceUrl,inspectionFailureResult } from '../dist/maintenance/service.js';
+import{KnownFetchError}from'../dist/maintenance/fetcher.js';
 import { DEFAULT_MAINTENANCE } from '../dist/maintenance/types.js';
 
 // Entirely synthetic, DB/network/model-free. No timers advance and no native agent is launched.
@@ -54,7 +55,7 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
   it('records failed inspections without fabricated hashes or leaking thrown details and continues the cycle',async t=>{
     const {service,calls}=setup(t,{config:{auto_research:false},store:{claimSources:async()=>[source(1)]},inspect:async()=>{throw Object.assign(Error('private diagnostic'),{code:'upstream_timeout'});}});
     await service.start();await service.kick();await service.stop();const result=calls.inspections[0][1];
-    assert.equal(result.error_code,'upstream_timeout');assert.equal(result.status,0);assert.equal(result.content_sha256,null);assert.equal(result.raw_sha256,null);assert.equal(result.lease_token,'lease-1');assert.equal(JSON.stringify(result).includes('private diagnostic'),false);assert.equal(service.runtime().last_error,null);
+    assert.equal(result.error_code,'source_check_failed');assert.equal(result.status,0);assert.equal(result.content_sha256,null);assert.equal(result.raw_sha256,null);assert.equal(result.lease_token,'lease-1');assert.equal(JSON.stringify(result).includes('private diagnostic'),false);assert.equal(service.runtime().last_error,null);
   });
 
   it('recovers an existing record while globally disabled without starting another research',async t=>{
@@ -99,4 +100,19 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
     const {service,calls}=setup(t,{config:{auto_research:false},store:{claimSources:async()=>[current],hasIncompleteCandidateTitle:async id=>{assert.equal(id,current.source_id);return incomplete;}},inspect:async(url,value)=>{options.push(value);return inspected();}});
     await service.start();await service.kick();assert.equal(options[0].etag,null);assert.equal(options[0].last_modified,null);incomplete=false;await service.kick();assert.equal(options[1].etag,current.etag);assert.equal(options[1].last_modified,current.last_modified);assert.equal(calls.starts.length,0);await service.stop();
   });
+});
+
+it('keeps only trusted response facts for a bounded read failure without inventing bytes or accepting spoofed plain errors',()=>{
+ const observation={http_status:200,content_type:'application/zip',byte_limit:3145728,declared_bytes:4491713,final_url:'https://fixture.gov.cn/final.zip'},at='2026-12-02T00:00:00.000Z';
+ const result=inspectionFailureResult(url,new KnownFetchError('BODY_TOO_LARGE',null,observation),at);
+ assert.equal(result.status,200);assert.equal(result.byte_limit,3145728);assert.equal(result.declared_bytes,4491713);assert.equal(result.final_url,observation.final_url);assert.equal(result.content_type,'application/zip');assert.equal(result.error_code,'BODY_TOO_LARGE');assert.equal(result.checked_at,at);
+ for(const key of ['raw_sha256','content_sha256','etag','last_modified'])assert.equal(result[key],null);assert.equal(result.raw_body,undefined);assert.deepEqual(result.links,[]);
+ const spoof=inspectionFailureResult(url,Object.assign(Error('PRIVATE peer/body'),{code:'BODY_TOO_LARGE',response_observation:observation}));assert.equal(spoof.status,0);assert.equal(spoof.error_code,'source_check_failed');assert.equal(spoof.byte_limit,null);assert.equal(spoof.declared_bytes,null);assert.equal(spoof.final_url,url);assert.doesNotMatch(JSON.stringify(spoof),/PRIVATE/);
+ const before=inspectionFailureResult(url,new KnownFetchError('TIMEOUT'));assert.equal(before.status,0);assert.equal(before.byte_limit,null);assert.equal(before.declared_bytes,null);
+});
+
+it('commits the real HTTP limit observation and never submits a model because source inspection hit its cap',async t=>{
+ const observation={http_status:200,content_type:'application/zip',byte_limit:3145728,declared_bytes:4491713,final_url:url+'/1'};
+ const {service,calls}=setup(t,{config:{auto_research:false},store:{claimSources:async()=>[source(1)]},inspect:async()=>{throw new KnownFetchError('BODY_TOO_LARGE',null,observation);}});await service.start();await service.kick();await service.stop();
+ assert.equal(calls.inspections.length,1);const recorded=calls.inspections[0][1];assert.equal(recorded.status,200);assert.equal(recorded.error_code,'BODY_TOO_LARGE');assert.equal(recorded.raw_sha256,null);assert.equal(recorded.byte_limit,3145728);assert.equal(recorded.declared_bytes,4491713);assert.equal(recorded.lease_token,'lease-1');assert.equal(calls.starts.length,0);assert.equal(calls.reservations,0);
 });

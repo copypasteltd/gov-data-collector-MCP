@@ -157,7 +157,41 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 “未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
 
-## 公开运营复核声明（R8）
+## R9 — 区分真实响应、巡检受限与来源异常
+
+检查点：**2026-12-03 Asia/Taipei / 2026-12-02 UTC**。主流程报告已部署 **schema 10**，
+**270 项应用检查通过**，**75 项隔离真实 PG 通过**：**28 维护 + 8 声明 + 7 补证 + 7 发现 +
+5 归档 + 5 公开服务 + 15 核心**。普通 suite 共 **278 项**，其中 **8 项 PG skip 不计 pass**。
+测试总数不是政策数量，也不是法律完整性结论。
+
+南沙 ZIP 原先已由原生研究工具读取，大小 **4,491,713 bytes**；后续巡检得到 **HTTP 200**，但超出
+不变的 **3 MiB / 3,145,728 bytes** 本地上限。此前 throw 后记录的 HTTP 0 不能解释为官网不可用。
+仅真实响应后可附安全响应元数据，未知 HTTP 公开为 **null**。schema 10 只追加可空、有界的来源／修订
+大小元数据；迁移 **1–9** 不改，旧 HTTP 0 和 NULL metadata 不倒填。失败保留旧 hash、ETag、gap 和
+observed links，不计本期完整读取。同 HTTP 200 下 error 或 metadata 变化仍留 revision/audit；仅元数据
+变化不置 dirty、不新增 generation、不启动研究。SSRF、全部 DNS 公网校验与地址 pin、严格 TLS、
+**3 MiB / 20 秒** 不变，不扩大下载或模型额度。
+
+公开 `maintenance.inspection` 分开统计受限与响应异常，最多展示 **30 项来源**并说明范围；
+freshness 新增 `inspection_limited`。非 limit 失败仍为 `sources_unavailable`，中文为“巡检响应异常”，
+不说官网消失；过期和缺基线需 `review_due`。PDF/ZIP 字节巡检 `text_pending` 只说明本次维护未读正文，
+**不能否定前轮原生全文阅读**。validity 仍为 `unassessed` 或 `needs_review`，无有效性认证。
+网页、完整复制与 Markdown 均应展示 HTTP、本地上限、服务器声明长度（**不是实际下载量**）、
+旧基线能力和正文／OCR／效力边界。原政策、全部引用、公开版本与声明不变。
+
+一次正常、有预算的南沙 source check 检查 **3 个来源**，checks **435 → 438**：ZIP 为
+**200 / limited / body_too_large / byte_limit 3145728 / declared_bytes 4491713 / baseline_available false**；
+PDF 为 **304**，保留已有字节 hash，仍有 `text_pending`；主 HTML 为 **200**。公开快照为
+**3 个响应异常 + 1 个受限 = 4 个 attention sources**；历史 recorded failures **11** 保持，不删 limits。
+实际 UTC 日研究用量仍 **4**；配置仍为 **2 次研究/UTC 日 + 600 次巡检/UTC 日 + pending 10**，
+没有 reset，**0 新模型工作**。
+
+**37 项真实交付检查通过**：HTTP/MCP、页面、完整复制及报告的来源事实一致，原政策、50 条引用、
+历史与声明不变，隐私及手机布局均核验。schema 10 已独立恢复，匹配第十版台账、两条声明链、真实
+来源大小元数据及 38 份原件全部哈希。CI 以实际交付提交的工作流为准。详见 [API](<docs/api.md>)、
+[运维](<docs/operations.md>) 与 [发布验证](<docs/release-verification.md>)。
+
+## 公开运营复核声明（R8，历史）
 
 R8 深化检查点：**2026-12-03 Asia/Taipei / 2026-12-02 UTC**。仅追加 schema **9**，新增
 `maintenance_public_review_declarations` 台账；迁移 **1–8**、现有 publications 和旧版本
@@ -259,7 +293,7 @@ API保留 `recorded_status`、`assessed_at`、`assessment_basis`、`timezone` �
 
 控制台Key仅留本页内存，刷新/退出即清空；不新增用户名/密码、OAuth、Cookie、URL凭据或浏览器存储登录。
 私人控制台HTML不是公开副本。公开检索/详情按实际记录附 `current_review`、`review_due`、
-`source_changed`、`sources_unavailable` 状态。**来源新鲜度≠法律效力**：最近复核仍未作法定有效性认定。
+`source_changed`、`inspection_limited`、`sources_unavailable` 状态；后者是“巡检响应异常”。**来源新鲜度 ≠ 法律效力**：最近复核仍未作法定有效性认定。
 经过显式配置的部署可以在获授权范围内持续提供有界每日服务；这是应用worker，不是Harness持久goal或schedule工具任务。
 每个任务配纯格式校验器；格式失败不静默接收。仅拥有者可显式确认重收录，且须已有真实原生completed/wait
 证据，不重发研究prompt。配置、停止与复核见[运维](<docs/operations.md>)及[API](<docs/api.md>)。
@@ -319,7 +353,7 @@ node deploy/guangdong/import_system_content.mjs \
 **R8 深化检查点（2026-12-03 Asia/Taipei / 2026-12-02 UTC）**：主流程报告 **254 项应用检查通过**，
 以及 **68 项隔离真实 PG 全部通过**，分项为 **8 声明 + 21 维护 + 7 补证 + 7 发现 + 5 归档 + 5 公开服务 +
 15 核心**。普通 suite 共 262 项，其中 **8 项 PostgreSQL skip 不计 pass**，不代替独立真 PG 执行。
-生产当前为 **schema 9**。本轮 **48 项真实验收全部通过**，覆盖 actor 不预选、确认框未勾、历史 note 与快照
+R8 当时生产为 **schema 9**。该轮 **48 项真实验收全部通过**，覆盖 actor 不预选、确认框未勾、历史 note 与快照
 不变、快照/链 hash 独立复算、CAS 409 不写、两份声明历史、全部 **71 条引文**、报告/复制、桌面/移动端和隐私。
 这是有界验收，不是新一轮来源全文研究或法律审定。
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { EventEmitter } from 'node:events';
 import { createHash } from 'node:crypto';
-import { inspectSource } from '../dist/maintenance/fetcher.js';
+import { inspectSource, KnownFetchError } from '../dist/maintenance/fetcher.js';
 
 // SYNTHETIC DNS and transport only. No sockets, native PDF, browser, real policies or live fetch.
 const SOURCE = 'https://synthetic.gov.cn/policy/index.html';
@@ -404,4 +404,95 @@ test('script-revealed official attachment containers expose href hints without h
  const html='<main>可见政策正文</main><li id="fj" style="display:none">隐藏说明<a id="fujian" href="/attachment/a.pdf">附件指南.pdf</a><a href="/attachment/b.zip">申请材料.zip</a><a href="/post_999.html">隐藏政策</a></li><script>throw Error("Do not execute")</script>';
  const seen=[],r=await inspectSource(SOURCE,opts([{body:html}],seen));assert.equal(seen.length,1);assert.deepEqual(r.attachment_links,[{url:'https://synthetic.gov.cn/attachment/a.pdf',title:'附件指南.pdf',kind:'pdf'},{url:'https://synthetic.gov.cn/attachment/b.zip',title:'申请材料.zip',kind:'zip'}]);assert.equal(r.text_excerpt,'可见政策正文');assert.deepEqual(r.links,[]);assert.ok(!r.text_excerpt.includes('隐藏'));
  for(const body of ['<form id="fj" hidden><a href="/bad.pdf">form</a></form>','<nav id="fj" hidden><a href="/bad.pdf">nav</a></nav>','<div hidden><a href="/bad.pdf">not attachment container</a></div>','<script>"<li id=fj><a href=/bad.pdf>bad</a></li>"</script>']){const safe=await inspectSource(SOURCE,opts([{body:'<main>政策</main>'+body}]));assert.deepEqual(safe.attachment_links,[]);}
+});
+
+const responseFields=['http_status','content_type','byte_limit','declared_bytes','final_url'];
+function observation(error,expected,fields){
+  assert.equal(safeError(error,expected,null),true);
+  assert.deepEqual(error.response_observation,fields);assert.equal(Object.isFrozen(error.response_observation),true);
+  assert.deepEqual(Object.keys(error.response_observation),responseFields);
+  for(const key of ['raw_sha256','content_sha256','raw_body','body','links','attachment_links','text_excerpt','headers','rawError','cause','truncated']){
+    assert.equal(error[key],undefined,key);assert.equal(error.response_observation[key],undefined,key);
+  }
+  return true;
+}
+const observed=(content_type,declared_bytes=null,final_url=SOURCE,byte_limit=3*1024*1024)=>({http_status:200,content_type,byte_limit,declared_bytes,final_url});
+
+test('observed declared oversize ZIP preserves HTTP 200 and 3MiB cap without consuming body or hashing',async()=>{
+  let reads=0;const stream=new Readable({read(){reads++;throw Error('Body must not be consumed');}}),seen=[];
+  const declared=4708106;
+  await assert.rejects(inspectSource(SOURCE,opts([{stream,headers:{'content-type':'Application/ZIP; arbitrary=ignored','content-length':String(declared),'set-cookie':'secret','authorization':'secret'}}],seen,{capture_body:true})),e=>observation(e,'BODY_TOO_LARGE',observed('application/zip',declared)));
+  assert.equal(reads,0);assert.equal(stream.destroyed,true);assert.equal(seen.length,1);
+});
+
+test('observed streaming overrun and invalid Content-Length never fabricate declared size or partial evidence',async()=>{
+  const seen=[];
+  await assert.rejects(inspectSource(SOURCE,opts([{headers:{'content-type':'application/zip'},chunks:[emptyZip,Buffer.alloc(3*1024*1024)]}],seen,{capture_body:true})),e=>observation(e,'BODY_TOO_LARGE',observed('application/zip')));
+  assert.equal(seen[0].response.destroyed,true);
+  for(const length of ['bad','-1','+22','1e2','22.0',' 22','22 ','22,22','9007199254740992',['22']]){
+    await assert.rejects(inspectSource(SOURCE,opts([{headers:{'content-type':'application/zip','content-length':length}}])),e=>observation(e,'BODY_TOO_LARGE',observed('application/zip')));
+  }
+});
+
+test('observed MIME rejection and body parse errors retain only safe MIME tokens and fixed response facts',async()=>{
+  for(const [mime,expected]of [['application/json','application/json'],['not a MIME secret',null],['text/plain\r\nsecret',null],['text/plain\u0085secret',null],['application/'+ 'x'.repeat(200),null]]){
+    let reads=0;const stream=new Readable({read(){reads++;throw Error('Must not consume');}});
+    await assert.rejects(inspectSource(SOURCE,opts([{stream,headers:{'content-type':mime}}])),e=>observation(e,'UNSUPPORTED_CONTENT_TYPE',observed(expected)));
+    assert.equal(reads,0);assert.equal(stream.destroyed,true);
+  }
+  for(const [spec,expected,mime]of [[{headers:{'content-type':'application/pdf'},body:'invalid pdf'},'INVALID_PDF','application/pdf'],[attachmentSpec(Buffer.from('invalid zip')),'INVALID_ATTACHMENT','application/zip'],[{headers:{'content-type':'text/plain; charset=no-such-codec'}},'UNSUPPORTED_CHARSET','text/plain'],[{chunks:[Buffer.from([255])]},'DECODE_ERROR','text/html']]){
+    await assert.rejects(inspectSource(SOURCE,opts([spec],[],{capture_body:true})),e=>observation(e,expected,observed(mime)));
+  }
+});
+
+test('304 returns bounded declaration metadata without reading payload or fabricating hashes and captured body',async()=>{
+  let reads=0;const stream=new Readable({read(){reads++;throw Error('No 304 payload read');}});
+  const value=await inspectSource(SOURCE,opts([{status:304,stream,headers:{'content-type':'application/zip','content-length':'00022'}}],[],{capture_body:true}));
+  assert.equal(value.byte_limit,3*1024*1024);assert.equal(value.declared_bytes,22);assert.equal(value.raw_sha256,null);assert.equal(value.content_sha256,null);assert.equal(value.raw_body,undefined);assert.equal(value.text_excerpt,'');assert.deepEqual(value.links,[]);assert.equal(reads,0);assert.equal(stream.destroyed,true);
+  for(const length of ['no','9007199254740992','+22']){
+    const invalid=await inspectSource(SOURCE,opts([{status:304,headers:{'content-length':length}}]));assert.equal(invalid.declared_bytes,null);
+  }
+  const ok=await inspectSource(SOURCE,opts([{body:'ok',headers:{'content-type':'text/plain','content-length':'2'}}]));assert.equal(ok.byte_limit,3*1024*1024);assert.equal(ok.declared_bytes,2);
+});
+
+test('before-header network TLS DNS and timeouts have no response observation',async()=>{
+  for(const [raw,expected,failure]of [[transportError('ECONNRESET'),'NETWORK_ERROR',null],[transportError('CERT_HAS_EXPIRED'),'TLS_CERTIFICATE_ERROR','certificate'],[transportError('ERR_TLS_DH_PARAM_SIZE'),'TLS_ERROR','handshake']]){
+    const seen=[];await assert.rejects(inspectSource(SOURCE,opts([{error:raw}],seen)),e=>{assert.equal(e.response_observation,undefined);return safeError(e,expected,failure);});assert.equal(seen.length,1);
+  }
+  for(const [extra,expected]of [[{resolver:async()=>new Promise(()=>{})},'TIMEOUT'],[{},'TIMEOUT'],[{resolver:async()=>{throw Error('secret');}},'DNS_ERROR']]){
+    await assert.rejects(inspectSource(SOURCE,opts([{stallHeaders:true}],[],{timeout_ms:15,...extra})),e=>{assert.equal(e.response_observation,undefined);return safeError(e,expected,null);});
+  }
+});
+
+test('after-header hung body TIMEOUT retains HTTP 200 observation and destroys the response',async()=>{
+  const stream=new Readable({read(){}}),seen=[];
+  await assert.rejects(inspectSource(SOURCE,opts([{stream,headers:{'content-type':'application/zip','content-length':'22'}}],seen,{timeout_ms:15,capture_body:true})),e=>observation(e,'TIMEOUT',observed('application/zip',22)));
+  assert.equal(stream.destroyed,true);assert.equal(seen[0].options.signal.aborted,true);assert.equal(seen.length,1);
+});
+
+test('observation final URL is the received safe redirect response, never an unsafe redirect target or DNS address',async()=>{
+  const final='https://next.gov.cn/observed.zip',seen=[];
+  await assert.rejects(inspectSource(SOURCE,opts([{status:302,headers:{location:final+'#fragment'}},{headers:{'content-type':'application/zip','content-length':'3145729'}}],seen)),e=>observation(e,'BODY_TOO_LARGE',observed('application/zip',3145729,final)));
+  assert.equal(seen.length,2);assert.ok(seen.every(x=>x.response.destroyed));
+  for(const target of ['http://127.0.0.1/private','https://u:secret@synthetic.gov.cn/target','https://evil.com/target']){
+    await assert.rejects(inspectSource(SOURCE,opts([{status:302,headers:{location:target}}])),e=>{assert.equal(e.response_observation,undefined);assert.doesNotMatch(JSON.stringify(e),/127[.]0|private|secret|evil/);return e instanceof KnownFetchError;});
+  }
+  let calls=0;const unsafe=[];
+  await assert.rejects(inspectSource(SOURCE,opts([{status:302,headers:{location:'https://next.gov.cn/private'}}],unsafe,{resolver:async()=>++calls===1?publicDns():[{address:'127.0.0.1',family:4}]})),e=>{assert.equal(e.response_observation,undefined);assert.doesNotMatch(JSON.stringify(e),/next[.]gov|127[.]0|private/);return code('UNSAFE_DNS')(e);});assert.equal(unsafe.length,1);
+});
+
+test('KnownFetchError third argument copies frozen fixed fields only and old two-argument TLS classification remains',async()=>{
+  const metadata={...observed('Application/ZIP; discarded=secret',22),headers:{cookie:'secret',authorization:'secret'},rawError:transportError('ECONNRESET'),cause:'secret',unknown:'secret'};
+  const error=new KnownFetchError('BODY_TOO_LARGE',null,metadata);
+  assert.equal(observation(error,'BODY_TOO_LARGE',observed('application/zip',22)),true);assert.notEqual(error.response_observation,metadata);
+  metadata.http_status=403;metadata.declared_bytes=99;assert.equal(error.response_observation.http_status,200);assert.equal(error.response_observation.declared_bytes,22);
+  assert.throws(()=>{error.response_observation.http_status=403;},TypeError);
+  for(const final_url of ['https://u:secret@synthetic.gov.cn/','http://127.0.0.1/','file:///secret'])assert.equal(new KnownFetchError('BODY_TOO_LARGE',null,{...observed('application/zip'),final_url}).response_observation,undefined);
+  assert.equal(new KnownFetchError('BODY_TOO_LARGE',null,observed('application/zip',null,SOURCE,20*1024*1024+1)).response_observation,undefined);
+  assert.equal(safeError(new KnownFetchError('TLS_ERROR','handshake'),'TLS_ERROR','handshake'),true);assert.equal(safeError(new KnownFetchError('TLS_CERTIFICATE_ERROR'),'TLS_CERTIFICATE_ERROR','certificate'),true);
+  const thrown=Object.assign(new KnownFetchError('INVALID_ATTACHMENT'),{cause:'secret',headers:{cookie:'secret'},rawError:transportError('ECONNRESET'),unknown:'secret'});
+  const stream=new Readable({read(){this.destroy(thrown);}});
+  await assert.rejects(inspectSource(SOURCE,opts([{stream,headers:{'content-type':'application/zip'}}])),e=>{assert.equal(e.unknown,undefined);return observation(e,'INVALID_ATTACHMENT',observed('application/zip'));});
+  const broken=new Readable({read(){this.destroy(transportError('ECONNRESET'));}});
+  await assert.rejects(inspectSource(SOURCE,opts([{stream:broken,headers:{'content-type':'application/zip'}}])),e=>observation(e,'NETWORK_ERROR',observed('application/zip')));
 });

@@ -554,7 +554,9 @@ summary { min-height: 44px; padding: 9px 0; cursor: pointer; color: var(--teal-s
 .maintenance-status dt { color: var(--muted); font-size: 12px; }
 .maintenance-status dd { margin: 5px 0 0; color: var(--ink-strong); font-weight: 700; font-size: 15px; }
 .maintenance-badge { display: inline-flex; align-items: center; padding: 4px 9px; margin: 4px 5px 4px 0; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--teal-strong); background: var(--teal-soft); font-size: 12px; line-height: 1.5; }
-.maintenance-record { margin-bottom: 20px; border-left: 3px solid var(--teal); }
+.maintenance-record { margin-bottom: 20px; border-left: 3px solid var(--teal); min-width: 0; overflow-wrap: anywhere; }
+.inspection-facts { min-width: 0; margin-top: 16px; overflow-wrap: anywhere; }
+.inspection-facts .maintenance-change, .inspection-facts .metadata-list dd { min-width: 0; }
 .maintenance-record h2 { margin-bottom: 6px; font-size: 23px; }
 .maintenance-record .metadata-list { grid-template-columns: minmax(110px, auto) minmax(0, 1fr); }
 .maintenance-change { padding: 18px 0; border-top: 1px solid var(--line); }

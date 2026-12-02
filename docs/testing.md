@@ -1,10 +1,36 @@
 # Testing and verification evidence
 
+## R9 — response-aware inspection evidence, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+The following checks were executed for this release. Current totals replace historical R8/R7 totals;
+skipped PostgreSQL cases are not counted as passed application checks.
+
+| Check | Reported evidence / remaining boundary |
+| --- | --- |
+| Application | **270 passed**; ordinary suite **278**, including **8 PG skips**, not passes. |
+| Isolated real PostgreSQL | **75 passed**: **28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. Fixtures are not authentic policies or legal-completeness evidence. |
+| Deployment / migration | Schema **10** deployed. Only nullable bounded source `last_byte_limit INTEGER` / `last_declared_bytes BIGINT` and revision `byte_limit` / `declared_bytes` added; migrations **1–9**, old HTTP 0 and NULL metadata untouched. |
+| Response/error contract | Real-response-only `KnownFetchError.response_observation` whitelist: `http_status`, `content_type`, `byte_limit`, `declared_bytes`, `final_url`; no headers/body/partial hash or fabricated HTTP. SSRF, all-DNS-public pinning, strict TLS, **3 MiB / 20 seconds** unchanged. |
+| Preservation / scheduling | Failures retain old hash/ETag/gaps/observed links. Same HTTP 200 error or metadata changes retain revision/audit; metadata-only changes do not dirty/advance generation/start research. Not a complete current-period read. |
+| One real normal source check | Nansha **3 sources**, checks **435 → 438**; ZIP **200 / limited / body_too_large / byte_limit 3145728 / declared_bytes 4491713 / baseline false**; PDF **304** with existing byte hash and `text_pending`; main HTML **200**. No enlarged allowance. |
+| Counter semantics | **3 response failures + 1 limited = 4 attention sources**. `unavailable_sources` excludes limits, `inspection_limited_sources` counts limits, `attention_sources` includes all active errors; historical `recorded_source_failures` remains **11**, including limits. |
+| Research / immutable publication | Actual research usage **4**, routine **2/UTC day**, checks **600/UTC day**, pending **10**, no reset, **0 new model work**. Original policies, quotes, public versions and declarations unchanged. |
+| Live final delivery | **37 checks passed:** real HTTP/local limit/server-declared length; no fabricated baseline; unchanged policy, 50 quotes, note, history and declaration; matching MCP/public data; complete copy and Markdown; active/historical counters; admin limit retention, privacy and mobile layout. |
+| Backup / content | **Schema 10 independent restore passed** with active content v10, 3 size observations, 2 valid declaration chains, public/version/private-revision/source/observation manifests and all 38 payload hashes / 2,845,171 bytes. Actual ZIP observation and recorded accounting 438 checks / 4 admissions matched; routine cap 2/day verified. |
+| Hosted CI | Check the workflow on the exact delivered commit; historical runs and local checks are not current hosted-CI evidence. |
+
+The public `maintenance.inspection` contract has nine count dimensions and at most **30** whitelisted
+items with an explicit range notice. Unknown HTTP is null; HTTP 200 does not prove successful reading.
+Freshness `inspection_limited` differs from non-limit `sources_unavailable` (“巡检响应异常”). Missing
+and stale baselines require `review_due`; validity stays `unassessed` / `needs_review`, not certified.
+Server-declared length is **not actual downloaded bytes**. PDF/ZIP byte-only `text_pending` must not
+deny a prior native full-text read of the **4,491,713-byte** ZIP. Preserve text/OCR/effect boundaries.
+
 [Overview](<../README.md>) · [中文入口](<../README.zh-CN.md>) · [Operations](<operations.md>)
 
-## R8 — declaration-ledger deepening, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+## R8 — declaration-ledger deepening, 2026-12-03 Asia/Taipei / 2026-12-02 UTC (historical)
 
-The integration owner's current evidence below supersedes historical totals, without adding them
+The integration owner's evidence at the R8 checkpoint superseded earlier totals, without adding them
 together. This is a later operational-declaration pass over two existing approved copies, **not another
 full source-reading or model-research run**. The declarations were registered at **2026-12-02 18:03 UTC**.
 

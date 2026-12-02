@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v9.json
+  data/guangdong/system-content/gd-methods-20261202-v10.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -81,11 +81,16 @@ repairs and retained originals at that checkpoint. The [frozen service-acceptanc
 records both real studies, independent71-quote checks, explicit owner-UI publication, working MCP/report
 delivery, preserved private evidence revisions and schema8 restore. Coverage and legal unknowns remain
 explicit; this is a completed bounded service path, not nationwide policy completeness.
-The [current review-trace revision](<../build/data/guangdong/system-content/gd-methods-20261202-v9.json>)
+The [frozen review-trace revision](<../build/data/guangdong/system-content/gd-methods-20261202-v9.json>)
 adds a public-safe operator-declaration ledger bound to immutable public snapshots, separates model
 historical notes from later self-described reviews, and records two tested scheduling fixes. It retains
 all administrative IDs/changes and data gaps: 14 principles, 12 workflow steps, 13 workstreams and 40 issues.
 No new model work or enlarged allowance is implied.
+The [current source-facts revision](<../build/data/guangdong/system-content/gd-methods-20261202-v10.json>)
+records real HTTP responses separately from local read limits, retained baselines and text/OCR/legal
+verification. A normal budgeted source check, 37 live delivery checks and the schema 10 restore verified
+the bounded ZIP case without changing policy content or operator declarations. It preserves all earlier
+IDs and gaps: 15 principles, 13 workflow steps, 14 workstreams, 5 unchanged administrative changes and 40 issues.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { canonicalDiscoveryUrl, extractCandidates, validateDiscoverySettings } from './discovery.js';
 import{isObservedTitleCompletion}from'./source-title.js';
+import { LIMITED_INSPECTION_CODES, safeInspectionCode, safeInspectionInteger, sourceInspectionSummary } from './inspection-state.js';
 import type { DiscoveryCandidate, DiscoveryPage, DiscoveryStatus } from './discovery.js';
 import type { SourceAttachment } from './fetcher.js';
 import type { Repository } from '../storage/repository.js';
@@ -24,8 +25,13 @@ function canonical(v: any): any {
   return v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonical(v[k])])) : v;
 }
 const sha = (v: unknown) => createHash('sha256').update(encoded(canonical(v))).digest('hex');
-const ERROR_CODES = new Set(['timeout','dns_failed','blocked_address','unsafe_url','fetch_failed','network_error','too_large','body_too_large','http_error','unsupported_content','unsupported_content_type','pdf_tool_missing','pdf_parse_failed','pdf_text_unavailable','parse_error','too_many_redirects','baseline_missing','invalid_digest','research_failed','research_cancelled','invalid_result','challenge_detected','invalid_options','invalid_url','domain_not_allowed','dns_error','unsafe_dns','redirect_limit','invalid_redirect','invalid_response','unsupported_encoding','invalid_pdf','unsupported_charset','decode_error','html_limit','tls_error','tls_certificate_error','admission_limited','runtime_unavailable','invalid_input','idempotency_conflict','submission_unknown']);
-const safeCode = (v: any) => typeof v === 'string' && /^HTTP_[1-5][0-9]{2}$/.test(v) ? v : typeof v === 'string' && ERROR_CODES.has(v.toLowerCase()) ? v.toLowerCase() : 'inspection_failed';
+const safeCode = (v: unknown) => safeInspectionCode(v) ?? 'inspection_failed';
+// This SQL list is formed only from a frozen, internal literal allowlist; never from caller input.
+const LIMITED_SQL = LIMITED_INSPECTION_CODES.map(code=>"'"+code+"'").join(',');
+function inspectionMetadata(value:unknown,min:number,max:number):number|null {
+  if(value==null)return null;const result=safeInspectionInteger(value,min,max);
+  if(result===null)throw new AppError('invalid_input','巡检响应大小元数据无效。');return result;
+}
 function official(value: string): string | null {
   try { const u = new URL(value); if (!['https:','http:'].includes(u.protocol) || u.username || u.password || u.port || !(u.hostname === 'gov.cn' || u.hostname.endsWith('.gov.cn'))) return null; u.hash = ''; return u.href; } catch { return null; }
 }
@@ -57,7 +63,7 @@ function candidate(r:Row):DiscoveryCandidate { return {candidate_id:r.candidate_
 // A paused discovery root prevents new child work; already-submitted research may still settle.
 const PARENT_GATE = "(w.parent_watch_id IS NULL OR EXISTS(SELECT 1 FROM maintenance_watches parent WHERE parent.watch_id=w.parent_watch_id AND parent.parent_watch_id IS NULL AND parent.enabled AND parent.auto_research AND parent.discovery_mode IN ('review','auto')))";
 function source(r: Row): WatchedSource {
-  return {source_id:r.source_id,watch_id:r.watch_id,url:r.url,kind:r.kind,title:r.title,observed_links:observedLinks(r.observed_links),parent_source_id:r.parent_source_id,enabled:r.enabled,etag:r.etag,last_modified:r.last_modified,content_sha256:r.content_sha256,raw_sha256:r.raw_sha256,last_checked_at:iso(r.last_checked_at),last_changed_at:iso(r.last_changed_at),last_http_status:r.last_http_status,error_code:r.error_code,failure_count:r.failure_count,next_check_at:iso(r.next_check_at)!,...(r.lease_token ? {lease_token:r.lease_token} : {})};
+  return {source_id:r.source_id,watch_id:r.watch_id,url:r.url,kind:r.kind,title:r.title,observed_links:observedLinks(r.observed_links),parent_source_id:r.parent_source_id,enabled:r.enabled,etag:r.etag,last_modified:r.last_modified,content_sha256:r.content_sha256,raw_sha256:r.raw_sha256,last_checked_at:iso(r.last_checked_at),last_changed_at:iso(r.last_changed_at),last_http_status:r.last_http_status,error_code:r.error_code,byte_limit:safeInspectionInteger(r.last_byte_limit,1,20971520),declared_bytes:safeInspectionInteger(r.last_declared_bytes,0,Number.MAX_SAFE_INTEGER),digest_kind:r.digest_kind??null,gap_code:r.gap_code??null,failure_count:r.failure_count,next_check_at:iso(r.next_check_at)!,...(r.lease_token ? {lease_token:r.lease_token} : {})};
 }
 function run(r: Row): MaintenanceRun { return {run_id:r.run_id,watch_id:r.watch_id,run_key:r.run_key,generation:Number(r.generation),basis_sha256:r.basis_sha256,status:r.status,research_id:r.research_id,created_at:iso(r.created_at)!,updated_at:iso(r.updated_at)!,attempt_count:Number(r.attempted_count??r.attempt_count??0),next_attempt_at:iso(r.next_attempt_at),submission_error:r.submission_error?submissionCode(r.submission_error):null,error_code:r.error_code?safeCode(r.error_code):null,run_input:r.run_input_json??null}; }
 function review(r: Row): MaintenanceReview { return {review_id:r.review_id,run_id:r.run_id,watch_id:r.watch_id,research_id:r.research_id,status:r.status,result_sha256:r.result_sha256,result:r.result_json,created_at:iso(r.created_at)!,reviewed_at:iso(r.reviewed_at),review_note:r.review_note,public_id:r.public_id}; }
@@ -126,6 +132,8 @@ export class MaintenanceRepository {
     });
   }
   async recordInspection(sourceId: string, result: InspectionResult, _maxDiscovered: number): Promise<{changed:boolean;discovered:number}> {
+    // Validate before entering a write transaction; omitted metadata belongs to THIS response (NULL).
+    const byteLimit=inspectionMetadata(result.byte_limit,1,20971520),declaredBytes=inspectionMetadata(result.declared_bytes,0,Number.MAX_SAFE_INTEGER);
     return this.write(async c=>{
       const s=required(await one(c,'SELECT * FROM maintenance_sources WHERE source_id=$1 FOR UPDATE',[sourceId]));
       const token=result.lease_token;
@@ -136,7 +144,7 @@ export class MaintenanceRepository {
       let attachmentSuffix=false; try { attachmentSuffix=/\.(?:zip|docx|xlsx)$/i.test(decodeURIComponent(new URL(result.final_url).pathname)); } catch {}
       const attachment=hex(result.raw_sha256)&&(['application/zip','application/x-zip-compressed','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(result.content_type??'')||result.content_type==='application/octet-stream'&&attachmentSuffix);
       const incoming=hex(result.content_sha256)?result.content_sha256:pdf||attachment?result.raw_sha256:null;
-      const healthy=!result.error_code && (notModified ? !!s.content_sha256 : result.status>=200 && result.status<300 && hex(incoming));
+      const healthy=!result.error_code && (notModified ? hex(s.content_sha256) : result.status>=200 && result.status<300 && hex(incoming));
       // PDF bytes are a change detector only, never extracted/verified policy text.
       const digest=healthy && !notModified ? incoming : s.content_sha256;
       const digestKind=healthy&&!notModified?(pdf?'pdf_bytes':attachment?'attachment_bytes':'text'):s.digest_kind;
@@ -146,11 +154,12 @@ export class MaintenanceRepository {
       const changed=healthy && (digest!==s.content_sha256 || linksDigest(nextLinks)!==linksDigest(previousLinks));
       const statusChanged=result.status!==s.last_http_status;
       const error=healthy?null:result.error_code?safeCode(result.error_code):notModified?'baseline_missing':result.status>=200&&result.status<300?'invalid_digest':'http_error';
+      const observationChanged=statusChanged||error!==s.error_code||byteLimit!==safeInspectionInteger(s.last_byte_limit,1,20971520)||declaredBytes!==safeInspectionInteger(s.last_declared_bytes,0,Number.MAX_SAFE_INTEGER);
       const title=healthy&&!notModified ? (result.title?.slice(0,1000)??s.title) : s.title;
       const failures=healthy?0:Math.min(1000,s.failure_count+1), hours=healthy?w.interval_hours:Math.min(168,Math.max(w.interval_hours,2**Math.min(failures,8)));
-      await c.query("UPDATE maintenance_sources SET title=$2,etag=$3,last_modified=$4,content_sha256=$5,raw_sha256=$6,last_checked_at=now(),last_changed_at=CASE WHEN $7 THEN now() ELSE last_changed_at END,last_http_status=$8,error_code=$9,failure_count=$10,digest_kind=$12,gap_code=$13,observed_links=$14::jsonb,next_check_at=now()+$11::int*interval '1 hour',lease_until=NULL,lease_token=NULL WHERE source_id=$1",[sourceId,title,healthy&&!notModified?result.etag?.slice(0,2000)??null:healthy?result.etag?.slice(0,2000)??s.etag:s.etag,healthy&&!notModified?result.last_modified?.slice(0,2000)??null:healthy?result.last_modified?.slice(0,2000)??s.last_modified:s.last_modified,digest,healthy&&!notModified&&hex(result.raw_sha256)?result.raw_sha256:s.raw_sha256,changed,result.status,error,failures,hours,digestKind,gap,encoded(nextLinks)]);
-      if (changed||statusChanged) {
-        await c.query('INSERT INTO maintenance_source_revisions(revision_id,source_id,http_status,content_sha256,previous_sha256,title,excerpt,content_changed,status_changed,error_code) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[randomUUID(),sourceId,result.status,digest,s.content_sha256,title,healthy&&!notModified?result.text_excerpt.slice(0,12000):'',changed,statusChanged,error]);
+      await c.query("UPDATE maintenance_sources SET title=$2,etag=$3,last_modified=$4,content_sha256=$5,raw_sha256=$6,last_checked_at=now(),last_changed_at=CASE WHEN $7 THEN now() ELSE last_changed_at END,last_http_status=$8,error_code=$9,failure_count=$10,digest_kind=$12,gap_code=$13,observed_links=$14::jsonb,last_byte_limit=$15,last_declared_bytes=$16,next_check_at=now()+$11::int*interval '1 hour',lease_until=NULL,lease_token=NULL WHERE source_id=$1",[sourceId,title,healthy&&!notModified?result.etag?.slice(0,2000)??null:healthy?result.etag?.slice(0,2000)??s.etag:s.etag,healthy&&!notModified?result.last_modified?.slice(0,2000)??null:healthy?result.last_modified?.slice(0,2000)??s.last_modified:s.last_modified,digest,healthy&&!notModified&&hex(result.raw_sha256)?result.raw_sha256:s.raw_sha256,changed,result.status,error,failures,hours,digestKind,gap,encoded(nextLinks),byteLimit,declaredBytes]);
+      if (changed||observationChanged) {
+        await c.query('INSERT INTO maintenance_source_revisions(revision_id,source_id,http_status,content_sha256,previous_sha256,title,excerpt,content_changed,status_changed,error_code,byte_limit,declared_bytes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',[randomUUID(),sourceId,result.status,digest,s.content_sha256,title,healthy&&!notModified?result.text_excerpt.slice(0,12000):'',changed,statusChanged,error,byteLimit,declaredBytes]);
         await c.query('DELETE FROM maintenance_source_revisions WHERE source_id=$1 AND revision_id IN (SELECT revision_id FROM maintenance_source_revisions WHERE source_id=$1 ORDER BY checked_at DESC,revision_id DESC OFFSET $2)',[sourceId,50]);
       }
       // An approved evidence URL gets its baseline without launching the already-reviewed result again.
@@ -170,7 +179,7 @@ export class MaintenanceRepository {
           if(added.rowCount){count++;discovered++;}
         }
       }
-      if (changed||statusChanged) await this.audit(c,'source_inspected',s.watch_id,{source_id:sourceId,changed,status_changed:statusChanged,error_code:error,digest_kind:digestKind,gap_code:gap});
+      if (changed||observationChanged) await this.audit(c,'source_inspected',s.watch_id,{source_id:sourceId,changed,status_changed:statusChanged,observation_changed:observationChanged,error_code:error,digest_kind:digestKind,gap_code:gap,byte_limit:byteLimit,declared_bytes:declaredBytes});
       return {changed,discovered};
     });
   }
@@ -413,9 +422,10 @@ export class MaintenanceRepository {
   }
   async publicStatus(config:MaintenanceConfig=DEFAULT_MAINTENANCE): Promise<Record<string,unknown>> {
     return this.read(async c=>{
-      const counts=required(await one(c,"SELECT (SELECT count(*)::int FROM maintenance_watches) watches,(SELECT count(*)::int FROM maintenance_watches WHERE enabled) active_watches,(SELECT count(*)::int FROM maintenance_sources) sources,(SELECT count(*)::int FROM maintenance_sources s JOIN maintenance_watches w USING(watch_id) WHERE s.enabled AND w.enabled AND s.error_code IS NOT NULL AND "+PARENT_GATE+") unavailable_sources,(SELECT count(*)::int FROM maintenance_sources WHERE error_code IS NOT NULL) recorded_source_failures,(SELECT count(*)::int FROM maintenance_reviews WHERE status='pending') pending_reviews,(SELECT count(*)::int FROM maintenance_watches WHERE current_public_id IS NOT NULL) publications"));
-      const freshness=required(await one(c,'SELECT max(last_checked_at) last_checked_at,max(last_changed_at) last_changed_at FROM maintenance_sources'));
-      const watches = await rows(c,"SELECT w.name,w.region,w.enabled,w.auto_research,w.interval_hours,w.freshness_days,w.last_research_at,w.dirty,w.discovery_mode,w.discovery_terms,w.discovery_limit,w.parent_watch_id,(SELECT count(*)::int FROM maintenance_sources s WHERE s.watch_id=w.watch_id) source_count,(SELECT max(last_checked_at) FROM maintenance_sources s WHERE s.watch_id=w.watch_id) last_checked_at,(SELECT count(*)::int FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND s.enabled AND w.enabled AND s.error_code IS NOT NULL AND "+PARENT_GATE+") unavailable_sources FROM maintenance_watches w ORDER BY w.auto_research DESC,w.created_at,w.watch_id LIMIT 250");
+      const active="s.enabled AND w.enabled AND "+PARENT_GATE;
+      const counts=required(await one(c,"SELECT (SELECT count(*)::int FROM maintenance_watches) watches,(SELECT count(*)::int FROM maintenance_watches WHERE enabled) active_watches,(SELECT count(*)::int FROM maintenance_sources) sources,(SELECT count(*)::int FROM maintenance_sources s JOIN maintenance_watches w USING(watch_id) WHERE "+active+" AND s.error_code IS NOT NULL AND s.error_code NOT IN ("+LIMITED_SQL+")) unavailable_sources,(SELECT count(*)::int FROM maintenance_sources s JOIN maintenance_watches w USING(watch_id) WHERE "+active+" AND s.error_code IN ("+LIMITED_SQL+")) inspection_limited_sources,(SELECT count(*)::int FROM maintenance_sources s JOIN maintenance_watches w USING(watch_id) WHERE "+active+" AND s.error_code IS NOT NULL) attention_sources,(SELECT count(*)::int FROM maintenance_sources WHERE error_code IS NOT NULL) recorded_source_failures,(SELECT count(*)::int FROM maintenance_reviews WHERE status='pending') pending_reviews,(SELECT count(*)::int FROM maintenance_watches WHERE current_public_id IS NOT NULL) publications"));
+      const freshness=required(await one(c,'SELECT max(last_checked_at) last_checked_at,max(last_changed_at) last_changed_at FROM maintenance_sources WHERE enabled'));
+      const watches=await rows(c,"SELECT w.name,w.region,w.enabled,w.auto_research,w.interval_hours,w.freshness_days,w.last_research_at,w.dirty,w.discovery_mode,w.discovery_terms,w.discovery_limit,w.parent_watch_id,(SELECT count(*)::int FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND s.enabled) source_count,(SELECT max(last_checked_at) FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND s.enabled) last_checked_at,(SELECT count(*)::int FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND "+active+" AND s.error_code IS NOT NULL AND s.error_code NOT IN ("+LIMITED_SQL+")) unavailable_sources,(SELECT count(*)::int FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND "+active+" AND s.error_code IN ("+LIMITED_SQL+")) inspection_limited_sources,(SELECT count(*)::int FROM maintenance_sources s WHERE s.watch_id=w.watch_id AND "+active+" AND s.error_code IS NOT NULL) attention_sources FROM maintenance_watches w ORDER BY w.auto_research DESC,w.created_at,w.watch_id LIMIT 250");
       return {...await this.statusStats(c,config),watches:watches.map(w=>({...w,last_research_at:iso(w.last_research_at),last_checked_at:iso(w.last_checked_at)})),state:counts.active_watches?'monitoring':counts.watches?'paused':'empty',counts,freshness:{last_checked_at:iso(freshness.last_checked_at),last_changed_at:iso(freshness.last_changed_at)},note:'网页变化监测不等于政策有效性认定；公开内容需运营者对照原文确认，非官方效力审定。'};
     });
   }
@@ -424,17 +434,24 @@ export class MaintenanceRepository {
       ...await this.statusStats(c,config),
       counts:required(await one(c,"SELECT (SELECT count(*)::int FROM maintenance_watches) watches,(SELECT count(*)::int FROM maintenance_sources) sources,(SELECT count(*)::int FROM maintenance_runs WHERE status IN ('reserved','submitted','awaiting_review')) unresolved_runs,(SELECT count(*)::int FROM maintenance_reviews WHERE status='pending') pending_reviews")),
       daily_limits:(await rows(c,'SELECT day::text,checks,research FROM maintenance_daily_limits ORDER BY day DESC LIMIT $1',[14])),
-      recent_failures:(await rows(c,"SELECT s.source_id,s.watch_id,s.url,w.name watch_name,s.last_checked_at,s.last_http_status,s.error_code FROM maintenance_sources s JOIN maintenance_watches w USING(watch_id) WHERE s.enabled AND w.enabled AND s.error_code IS NOT NULL AND "+PARENT_GATE+" ORDER BY last_checked_at DESC LIMIT $1",[30])).map(s=>({...s,last_checked_at:iso(s.last_checked_at),error_code:safeCode(s.error_code)})),
+      recent_failures:(await rows(c,"SELECT s.source_id,s.watch_id,s.url,w.name watch_name,s.last_checked_at,s.last_http_status,s.error_code,s.last_byte_limit,s.last_declared_bytes FROM maintenance_sources s JOIN maintenance_watches w USING(watch_id) WHERE s.enabled AND w.enabled AND s.error_code IS NOT NULL AND "+PARENT_GATE+" ORDER BY last_checked_at DESC LIMIT $1",[30])).map(s=>{const info=sourceInspectionSummary([{...s,enabled:true}],7).items[0]!;return {...s,last_checked_at:info.last_checked_at,last_http_status:info.http_status,http_status:info.http_status,error_code:info.error_code,inspection_state:info.state,byte_limit:info.byte_limit,declared_bytes:info.declared_bytes};}),
       runs:(await rows(c,'SELECT * FROM maintenance_runs ORDER BY created_at DESC,run_id LIMIT $1',[30])).map(r=>({...run(r),owner_user_id:r.owner_user_id,error_code:r.error_code?safeCode(r.error_code):null}))
     }));
   }
   async publicationStatus(publicIds: string[]): Promise<Record<string,PublicationMaintenance>> {
     if (!publicIds.length) return {};
     return this.read(async c=>{
-      const data=await rows(c,"SELECT v.*,w.current_public_id,w.source_generation,w.freshness_days,max(s.last_checked_at) last_check,max(s.last_changed_at) last_change,count(s.source_id) FILTER(WHERE s.enabled) source_count,bool_or(s.enabled AND (s.error_code IS NOT NULL OR s.content_sha256 IS NULL OR s.last_checked_at<now()-w.freshness_days*interval '1 day')) unavailable,now()>v.reviewed_at+w.freshness_days*interval '1 day' review_due FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) LEFT JOIN maintenance_sources s ON s.watch_id=w.watch_id WHERE v.public_id=ANY($1::text[]) GROUP BY v.watch_id,v.version,w.watch_id",[publicIds.slice(0,250)]);
+      // Both queries share the repository's read-only REPEATABLE READ transaction.
+      const data=await rows(c,"SELECT v.*,w.current_public_id,w.source_generation,w.freshness_days,now() observed_at,now()>v.reviewed_at+w.freshness_days*interval '1 day' review_due FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) WHERE v.public_id=ANY($1::text[])",[publicIds.slice(0,250)]);
+      const ids=[...new Set(data.map(r=>r.watch_id))];
+      const sourceRows=ids.length?await rows(c,"SELECT * FROM (SELECT s.watch_id,s.url,s.kind,s.enabled,s.last_checked_at,s.last_changed_at,s.last_http_status,s.error_code,s.content_sha256,s.digest_kind,s.gap_code,s.last_byte_limit,s.last_declared_bytes,count(*) OVER(PARTITION BY s.watch_id) source_count,max(s.last_checked_at) OVER(PARTITION BY s.watch_id) last_check,max(s.last_changed_at) OVER(PARTITION BY s.watch_id) last_change,row_number() OVER(PARTITION BY s.watch_id ORDER BY s.source_id) position FROM maintenance_sources s WHERE s.enabled AND s.watch_id=ANY($1::text[])) selected WHERE position<=$2 ORDER BY watch_id,position",[ids,MAX_SOURCES]):[];
+      const grouped=new Map<string,Row[]>();for(const s of sourceRows){const bucket=grouped.get(s.watch_id)??[];bucket.push(s);grouped.set(s.watch_id,bucket);}
       return Object.fromEntries(data.map(r=>{
-        const freshness:PublicationMaintenance['freshness']=r.unavailable||Number(r.source_count)===0?'sources_unavailable':Number(r.generation)!==Number(r.source_generation)?'source_changed':r.review_due||r.current_public_id!==r.public_id?'review_due':'current_review';
-        return [r.public_id,{public_id:r.public_id,watch_id:r.watch_id,version:r.version,reviewed_at:iso(r.reviewed_at)!,last_source_check_at:iso(r.last_check),last_source_change_at:iso(r.last_change),freshness,validity:freshness==='current_review'?'unassessed':'needs_review',note:'来源新鲜度不是法律有效性证明；展示运营者确认发布的公共快照，非官方效力审定。'} satisfies PublicationMaintenance];
+        const actual=grouped.get(r.watch_id)??[],inspection=sourceInspectionSummary(actual,Number(r.freshness_days),r.observed_at),n=inspection.counts;
+        const incomplete=actual.length>0&&Number(actual[0]!.source_count)>actual.length;
+        if(incomplete)inspection.notice+='仅展示前30个来源，超出部分未纳入分类计数；不能视为完整巡检。';
+        const freshness:PublicationMaintenance['freshness']=n.failed?'sources_unavailable':n.limited?'inspection_limited':Number(r.generation)!==Number(r.source_generation)?'source_changed':!n.total||n.baseline_missing||n.stale||n.unobserved||incomplete||r.review_due||r.current_public_id!==r.public_id?'review_due':'current_review';
+        return [r.public_id,{public_id:r.public_id,watch_id:r.watch_id,version:r.version,reviewed_at:iso(r.reviewed_at)!,last_source_check_at:iso(actual[0]?.last_check),last_source_change_at:iso(actual[0]?.last_change),freshness,validity:freshness==='current_review'?'unassessed':'needs_review',inspection,note:'来源新鲜度不是法律有效性证明；展示运营者确认发布的公共快照，非官方效力审定。'} satisfies PublicationMaintenance];
       }));
     });
   }
@@ -442,7 +459,10 @@ export class MaintenanceRepository {
     return this.read(async c=>(await rows(c,'SELECT v.version,v.reviewed_at,v.snapshot_json FROM maintenance_publication_versions v WHERE v.watch_id=(SELECT watch_id FROM maintenance_publication_versions WHERE public_id=$1) AND EXISTS(SELECT 1 FROM maintenance_watches mw JOIN publications current_public ON current_public.public_id=mw.current_public_id WHERE mw.watch_id=v.watch_id AND current_public.origin=$3) ORDER BY v.version DESC LIMIT $2',[publicId,250,'real'])).map(r=>({version:r.version,reviewed_at:iso(r.reviewed_at)!,publication:snapshot(r.snapshot_json as Publication)})));
   }
   async listChanges(limit=30): Promise<Record<string,unknown>[]> {
-    return this.read(async c=>(await rows(c,'SELECT s.url,w.name watch_name,r.title,r.checked_at,r.http_status,r.content_changed,r.status_changed,r.excerpt FROM maintenance_source_revisions r JOIN maintenance_sources s USING(source_id) JOIN maintenance_watches w ON w.watch_id=s.watch_id ORDER BY r.checked_at DESC,r.revision_id DESC LIMIT $1',[cap(limit,250)])).map(r=>({url:r.url,source_url:r.url,watch_name:r.watch_name,title:r.title,time:iso(r.checked_at),checked_at:iso(r.checked_at),last_changed_at:r.content_changed?iso(r.checked_at):null,status:r.http_status===200||r.http_status===304?'已检查':'来源异常',http_status:r.http_status,content_changed:r.content_changed,status_changed:r.status_changed,excerpt:String(r.excerpt).slice(0,500)})));
+    return this.read(async c=>(await rows(c,'SELECT s.url,w.name watch_name,r.title,r.checked_at,r.http_status,r.content_sha256,r.error_code,r.byte_limit,r.declared_bytes,r.content_changed,r.status_changed,r.excerpt FROM maintenance_source_revisions r JOIN maintenance_sources s USING(source_id) JOIN maintenance_watches w ON w.watch_id=s.watch_id ORDER BY r.checked_at DESC,r.revision_id DESC LIMIT $1',[cap(limit,250)])).map(r=>{
+      const info=sourceInspectionSummary([{enabled:true,url:r.url,last_checked_at:r.checked_at,last_http_status:r.http_status,content_sha256:r.content_sha256,error_code:r.error_code,last_byte_limit:r.byte_limit,last_declared_bytes:r.declared_bytes}],7).items[0]!;
+      return {url:info.source_url,source_url:info.source_url,watch_name:r.watch_name,title:r.title,time:info.last_checked_at,checked_at:info.last_checked_at,last_changed_at:r.content_changed?info.last_checked_at:null,status:info.state==='limited'?'巡检读取受限':info.state==='failed'?'巡检响应异常':info.state==='checked'?'已检查':'待建立基线',http_status:info.http_status,inspection_state:info.state,error_code:info.error_code,byte_limit:info.byte_limit,declared_bytes:info.declared_bytes,content_changed:r.content_changed,status_changed:r.status_changed,excerpt:String(r.excerpt).slice(0,500)};
+    }));
   }
   async requestCheck(watchId: string): Promise<void> {
     return this.write(async c=>{required(await one(c,'SELECT watch_id FROM maintenance_watches WHERE watch_id=$1 FOR UPDATE',[watchId])); await c.query('UPDATE maintenance_sources SET next_check_at=now(),lease_until=NULL,lease_token=NULL WHERE watch_id=$1 AND enabled AND (lease_until IS NULL OR lease_until<=now())',[watchId]); await this.audit(c,'check_requested',watchId);});

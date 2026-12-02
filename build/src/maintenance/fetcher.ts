@@ -21,6 +21,7 @@ export interface SourceInspection {
   /** Observed href hints only; no request, parser, body or verification claim. */
   attachment_links?: SourceAttachment[];
   not_modified: boolean; error_code: string | null;
+  byte_limit?: number | null; declared_bytes?: number | null;
   /** Private in-process handoff only; never enumerable in JSON responses. */
   raw_body?: Buffer;
 }
@@ -53,13 +54,31 @@ const MESSAGES: Record<FetchErrorCode, string> = {
   DECODE_ERROR: 'Source text could not be decoded', HTML_LIMIT: 'Source HTML exceeds parsing complexity limit',
 };
 export type TlsFailure = 'certificate' | 'handshake' | 'bad_ec_point';
-/** Fixed codes/classification only; never attaches raw errors, causes, URLs, IPs or credentials. */
+export type SourceResponseObservation = {
+  http_status: number; content_type: string | null; byte_limit: number; declared_bytes: number | null; final_url: string;
+};
+/** Fixed classification and optional response facts only; never raw errors, causes, headers or body. */
 export class KnownFetchError extends Error {
   readonly code: FetchErrorCode;
   readonly tls_failure: TlsFailure | null;
-  constructor(code: FetchErrorCode, tlsFailure: TlsFailure | null = null) {
+  readonly response_observation?: SourceResponseObservation;
+  constructor(code: FetchErrorCode, tlsFailure: TlsFailure | null = null, responseObservation?: SourceResponseObservation) {
     super(MESSAGES[code]); this.name = 'KnownFetchError'; this.code = code;
     this.tls_failure = code === 'TLS_CERTIFICATE_ERROR' ? 'certificate' : code === 'TLS_ERROR' ? tlsFailure : null;
+    if (responseObservation) {
+      // Only copy the fixed primitive fields; callers cannot attach headers/body/unknown error fields.
+      const { http_status, byte_limit, declared_bytes, final_url } = responseObservation;
+      try {
+        const candidate = new URL(final_url);
+        const safeUrl = sourceUrl(final_url, [candidate.hostname]);
+        if (Number.isInteger(http_status) && http_status >= 100 && http_status <= 599 &&
+          Number.isSafeInteger(byte_limit) && byte_limit > 0 && byte_limit <= 20 * 1024 * 1024) this.response_observation = Object.freeze({
+          http_status, content_type: contentTypeToken(responseObservation.content_type), byte_limit,
+          declared_bytes: typeof declared_bytes === 'number' && Number.isSafeInteger(declared_bytes) && declared_bytes >= 0 ? declared_bytes : null,
+          final_url: safeUrl.href,
+        });
+      } catch { /* Invalid observation URL never becomes metadata; internal URLs were already public-DNS checked. */ }
+    }
   }
 }
 const TLS_CERTIFICATE_CODES = new Set([
@@ -164,6 +183,16 @@ function validator(value: unknown): string | null {
 function header(response: IncomingMessage, name: string, cap = 1000): string | null {
   const value = response.headers[name];
   return typeof value === 'string' && value.length <= cap && !/[\x00-\x1f\x7f]/.test(value) ? value : null;
+}
+function contentTypeToken(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 1000 || /[\x00-\x1f\x7f-\x9f]/.test(value)) return null;
+  const token = value.split(';')[0]!.trim().toLowerCase();
+  return token.length <= 200 && /^[a-z0-9!#$%&'*+.^_`|~-]+\/[a-z0-9!#$%&'*+.^_`|~-]+$/.test(token) ? token : null;
+}
+function declaredBytes(response: IncomingMessage): number | null {
+  const value = response.headers['content-length'];
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  const bytes = Number(value); return Number.isSafeInteger(bytes) && bytes >= 0 ? bytes : null;
 }
 function abortable<T>(work: PromiseLike<T>, signal: AbortSignal): Promise<T> {
   if (signal.aborted) return Promise.reject(new KnownFetchError('TIMEOUT'));
@@ -408,6 +437,7 @@ export async function inspectSource(input: string, options: InspectSourceOptions
       const headers: Record<string, string> = { Accept: [...MIME_TYPES, ...ATTACHMENT_MIME_TYPES, 'application/octet-stream'].join(','), 'Accept-Encoding': 'identity', 'User-Agent': 'PolicyHarness-Maintenance/1.0', Connection: 'close' };
       if (url.origin === requested.origin) { if (etag) headers['If-None-Match'] = etag; if (modified) headers['If-Modified-Since'] = modified; }
       const response = await requestSource(url, address, headers, transport, signal, tlsRetry);
+      let observation: SourceResponseObservation | undefined;
       try {
         const status = response.statusCode ?? 0;
         if (!Number.isInteger(status) || status < 100 || status > 599) throw new KnownFetchError('INVALID_RESPONSE');
@@ -418,19 +448,23 @@ export async function inspectSource(input: string, options: InspectSourceOptions
           let target: string; try { target = new URL(location, url).href; } catch { throw new KnownFetchError('INVALID_REDIRECT'); }
           url = sourceUrl(target, domains); continue;
         }
-        const typeHeader = header(response, 'content-type') ?? ''; const mime = typeHeader.split(';')[0]!.trim().toLowerCase();
+        const typeHeader = header(response, 'content-type') ?? ''; const mime = contentTypeToken(typeHeader);
+        const declared = declaredBytes(response);
+        // This URL was allowed and all DNS records validated before this response was received.
+        if (status === 200) observation = { http_status: status, content_type: mime, byte_limit: maxBytes, declared_bytes: declared, final_url: url.href };
         const result: SourceInspection = {
           requested_url: requested.href, final_url: url.href, status, checked_at: new Date().toISOString(),
           etag: header(response, 'etag') ?? (status === 304 ? etag : null), last_modified: header(response, 'last-modified') ?? (status === 304 ? modified : null),
-          content_type: mime || null, raw_sha256: null, content_sha256: null, title: null, text_excerpt: '', links: [], not_modified: status === 304, error_code: null,
+          content_type: mime, byte_limit: maxBytes, declared_bytes: declared,
+          raw_sha256: null, content_sha256: null, title: null, text_excerpt: '', links: [], not_modified: status === 304, error_code: null,
         };
         if (status === 304) return result;
         if (status !== 200) { result.error_code = 'HTTP_' + status; return result; }
         const path = decodeURIComponent(url.pathname); // Final checked URL only; query/Content-Disposition do not grant a suffix.
         const attachmentSuffix = /\.(?:zip|docx|xlsx)$/i.test(path);
-        const attachment = ATTACHMENT_MIME_TYPES.has(mime) || (mime === 'application/octet-stream' && attachmentSuffix);
+        const attachment = ATTACHMENT_MIME_TYPES.has(mime ?? '') || (mime === 'application/octet-stream' && attachmentSuffix);
         if (/\.(?:doc|xls|docm|xlsm)(?:$|;)/i.test(path) ||
-          (!MIME_TYPES.has(mime) && !attachment) || (attachmentSuffix && !attachment)) throw new KnownFetchError('UNSUPPORTED_CONTENT_TYPE');
+          (!MIME_TYPES.has(mime ?? '') && !attachment) || (attachmentSuffix && !attachment)) throw new KnownFetchError('UNSUPPORTED_CONTENT_TYPE');
         const encoding = header(response, 'content-encoding');
         if ((response.headers['content-encoding'] !== undefined && encoding === null) ||
           (encoding ?? 'identity').trim().toLowerCase() !== 'identity') throw new KnownFetchError('UNSUPPORTED_ENCODING');
@@ -458,9 +492,14 @@ export async function inspectSource(input: string, options: InspectSourceOptions
           result.text_excerpt = '来源返回访问验证或机器人限制页面；未绕过，政策正文待人工核验。';
         }
         return result;
+      } catch (error) {
+        if (error instanceof KnownFetchError) throw new KnownFetchError(error.code, error.tls_failure, observation);
+        if (signal.aborted) throw new KnownFetchError('TIMEOUT', null, observation);
+        throw new KnownFetchError('NETWORK_ERROR', null, observation);
       } finally { response.destroy(); }
     }
   } catch (error) {
+    if (error instanceof KnownFetchError && error.response_observation) throw error;
     if (signal.aborted) throw new KnownFetchError('TIMEOUT'); if (error instanceof KnownFetchError) throw error;
     throw new KnownFetchError('NETWORK_ERROR');
   } finally { clearTimeout(timer); }

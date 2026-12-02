@@ -1,6 +1,28 @@
 # Repository publication verification / 仓库发布验证
 
-## R8 — declaration-ledger deepening, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+## R9 — response-aware inspection, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+This release records observed application, isolated PostgreSQL and live public-delivery results.
+Source inspection limits remain unchanged; this was not a new model-research or complete source-reading run.
+
+| Gate | Confirmed report or explicit unverified boundary |
+| --- | --- |
+| Application / real PG | **270 application passed; 75 isolated real-PG passed**: **28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. Ordinary **278** has **8 PG skips**, not passes. Do not add historical counts or equate tests with policies/legal coverage. |
+| Deployed schema | **10**, append-only nullable bounded sources `last_byte_limit INTEGER`, `last_declared_bytes BIGINT`; revisions `byte_limit`, `declared_bytes`. Migrations **1–9** unchanged; old HTTP 0/NULL metadata not backfilled. |
+| Root-cause correction | Previously natively read Nansha ZIP **4,491,713 bytes** was later rejected by a **3 MiB** inspection, wrongly presented via HTTP 0 as unavailable. Actual response is **200**; current classification is `limited / body_too_large`, local limit **3145728**, declared length **4491713**, baseline **false**. Declaration is not actual downloaded volume. |
+| Error observation / protection | `KnownFetchError` carries only real-response safe `response_observation` fields `http_status`, `content_type`, `byte_limit`, `declared_bytes`, `final_url`; no headers/body/partial hash. SSRF, all-DNS-public pinning, strict TLS, **3 MiB / 20 seconds** and model allowances unchanged. |
+| State and history | Failure preserves hash/ETag/gaps/observed links, not current full reading. Same HTTP 200 error/metadata changes retain revision/audit; metadata-only changes do not dirty/generate/start research. Public HTTP unknown is null; 200 alone is not read. |
+| One normal live source check | **3 Nansha sources**, checks **435 → 438**; ZIP as above, PDF **304** with old byte hash and `text_pending`, main HTML **200**. Research stays **4**, routine config **2/UTC day + 600 checks/UTC day + pending 10**, no reset, **0 new model work**. |
+| Public counters | **3 response failures + 1 limited = attention 4**; recorded historical failures **11** remain, including limits. `unavailable_sources` excludes limits; `inspection_limited_sources` and `attention_sources` separate current dimensions. Admin recent failures retain every error with state/actual HTTP/size. |
+| Public delivery contract | `maintenance.inspection` counts and at most **30** whitelisted items with scope notice; `inspection_limited`, response-error wording, stale/missing-baseline `review_due`; `unassessed` / `needs_review` validity. Web/full copy/Markdown must show HTTP, local limit, declared length, old baseline and text/OCR/effect boundaries. Byte-only `text_pending` does not negate earlier native full-text reading. |
+| R9 live UI / MCP / report | **37 real checks passed:** actual HTTP 200 / local cap / server-declared length, no invented baseline, unchanged policy/50 quotes/model note/version history/operator declaration, split counters, retained admin record, seven MCP tools, matching `policy_get`, web/copy/report, privacy and desktop/mobile layout. |
+| Schema 10 backup / restore; content v10 | **Passed:** independent restore matched 10 migrations, active content v10, 11 research tasks, 5 public copies, 3 public versions, 1 original private revision/once flag, 2 valid declaration chains, 3 size observations, all source/revision manifests and 38 payloads / 2,845,171 bytes. Real ZIP 200 / limited / 3145728 / 4491713 and accounting 438 checks / 4 research matched; routine cap 2/day verified. |
+| Hosted CI | Observe the workflow on the exact delivered commit; local success is not a substitute. |
+
+Original policies, quotations, public versions, approval dates and operational declarations remain
+unchanged. No legal-validity certification, complete source reread or policy-count increase is implied.
+
+## R8 — declaration-ledger deepening, 2026-12-03 Asia/Taipei / 2026-12-02 UTC (historical)
 
 This checkpoint reports the integration owner's observed facts for the existing two approved public
 copies; it is not another complete source-reading run. Both owner-UI declarations were recorded at

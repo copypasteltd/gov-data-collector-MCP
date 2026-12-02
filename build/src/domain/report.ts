@@ -1,12 +1,13 @@
 import type { Evidence, Policy, PolicyDocument, ResearchResult, ResearchView } from './types.js';
 import type{OperationalReviewState}from'../maintenance/review-declarations.js';
+import type{SourceInspectionSummary}from'../maintenance/inspection-state.js';
 
 /** Only this public DTO is read; private research input is never a public fallback. */
 export interface PublicPolicyReportData {
   policy: Policy; public_id: string; published_at: string; updated_at: string;
   origin: ResearchResult['origin']; partial: boolean; research_gaps: string[]; review_note: string;
   public_scope?: string | null; as_of?: string | null; scope_notice?: string;operational_review?:OperationalReviewState;
-  maintenance?: { version?: number; reviewed_at?: string | null; last_source_check_at?: string | null; last_source_change_at?: string | null; freshness?: string; validity?: string; note?: string } | null;
+  maintenance?: { version?: number; reviewed_at?: string | null; last_source_check_at?: string | null; last_source_change_at?: string | null; freshness?: string; validity?: string; note?: string;inspection?:SourceInspectionSummary } | null;
 }
 
 const MAX_REPORT_BYTES = 10 * 1024 * 1024;
@@ -178,6 +179,24 @@ function operationalReview(report:Report,state:OperationalReviewState|undefined)
   report.add('声明时间不是原审批时间；哈希只绑定公开快照及声明，不认证身份、来源真实性或法律效力。\n');
 }
 
+function sourceInspection(report:Report,inspection:SourceInspectionSummary|undefined):void{
+  report.add('\n### 来源巡检事实与边界\n\n');
+  if(!inspection){report.add('本视图未提供巡检事实摘要，不能推定来源失联、读取成功或正文已核。\n');return;}
+  report.field('巡检范围说明',inspection.notice);
+  const states={checked:'有限巡检完成',limited:'巡检读取受限',failed:'巡检响应异常',unobserved:'巡检事实未完整观察'};
+  for(const item of inspection.items){
+    report.add('\n- **登记来源：** ',sourceLink(item.source_url),'\n');
+    report.field('巡检状态',states[item.state]);report.field('最近巡检时间',item.last_checked_at);
+    report.field('实际HTTP状态',item.http_status===null?null:String(item.http_status),'本次未取得HTTP状态，不倒填或猜测');
+    report.field('巡检错误/限制码',item.error_code,'未记录限制或错误码');
+    report.field('本地读取字节上限',item.byte_limit===null?null:String(item.byte_limit)+' bytes');
+    report.field('服务器声明长度（不是实际下载量）',item.declared_bytes===null?null:String(item.declared_bytes)+' bytes');
+    report.field('已有字节/文本基线',item.baseline_available?'有保留基线；不代表本期完整读取':'未取得可用完整基线');
+    if(item.text_pending||item.byte_only)report.add('巡检只检测字节变化，未在本次巡检完成正文/OCR/法律核验；原研究阅读与此次巡检是不同记录。\n');
+    if(item.state==='limited')report.add('本地读取受限，不据此认定官网失联；没有生成本期完整字节或正文证据。\n');
+  }
+}
+
 /** Reads public fields only. Never inspect a private result, objective or arbitrary properties. */
 export function renderPublicPolicyReport(data: PublicPolicyReportData): string {
   const report = new Report();
@@ -201,6 +220,7 @@ export function renderPublicPolicyReport(data: PublicPolicyReportData): string {
     report.field('审阅时间', maintenance.reviewed_at); report.field('最近来源检查时间', maintenance.last_source_check_at);
     report.field('最近来源变化时间', maintenance.last_source_change_at); report.field('新鲜度标识', maintenance.freshness);
     report.field('有效性标识', maintenance.validity); report.field('维护说明', maintenance.note);
+    sourceInspection(report,maintenance.inspection);
     report.add('来源变化或检查成功不等于政策有效性审定。\n');
   }
   return report.finish();

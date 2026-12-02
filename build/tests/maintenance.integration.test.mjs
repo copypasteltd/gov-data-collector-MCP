@@ -355,4 +355,64 @@ describe('Maintenance / isolated opt-in REAL PostgreSQL',{concurrency:false,skip
     const attachments=[{url:url+'one.pdf',title:'<'.repeat(400),kind:'pdf'},{url:url+'two.zip',title:'>'.repeat(400),kind:'zip'}];await inspect(w,{attachment_links:attachments});const reserved=await store.reserveRun(await config());assert.equal(reserved.watch.watch_id,w.watch_id);const pinned=reserved.run.run_input;assert.ok(pinned.objective.length<=6000);assert.ok(pinned.objective.startsWith(objective));assert.deepEqual(pinned.seed_urls,[...w.seed_urls,...attachments.map(x=>x.url)]);assert.equal(pinned.objective.includes('<'.repeat(20)),false);assert.equal(pinned.objective.includes('>'.repeat(20)),false);
     const {startInput}=await import('../dist/domain/validation.js');assert.equal(startInput(pinned,{max_runtime_seconds:60,max_turns:1},{max_runtime_seconds:1800,max_turns:60}).input.objective,pinned.objective);
   });
+
+
+  it('retains real HTTP 200 local-limit size, baseline, headers and backoff without dirty/research',async t=>{
+    const w=await watch(t,'http200-limit'),links=[{url:url+'limits.zip',title:'SYNTHETIC attachment',kind:'zip'}];await inspect(w,{attachment_links:links});
+    const first=(await sources(w))[0];await sql.query('UPDATE maintenance_watches SET dirty=FALSE WHERE watch_id=$1',[w.watch_id]);const generation=Number((await storedWatch(w)).source_generation),d=await daily();
+    await inspect(w,{status:200,error_code:'body_too_large',raw_sha256:null,content_sha256:null,etag:null,last_modified:null,byte_limit:3145728,declared_bytes:4708106,attachment_links:[]});
+    const s=(await sources(w))[0];assert.equal(s.last_http_status,200);assert.equal(s.last_byte_limit,3145728);assert.equal(Number(s.last_declared_bytes),4708106);assert.equal(s.content_sha256,first.content_sha256);assert.equal(s.raw_sha256,first.raw_sha256);assert.equal(s.digest_kind,first.digest_kind);assert.equal(s.gap_code,first.gap_code);assert.equal(s.etag,first.etag);assert.deepEqual(s.observed_links,links);assert.equal(s.failure_count,1);assert.ok(s.next_check_at>s.last_checked_at);
+    const saved=await storedWatch(w);assert.equal(saved.dirty,false);assert.equal(Number(saved.source_generation),generation);assert.equal(await store.reserveRun(await config()),null);assert.equal((await daily()).research,d.research);
+    const revision=await one('SELECT * FROM maintenance_source_revisions WHERE source_id=$1 AND error_code=$2',[s.source_id,'body_too_large']);assert.equal(revision.http_status,200);assert.equal(revision.byte_limit,3145728);assert.equal(Number(revision.declared_bytes),4708106);assert.equal(revision.content_changed,false);assert.equal(revision.status_changed,false);
+  });
+
+  it('audits same-200 error/metadata transitions and clears omitted current metadata',async t=>{
+    const w=await watch(t,'same-status-meta');await inspect(w,{byte_limit:3145728,declared_bytes:100});const s=(await sources(w))[0];
+    const events=async()=>Number((await one('SELECT count(*) n FROM maintenance_source_revisions WHERE source_id=$1',[s.source_id])).n);
+    assert.equal(await events(),1);await inspect(w,{status:200,error_code:'body_too_large',byte_limit:3145728,declared_bytes:4708106});assert.equal(await events(),2);
+    await inspect(w,{status:200,error_code:'unsupported_encoding',byte_limit:3145728,declared_bytes:4708106});assert.equal(await events(),3);
+    await inspect(w,{status:200,error_code:'unsupported_encoding',byte_limit:2097152,declared_bytes:4708106});assert.equal(await events(),4);
+    await inspect(w,{status:200,error_code:'unsupported_encoding'});assert.equal(await events(),5);const last=(await sources(w))[0];assert.equal(last.last_byte_limit,null);assert.equal(last.last_declared_bytes,null);
+    const change=(await store.listChanges(250)).find(x=>x.source_url===s.url);assert.equal(change.inspection_state,'limited');assert.equal(change.status,'巡检读取受限');assert.equal(change.http_status,200);assert.equal(change.error_code,'unsupported_encoding');assert.equal(change.byte_limit,null);
+  });
+
+  it('keeps legacy HTTP zero unknown in limited public/admin/revision projections',async t=>{
+    const p=await pending(t,'legacy-limited'),published=await store.approveReview(p.review.review_id,approval,principal);await inspect(p.w,{status:0,error_code:'body_too_large',content_sha256:null,raw_sha256:null});
+    const s=(await sources(p.w))[0],status=(await store.publicationStatus([published.publication.public_id]))[published.publication.public_id];assert.equal(s.last_http_status,0);assert.equal(status.freshness,'inspection_limited');assert.equal(status.inspection.items[0].http_status,null);assert.equal(status.inspection.items[0].state,'limited');
+    const failure=(await store.adminStatus(await config())).recent_failures.find(x=>x.source_id===s.source_id);assert.equal(failure.http_status,null);assert.equal(failure.last_http_status,null);assert.equal(failure.inspection_state,'limited');assert.equal((await store.listChanges(250)).find(x=>x.source_url===s.url).http_status,null);
+  });
+
+  it('publishes source URL limited vs failed summaries without changing approval or snapshot',async t=>{
+    const p=await pending(t,'published-summary'),published=await store.approveReview(p.review.review_id,approval,principal),id=published.publication.public_id;
+    const snapshot=await one('SELECT snapshot_json,reviewed_at FROM maintenance_publication_versions WHERE public_id=$1',[id]),review=await store.getReview(p.review.review_id);
+    await inspect(p.w,{status:200,error_code:'body_too_large',byte_limit:3145728,declared_bytes:4708106,content_sha256:null,raw_sha256:null});let status=(await store.publicationStatus([id]))[id];assert.equal(status.freshness,'inspection_limited');assert.equal(status.validity,'needs_review');assert.equal(status.inspection.counts.limited,1);assert.equal(status.inspection.items[0].source_url,p.w.seed_urls[0]);assert.equal(status.inspection.items[0].http_status,200);assert.equal(status.inspection.items[0].declared_bytes,4708106);
+    noPrivate(status.inspection,[p.w.watch_id,p.w.objective,p.r.research_id,(await sources(p.w))[0].source_id]);await inspect(p.w,{status:404,error_code:'HTTP_404',content_sha256:null,raw_sha256:null});status=(await store.publicationStatus([id]))[id];assert.equal(status.freshness,'sources_unavailable');assert.equal(status.inspection.counts.failed,1);assert.equal(status.inspection.items[0].http_status,404);assert.equal((await store.listChanges(250)).find(x=>x.source_url===p.w.seed_urls[0]).status,'巡检响应异常');
+    assert.deepEqual(await one('SELECT snapshot_json,reviewed_at FROM maintenance_publication_versions WHERE public_id=$1',[id]),snapshot);assert.deepEqual(await store.getReview(p.review.review_id),review);
+  });
+
+  it('raw-only checked baselines stay text-pending and stale/missing baselines are review-due not unavailable',async t=>{
+    const p=await pending(t,'raw-only-summary'),published=await store.approveReview(p.review.review_id,approval,principal),id=published.publication.public_id,s=(await sources(p.w))[0];
+    await inspect(p.w,{content_type:'application/pdf',content_sha256:null,raw_sha256:hash('b')});
+    let status=(await store.publicationStatus([id]))[id];assert.equal(status.freshness,'current_review');assert.equal(status.inspection.counts.checked,1);assert.equal(status.inspection.counts.byte_only,1);assert.equal(status.inspection.counts.text_pending,1);
+    await sql.query("UPDATE maintenance_sources SET digest_kind='text',gap_code=NULL,last_checked_at=now()-interval '8 days' WHERE source_id=$1",[s.source_id]);status=(await store.publicationStatus([id]))[id];assert.equal(status.freshness,'review_due');assert.equal(status.inspection.counts.stale,1);assert.equal(status.inspection.counts.failed,0);
+    await sql.query('UPDATE maintenance_sources SET content_sha256=NULL,last_checked_at=now() WHERE source_id=$1',[s.source_id]);status=(await store.publicationStatus([id]))[id];assert.equal(status.freshness,'review_due');assert.equal(status.inspection.counts.baseline_missing,1);assert.equal(status.inspection.counts.unobserved,1);
+  });
+
+  it('counts three failed plus one limited active source while parent/pause/retirement only affect active attention',async t=>{
+    const baseline=(await store.publicStatus(await config())).counts,w=await watch(t,'attention-four',{seed_urls:Array.from({length:4},()=>url+randomUUID())});
+    // Public watch projection is bounded to 250 rows; position this exact owned fixture inside that window.
+    await sql.query("UPDATE maintenance_watches SET created_at='2000-01-01T00:00:00Z' WHERE watch_id=$1",[w.watch_id]);
+    await inspect(w,s=>({status:s.url===w.seed_urls[0]?200:404,error_code:s.url===w.seed_urls[0]?'body_too_large':'http_error',content_sha256:null,raw_sha256:null}));
+    let status=await store.publicStatus(await config()),own=status.watches.find(x=>x.name===w.name);assert.equal(status.counts.unavailable_sources,baseline.unavailable_sources+3);assert.equal(status.counts.inspection_limited_sources,baseline.inspection_limited_sources+1);assert.equal(status.counts.attention_sources,baseline.attention_sources+4);assert.equal(own.unavailable_sources,3);assert.equal(own.inspection_limited_sources,1);assert.equal(own.attention_sources,4);
+    const historical=status.counts.recorded_source_failures;await store.setWatchEnabled(w.watch_id,false);status=await store.publicStatus(await config());assert.equal(status.counts.attention_sources,baseline.attention_sources);assert.equal(status.counts.recorded_source_failures,historical);await store.setWatchEnabled(w.watch_id,true);
+    const parent=await watch(t,'attention-parent',{discovery_mode:'review',discovery_terms:['SYNTHETIC']});await sql.query('UPDATE maintenance_watches SET parent_watch_id=$2 WHERE watch_id=$1',[w.watch_id,parent.watch_id]);await store.setWatchEnabled(parent.watch_id,false);status=await store.publicStatus(await config());assert.equal(status.counts.attention_sources,baseline.attention_sources);assert.equal(status.counts.recorded_source_failures,historical);
+    await store.setWatchEnabled(parent.watch_id,true);status=await store.publicStatus(await config());assert.equal(status.counts.attention_sources,baseline.attention_sources+4);const s=(await sources(w))[0];await sql.query('UPDATE maintenance_sources SET enabled=FALSE WHERE source_id=$1',[s.source_id]);status=await store.publicStatus(await config());assert.equal(status.counts.attention_sources,baseline.attention_sources+3);assert.equal(status.counts.recorded_source_failures,historical);
+  });
+
+  it('rejects bad inspection metadata before any source/revision/audit/watch write',async t=>{
+    const w=await watch(t,'bad-metadata');const claimed=await store.claimSources(await config()),s=claimed.find(x=>x.watch_id===w.watch_id);assert.ok(s);
+    const before=(await sources(w))[0],beforeWatch=await storedWatch(w),audit=Number((await one('SELECT count(*) n FROM maintenance_audit_events WHERE watch_id=$1',[w.watch_id])).n);
+    for(const meta of [{byte_limit:0},{byte_limit:20971521},{byte_limit:1.5},{declared_bytes:-1},{declared_bytes:9007199254740992},{declared_bytes:'9007199254740992'},{declared_bytes:'1e3'},{declared_bytes:{toString:()=> '1'}}])await assert.rejects(()=>store.recordInspection(s.source_id,inspection(s,meta),30),codeIs('invalid_input'));
+    assert.deepEqual((await sources(w))[0],before);assert.deepEqual(await storedWatch(w),beforeWatch);assert.equal(Number((await one('SELECT count(*) n FROM maintenance_source_revisions WHERE source_id=$1',[s.source_id])).n),0);assert.equal(Number((await one('SELECT count(*) n FROM maintenance_audit_events WHERE watch_id=$1',[w.watch_id])).n),audit);await store.recordInspection(s.source_id,inspection(s,{byte_limit:3145728,declared_bytes:0}),30);
+  });
 });

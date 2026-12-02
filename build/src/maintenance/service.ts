@@ -4,7 +4,7 @@ import type { Principal, ResearchRecord } from '../domain/types.js';
 import type { ResearchService } from '../domain/research-service.js';
 import type { Repository } from '../storage/repository.js';
 import { MaintenanceRepository } from './repository.js';
-import { inspectSource } from './fetcher.js';
+import { inspectSource,KnownFetchError } from './fetcher.js';
 import { maintenanceRunInput } from './types.js';
 import {validateDiscoverySettings} from './discovery.js';
 import {ArchiveStore,DEFAULT_ARCHIVE_CONFIG,type ArchiveConfig} from './archive.js';
@@ -15,6 +15,14 @@ export function officialSourceUrl(value:unknown):string {
   let url:URL;try{url=new URL(string(value,'source_url',3000,true));}catch{throw new AppError('invalid_input','维护来源必须是有效官方URL。');}
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.port&&!['80','443'].includes(url.port)||!/(^|\.)gov\.cn$/i.test(url.hostname))throw new AppError('invalid_input','维护来源只接受无凭据、标准端口的官方gov.cn HTTP(S) URL。');
   url.hash='';if(url.href.length>3000)throw new AppError('invalid_input','规范化后的维护来源URL超长。');return url.href;
+}
+/** Preserve only metadata emitted by our validated source transport; arbitrary thrown objects are never observations. */
+export function inspectionFailureResult(url:string,error:unknown,checkedAt=new Date().toISOString()):InspectionResult{
+  const known=error instanceof KnownFetchError?error:null,observed=known?.response_observation;
+  return{requested_url:url,final_url:observed?.final_url??url,status:observed?.http_status??0,checked_at:checkedAt,
+    etag:null,last_modified:null,content_type:observed?.content_type??null,raw_sha256:null,content_sha256:null,
+    title:null,text_excerpt:'',links:[],not_modified:false,error_code:known?.code??'source_check_failed',
+    byte_limit:observed?.byte_limit??null,declared_bytes:observed?.declared_bytes??null};
 }
 export class MaintenanceService {
   private timer:ReturnType<typeof setTimeout>|undefined;private cycle:Promise<void>|null=null;private stopped=true;private lastError:MaintenanceError|null=null;private lastCycle:string|null=null;private nextCycle:string|null=null;private archiveError:string|null=null;
@@ -44,7 +52,7 @@ export class MaintenanceService {
         try{let useConditional=true;const capturing=this.archives&&this.config.archive_enabled!==false;if(capturing){const saved=await this.archives!.list(source.source_id,10);useConditional=saved.items.some(item=>item.sha256===source.raw_sha256);}
           if(source.kind==='seed'&&(source.etag||source.last_modified)&&await this.store.hasIncompleteCandidateTitle(source.source_id))useConditional=false;
           result=await this.inspect(source.url,{etag:useConditional?source.etag:null,last_modified:useConditional?source.last_modified:null,...(capturing?{capture_body:true}:{})});}
-        catch(error){result={requested_url:source.url,final_url:source.url,status:0,checked_at:new Date().toISOString(),etag:null,last_modified:null,content_type:null,raw_sha256:null,content_sha256:null,title:null,text_excerpt:'',links:[],not_modified:false,error_code:typeof(error as any)?.code==='string'?String((error as any).code).slice(0,80):'source_check_failed'};}
+        catch(error){result=inspectionFailureResult(source.url,error);}
         // The persistent discovery classifier applies the authorized topic rules; do not truncate to legacy source slots first.
         result.links=result.links.slice(0,250);
         await this.store.recordInspection(source.source_id,{...result,lease_token:source.lease_token},this.config.max_discovered_per_watch);
