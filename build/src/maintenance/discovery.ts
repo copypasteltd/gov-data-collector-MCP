@@ -3,7 +3,8 @@ import { AppError } from '../domain/errors.js';
 export type DiscoveryMode = 'off'|'review'|'auto';
 export type DiscoveryStatus = 'new'|'admitted'|'dismissed';
 export interface DiscoverySettings { discovery_mode:DiscoveryMode; discovery_terms:string[]; discovery_limit:number; }
-export interface DiscoveryCandidate { candidate_id:string; watch_id:string; source_id:string; url:string; title:string; document_kind:'html'|'pdf'; first_seen:string; last_seen:string; status:DiscoveryStatus; child_watch_id:string|null; decision_note:string|null; }
+export interface CandidateAdmission {eligible:boolean;automatic_eligible:boolean;blockers:string[];automatic_blockers:string[];checked_at:string;earliest_budget_reset_at:string|null;budget:{research_used:number;research_limit:number;unresolved_runs:number;pending_limit:number;unresearched_children:number;child_limit:number};notice:string;}
+export interface DiscoveryCandidate { admission?:CandidateAdmission; candidate_id:string; watch_id:string; source_id:string; url:string; title:string; document_kind:'html'|'pdf'; first_seen:string; last_seen:string; status:DiscoveryStatus; child_watch_id:string|null; decision_note:string|null; }
 export interface DiscoveryPage { items:DiscoveryCandidate[]; total:number; limit:number; offset:number; next_offset:number|null; }
 export interface CandidateLink { url:string; title:string; document_kind:'html'|'pdf'; }
 
@@ -39,6 +40,35 @@ function documentLike(url:string,kind:'html'|'pdf'):boolean {
     || /(?:content|article)\.aspx?$/.test(path)&&[...u.searchParams.keys()].some(k=>/^(?:id|articleid|contentid)$/i.test(k)&&/^\d+$/.test(u.searchParams.get(k)??''));
 }
 
+/** Shared current-scope classification. Historical redirect-host provenance is not reconstructed here. */
+export function candidateDocumentBlockers(watch:Partial<DiscoverySettings>,candidate:{url:unknown;title:unknown;document_kind:unknown}):string[]{
+ const url=canonicalDiscoveryUrl(candidate.url),title=candidate.title,kind=candidate.document_kind;
+ if(!url||!['html','pdf'].includes(String(kind))||typeof title!=='string'||!title.trim()||title.length>1000||!documentLike(url,kind as 'html'|'pdf'))return['invalid_document'];
+ const terms=Array.isArray(watch.discovery_terms)?watch.discovery_terms.filter((term):term is string=>typeof term==='string'&&!!term.trim()):[];
+ if(!terms.some(term=>title.includes(term)))return['terms_mismatch'];
+ if(!/政策|通知|办法|指南|公告|申报|补贴/.test(title)||/统计|新闻首页|新闻中心|网站首页|栏目首页|(?:个人|人员|获奖|受助|拟享受|享受).{0,20}名单|名单.{0,20}公示|第.{1,10}批次.{0,30}补贴.{0,15}公示|补贴.{0,15}(?:发放|不符合).{0,15}公示/.test(title))return['invalid_document'];
+ return[];
+}
+export function currentCandidateBlockers(
+ candidate:{status:unknown;url:unknown;title:unknown;document_kind:unknown},
+ parent:Partial<DiscoverySettings>&{parent_watch_id?:string|null;enabled?:boolean;auto_research?:boolean;seed_urls?:string[]},
+ source:{kind?:string;enabled?:boolean;url?:string}|null,
+):string[]{
+ const blockers:string[]=[];
+ if(candidate.status!=='new')blockers.push('candidate_not_new');
+ if(parent.parent_watch_id)blockers.push('parent_nested');
+ if(parent.enabled!==true)blockers.push('parent_paused');
+ if(parent.auto_research!==true)blockers.push('parent_research_disabled');
+ if(!['review','auto'].includes(String(parent.discovery_mode)))blockers.push('parent_discovery_off');
+ if(!source)blockers.push('source_missing');
+ else{
+  if(source.kind!=='seed')blockers.push('source_not_seed');
+  if(source.enabled!==true)blockers.push('source_retired');
+  if(!Array.isArray(parent.seed_urls)||!parent.seed_urls.includes(String(source.url)))blockers.push('source_not_current');
+ }
+ blockers.push(...candidateDocumentBlockers(parent,candidate));return blockers;
+}
+
 // Link text and URLs are untrusted data. They never become instructions or policy records.
 export function extractCandidates(
   watch:Partial<DiscoverySettings>&{parent_watch_id?:string|null},
@@ -55,10 +85,8 @@ export function extractCandidates(
   for (const link of result.links) {
     const url=canonicalDiscoveryUrl(link.url), title=link.title;
     if (!url||seen.has(url)||!hosts.has(new URL(url).hostname)||!['html','pdf'].includes(link.kind)||typeof title!=='string'||!title.trim()||title.length>1000) continue;
-    if (!settings.discovery_terms.some(term=>title.includes(term))||!/政策|通知|办法|指南|公告|申报|补贴/.test(title)) continue;
-    if (/统计|新闻首页|新闻中心|网站首页|栏目首页|(?:个人|人员|获奖|受助|拟享受|享受).{0,20}名单|名单.{0,20}公示|第.{1,10}批次.{0,30}补贴.{0,15}公示|补贴.{0,15}(?:发放|不符合).{0,15}公示/.test(title)) continue;
     const kind=link.kind as 'html'|'pdf';
-    if (!documentLike(url,kind)) continue;
+    if(candidateDocumentBlockers(settings,{url,title,document_kind:kind}).length)continue;
     if(!existing.has(url)&&fresh>=settings.discovery_limit) continue;
     seen.add(url);output.push({url,title,document_kind:kind});
     if(!existing.has(url)) fresh++;

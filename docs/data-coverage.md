@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v12.json
+  data/guangdong/system-content/gd-methods-20261202-v13.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -96,12 +96,18 @@ records a single public-read snapshot and assessment instant, eight real Postgre
 57 live preservation/delivery checks and an independent restore. It retains all earlier IDs and
 administrative changes: 16 principles, 14 workflow steps, 15 workstreams and 40 issues.
 Request-level consistency does not establish nationwide policy or legal completeness.
-The [current owner-evidence revision](<../build/data/guangdong/system-content/gd-methods-20261202-v12.json>)
+The [frozen owner-evidence revision](<../build/data/guangdong/system-content/gd-methods-20261202-v12.json>)
 records advisory supplement eligibility, private original-snapshot readback, seen-result digest guards
 and owner-filtered review history. The 34 browser checks with simulated APIs, 39 production GET-only
 checks and independent restore are distinct evidence layers; no real model supplement was started.
 All earlier IDs and administrative changes remain: 17 principles, 15 workflow steps, 16 workstreams,
 5 unchanged changes and 40 issues. Data and legal unknowns are not closed by operations acceptance.
+The [current candidate-gates revision](<../build/data/guangdong/system-content/gd-methods-20261202-v13.json>)
+records current parent/seed/term authorization, distinct manual/automatic admission advice and
+conditional budget waits. Independent PostgreSQL regressions, 30 browser checks with simulated APIs,
+40 production GET-only checks and a complete restore verified the change without admitting any
+production candidate or starting model work. It retains all previous IDs and administrative changes:
+18 principles, 16 workflow steps, 17 workstreams and 40 issues.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.

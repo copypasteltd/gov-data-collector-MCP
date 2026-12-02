@@ -1,5 +1,30 @@
 # Repository publication verification / 仓库发布验证
 
+## R12 — current-candidate admission and read-only diagnostics
+
+Schema remains **10**. No DDL, new endpoint, seven-tool MCP change, model work or quota increase.
+This section supersedes current candidate-admission behavior; R11/R10/R9 counts stay historical.
+
+| Gate | Observed result |
+| --- | --- |
+| Red-before-fix regression | Old `158df73` normal-saveWatch TEST PG cases genuinely failed to reject an old-term candidate and an old-source candidate after current authorization changed. Unexpected children were exactly fixture-cleaned before repair. |
+| Application | **278 PASS**; ordinary **294** includes **16 PG skips**, not passes. Two added pure-unit cases cover extraction/classifier agreement and nonmutation. |
+| Isolated real PostgreSQL | **98 PASS** = **13 discovery (old 7 + new 6) + 9 owner HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 5 archives + 5 public-service + 15 core**. New cases cover current scope, retired source, later-valid selection, safe cross-government redirect, SELECT-only diagnostics/write agreement and preserved decisions/idempotency. |
+| Browser, simulated API | **30 Playwright PASS**, all mutations intercepted fixtures, **0 production writes / 0 model calls**. Missing/malformed/stale advice and forced-enabled DOM clicks fail closed; 409/429 requires explicit refresh, never resend. |
+| Production GET-only | **40 PASS** with **0 browser production writes / 0 real model calls**. Current candidate diagnostics and repeated snapshot facts, disabled admit/available dismiss, historical no-form, 401/403, header-only Key, logout, seven MCP tools and mobile without overflow passed. |
+| Preservation | Before/after matches **new 2 / admitted 2 / dismissed 1**, **active children 2 / watches 106**, **5 public copies / 149 quotations**, declarations and public histories. No new child, candidate decision or real study. |
+| Deployed service | Activated `candidate-admission` is healthy at schema **10**. Both new candidates have `eligible:false` and `automatic_eligible:false`, only `research_budget_exhausted`: **4 used / 2 limit**, pending **0**, unresearched children **0**. |
+| Content v13 and full restore | **Passed:** schema 10, active content v13, 11 tasks, 5 public copies, 106 watches, 5 candidates (2 new / 2 admitted / 1 dismissed), 3 public versions, 1 original private revision/once flag, 2 valid declaration chains, 6 size observations and 38 original payload hashes / 2,845,171 bytes matched. Candidate decisions, parent scope, public/review/source manifests and accounting 441 checks / 4 admissions matched; routine cap 2/day verified. |
+| Hosted CI | Check the workflow on the exact delivered commit; local success and older runs do not substitute. |
+
+The production **2026-12-03T00:00:00Z** reset is conditional daily-budget information, not an execution
+promise. Actual **4/2** is normal waiting, not a fault. Routine config remains **2 research/day +
+600 checks/day + pending 10**; no usage reset or extra allowance. Read-only advice never reserves or
+certifies runtime readiness. Existing advisory-40 and budget/capacity gates remain; safe historical
+cross-government redirects are not retroactively invalidated, and legacy host provenance is not guessed.
+Already reserved work keeps original submission gates without another new-admission daily-budget check.
+For the complete contract see [API](<api.md>), [operations](<operations.md>) and [tests](<testing.md>).
+
 ## R11 — owner evidence operations and seen-result guards
 
 Schema remains **10**, with no migration. The previously backend-only supplement and private-history

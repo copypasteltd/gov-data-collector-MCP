@@ -157,6 +157,39 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 “未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
 
+## R12 — 当前授权范围准入与可见等待原因
+
+候选列表为每条 `new` 候选分别展示**人工登记**与**自动登记**状态、具体中文阻断原因、实际预算/容量
+比例及检查时点。修改授权关键词或替换种子来源后，旧候选不会沿用旧授权：准入时重新核对当前父主题、
+来源和具体文档规则。失效候选仍保留 `new`，不删除、不自动忽略；已登记/已忽略决定保持原样。
+
+父主题为 review 或 auto 时均可人工登记，但不能越过当前范围、全局开关、研究预算及 pending/子主题容量。
+自动登记还要求 auto 模式、原生工作和研究队列门禁允许。创建子主题**不扣研究次数**，原研究预留才扣；
+已预留任务仍按原提交门禁处理，不再次套用新准入的每日额度。已 admitted 重试返回原子主题，不因新配置
+或额度变成新建；dismissed 不复活。
+
+现有管理员候选 GET 附带只读 `admission` 诊断，仅为瞬时建议，**不预留、不保证运行时已就绪**。
+人工登记仅在完整、未失效的 `eligible:true` DTO 下可用；缺失、畸形、过期均禁用，点击处理也重查，
+移除 DOM 的 disabled 不能绕过。忽略不依赖 eligibility，但仍须备注。任何共享 mutation 开始即使旧诊断
+失效；**409/429 不自动重发，须主动刷新重读**。历史决定无表单。内存 Key、header-only、退出清理和
+移动端行为保持。
+
+已确认应用 **278 PASS**；普通 **294** 含 **16 PG skip，不计 pass**。真实独立 PG **98 PASS**：
+**13 discovery + 9 运营 HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement
++ 5 archives + 5 public-service + 15 core**。**30 项模拟 API 的 Playwright 检查通过**，写操作全部为
+intercept fixture，**0 生产写入、0 模型调用**，不能等同生产验收。已部署 `candidate-admission`
+release 且 health 正常；已观察生产两条新候选仅因 `research_budget_exhausted` 同时不能人工/自动登记：
+实际 **4 / 配置 2**、pending **0**、未研究子主题 **0**，最早 UTC 预算重置为
+**2026-12-03T00:00:00Z**。这是正常等待，不是系统故障，也不承诺届时执行。
+
+**40 项生产 GET-only 验收全部通过**，前后保持 **new 2 / admitted 2 / dismissed 1、active child 2、
+主题 106、公开副本 5 / 引文 149**，声明和历史未变。独立恢复已匹配第十三版台账、候选决定、父主题
+授权范围、私有原快照、两条声明链及 **38 份原件全部哈希／2,845,171 字节**；CI 以实际交付提交
+的工作流结果为准。schema 仍 **10**，**无 DDL、新 endpoint、七 MCP 工具变更、
+新增模型工作或额度变化**；配置仍为 **2 次研究/日、600 次巡检/日、pending 10**。
+下方 R11/R10/R9 数字原样保留为历史。详见 [API](<docs/api.md>)、[运营](<docs/operations.md>)、
+[测试](<docs/testing.md>)、[发布门禁](<docs/release-verification.md>)。
+
 ## R11 — Owner 原稿检查、补证预检与摘要绑定审核
 
 本轮补齐此前只有后端补证/history、没有 UI 入口的问题：Owner 控制台新增私有研究 inspector、只读补证

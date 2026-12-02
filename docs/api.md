@@ -1,5 +1,91 @@
 # MCP and HTTP API
 
+## R12 — current-candidate admission diagnostics (schema 10)
+
+This extends the existing **admin-only** `GET /api/admin/maintenance/candidates`; there is no new
+endpoint or public/MCP field. The existing page envelope and filters remain. Each HTTP item now
+includes `admission` with these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `eligible` | Current manual-admission advice, not a reservation. |
+| `automatic_eligible` | Current automatic-admission advice, including the extra automatic gates. |
+| `blockers[]` / `automatic_blockers[]` | Concrete blocker codes for the corresponding mode. |
+| `checked_at` | Assessment instant shared by that snapshot's diagnostics. |
+| `earliest_budget_reset_at` | UTC daily-budget reset instant when a budget condition applies, otherwise `null`; not an execution time. |
+| `budget` | Only `research_used`, `research_limit`, `unresolved_runs`, `pending_limit`, `unresearched_children`, `child_limit`. |
+| `notice` | Scope/instantaneous-advice limitation. |
+
+Global facts, page count, candidate page and parent/source joins are read within **one repeatable-read,
+read-only snapshot**. Queries are SELECT-only: no daily-budget row creation/update, worker kick,
+reservation or model call. No other user's private queue IDs, targets or identity are returned.
+An older in-process `listCandidates` caller without configuration may retain its old payload;
+HTTP always supplies diagnostics. `eligible` does not certify runtime availability/capabilities.
+
+### Manual and automatic blocker codes
+
+Manual admission rechecks the global enable/research switches, research budget, pending and
+unresearched-child caps, plus the current parent/source/document authorization. Review **or** auto
+parent mode permits manual registration even while executor work exists, but never bypasses those
+budget/capacity gates. Automatic admission requires auto mode and additionally blocks on unsettled
+native work or queued research. `automatic_blockers` includes the applicable manual blockers.
+
+| Code | Condition |
+| --- | --- |
+| `candidate_not_new` | Already admitted/dismissed; no new decision form. An admitted retry still returns its existing child. |
+| `maintenance_paused` | Global maintenance is disabled. |
+| `auto_research_disabled` | Global research switch is disabled. |
+| `research_budget_exhausted` | Actual UTC-day research usage has reached/exceeded the configured limit. |
+| `pending_capacity_full` | Unresolved-run capacity is full. |
+| `child_capacity_full` | Unresearched-child capacity is full. |
+| `parent_nested` | Parent is itself nested. |
+| `parent_paused` | Parent is paused. |
+| `parent_research_disabled` | Parent research is disabled. |
+| `parent_discovery_off` | Parent discovery is off. |
+| `source_missing` | Referenced source cannot be resolved under the parent. |
+| `source_not_seed` | Referenced source is not a seed. |
+| `source_retired` | Referenced source is disabled/retired. |
+| `source_not_current` | Source URL is no longer in the current parent's `seed_urls`. |
+| `invalid_document` | Item type, concrete document path, policy-title signal or exclusion rules fail. |
+| `terms_mismatch` | Candidate no longer matches current literal authorized terms. |
+| `parent_review_required` | Automatic only: parent is review rather than auto. |
+| `native_work_unsettled` | Automatic only: native work has not settled. |
+| `research_queued` | Automatic only: research is already queued. |
+
+### Current authorization and write semantics
+
+`candidateDocumentBlockers` and `currentCandidateBlockers` share the pure extraction rules for
+original item type, concrete-document path, literal keywords, policy-title signal and exclusions.
+Admission rechecks source ownership by parent, `kind=seed`, enabled state and membership of its URL
+in the current parent's `seed_urls`, together with current terms. The original advisory-40 lock and
+budget gates stay in the write transaction. Parent paused/off/nested/research-disabled states block
+new admission. Obsolete candidates stay `new`; they are neither deleted nor auto-dismissed.
+
+This does **not** reconstruct an historical redirect's final host or require candidate host to equal
+the original seed host. The existing safe cross-government redirect remains allowed; extraction's
+same-host check is relative to its safely fetched page. Legacy host provenance is not guessed,
+backfilled or given new DDL. The pure classifier does not mutate the observed candidate.
+
+Automatic `admitNext` applies current-seed and literal-term necessary SQL prefilters **before its
+bounded 250-row selection**, then runs the shared pure checks. Obsolete old-source/old-term heads
+cannot starve the later valid regression candidate. This is a bounded candidate pass, not unlimited
+whole-site scanning. Creating only a document child never debits research; the existing research
+reservation is the debit point. The service handles existing pending/reserved submission first with
+its original gates, without applying the new-admission daily limit again to already reserved work.
+An admitted retry remains idempotent despite later configuration/budget changes; dismissed never
+revives. Child publication series and nonrecursive discovery remain unchanged.
+
+### Console contract
+
+For each new candidate the console shows both admission modes, specific Chinese blockers, actual
+usage/limits, `checked_at` and any conditional UTC reset. **4 used / 2 configured** is normal budget
+waiting, not a service fault. Manual admission requires a complete, nonstale DTO with literal
+`eligible:true`; missing/malformed/stale data disables it, and the click handler enforces the same
+condition even if DOM `disabled` is removed. Dismissal needs a nonblank note but no eligibility.
+Every shared mutation invalidates old diagnostics at its start. After **409/429**, explicitly refresh
+and reread; never auto-resend. Admitted/dismissed history has no form. Header-only in-memory Key,
+401/403 handling, logout cleanup and mobile behavior are preserved. See [operations](<operations.md>).
+
 ## R11 — private owner inspection, preflight and HTTP result CAS
 
 Schema stays **10**, with no migration and still **seven MCP tools**. This section supersedes older

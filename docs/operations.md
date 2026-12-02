@@ -1,5 +1,55 @@
 # Operations and failure semantics
 
+## R12 — operate current-scope candidate admission
+
+1. Open the admin candidate list and explicitly refresh before deciding. Each new item shows
+   **人工登记 / 自动登记** advice, concrete Chinese blockers, actual ratios and the checked time.
+   This GET is read-only and never reserves, kicks the worker, writes daily accounting or calls a model.
+2. Check current parent authorization and source membership. Editing terms from “人才” to “产业”, or
+   replacing seed A with seed B and retiring A, does not authorize the old candidate. It stays `new`
+   for a deliberate decision; do not delete it or automatically dismiss it to hide the mismatch.
+3. Review mode and auto mode both permit explicit manual admission when the shared scope, switches,
+   research budget and pending/child capacity allow it. Existing executor work alone need not block
+   manual registration. Automatic admission additionally needs auto mode and the original native-idle/
+   research-queue gates. Parent pause, discovery off, nested parent or disabled research still blocks.
+4. Enter a nonblank note. Manual admit is enabled only from a complete, current `eligible:true` DTO;
+   missing, malformed or stale advice fails closed. The click guard also refuses forced clicks after
+   DOM `disabled` removal. Dismiss remains available with a note even when admission is ineligible.
+   Historical admitted/dismissed decisions have no form.
+5. Any shared mutation immediately invalidates prior candidate advice. After **409/429**, explicitly
+   refresh/review again; do not auto-resend. If an admitted write's acknowledgement was uncertain,
+   reread first: a deliberate same-candidate retry returns the original child, not another child,
+   even after configuration or budget changes. Dismissed candidates cannot be revived.
+
+| Visible reason | Operator interpretation |
+| --- | --- |
+| 研究预算已用尽 | Show actual used/limit, not a fabricated remaining quota. **4 used / 2 configured** is normal waiting after prior authorized use, not a system fault. |
+| 待处理容量已满 / 未研究子主题容量已满 | Manual registration cannot bypass either capacity cap. Wait for actual state to change, then refresh. |
+| 当前关键词不匹配 / 来源已退休或不再属于当前种子 | Current authorization differs from the old discovery observation. Reassess scope; do not restore old authorization implicitly. |
+| 需人工审核 | Review-mode parent can support manual registration, not automatic admission. |
+| 原生工作未结算 / 已有研究排队 | Automatic-only waiting reasons; these are not a model-completion or runtime-readiness certification. |
+
+The observed production two-new-candidate snapshot has **manual false / automatic false**, with only
+`research_budget_exhausted`: **research 4/2, pending 0, unresearched children 0**. Its earliest UTC
+budget reset is **2026-12-03T00:00:00Z**. Reset applies only to the daily-budget condition; other gates
+may remain, and execution at reset is not promised. Eligibility is instantaneous advice, not a slot.
+The DTO exposes aggregate counts, not other users' private queue IDs, targets or identity.
+
+The source must still belong to its current parent, be enabled and `kind=seed`, with URL in the
+parent's current `seed_urls`. Shared pure document/term classification is reused from extraction;
+no historical final redirect host is reconstructed, and no candidate-host-equals-seed-host rule is
+added. Existing safe cross-government redirects remain valid; legacy provenance is not guessed.
+Automatic admission prefilters current seeds/literal terms in SQL before a bounded **250** rows and
+then applies the shared pure checks. It skips obsolete rows without claiming an unlimited site scan.
+
+The original advisory-40 transaction lock, caps and research accounting remain. **Child creation
+alone consumes no research admission**; existing research reservation does. Service handling of
+already pending/reserved work stays first and uses its original submission gates: do not apply a new
+admission daily-budget refusal to a reservation already charged. Accepted same-key work may still
+attach/reconcile. No schema/DDL, endpoint, seven-tool MCP, model quota, source-security or TLS change.
+Routine config remains **2 research/day + 600 checks/day + pending 10**, with recorded research **4**.
+See [API blocker codes](<api.md>) and [release gates](<release-verification.md>).
+
 ## R11 — inspect first, then make one digest-bound owner decision
 
 The private owner inspector, supplement preflight and complete old-snapshot reader now expose the

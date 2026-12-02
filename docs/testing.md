@@ -1,5 +1,55 @@
 # Testing and verification evidence
 
+## R12 — current authorization, read-only advice and candidate UI
+
+Schema remains **10**, with no DDL, new endpoint, MCP-tool change or model allowance increase.
+The integration owner supplied the following completed evidence; older R11/R10/R9 totals below
+remain historical and are not added to this round.
+
+| Evidence layer | Result and boundary |
+| --- | --- |
+| Application | **278 PASS**. Ordinary **294** includes **16 PG skips**, not passes. Two new pure-unit cases prove classification does not mutate its input and agrees with extraction's document/term rules. |
+| Real isolated PostgreSQL | **98 PASS** = **13 discovery + 9 owner HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 5 archives + 5 public-service + 15 core**. Discovery is the old **7 + 6** new cases, not 8 old cases. |
+| Browser with simulated APIs | **30 Playwright checks PASS**. Every mutation is an intercepted fixture; **0 production writes / 0 model calls**. Coverage includes both-mode reasons/ratios, missing/malformed/stale DTO refusal, forced DOM-enabled click refusal, mutation invalidation, explicit refresh after 409/429, dismiss-with-note, historical no-form, header-only Key, logout and mobile. |
+| Production GET-only | **40 checks PASS**, separate from simulated APIs. Both new candidates report only research-budget exhaustion; current eligibility/budget/time facts agree across repeated read-only snapshots, without private queue identities. Manual admit is disabled, dismiss remains available and history has no form. 401/403, logout, mobile without overflow and seven MCP tools passed. **0 browser production writes / 0 real model calls**. |
+| Preservation | Final before/after matches **new 2 / admitted 2 / dismissed 1**, **2 active children / 106 watches**, **5 public copies / 149 quotations**, declarations and public histories. No new candidate decision, child or study was created. |
+| Deployment | The activated `candidate-admission` release is healthy; production schema stays **10**. |
+| Content and independent restore | **Passed:** active content v13, schema 10, 11 research tasks, 5 public copies, 106 watches, 5 candidates (2 new / 2 admitted / 1 dismissed), 3 public versions, 1 original private revision/once flag, 2 valid declaration chains, 6 size observations and 38 payload hashes / 2,845,171 bytes matched. Candidate/parent-scope/public/review/source manifests, recorded accounting 441 checks / 4 admissions and routine cap 2/day matched. |
+| Hosted CI | Observe the workflow on the exact delivered commit; local and historical runs are not substitutes. |
+
+### Red before repair
+
+The old `158df73` baseline was exercised in an independent TEST PostgreSQL database through normal
+`saveWatch`. Both `CURRENT_SCOPE_REGRESSION` cases genuinely failed with a missing expected
+rejection: (1) terms “人才” → “产业” still admitted the old talent candidate; (2) seed A → seed B,
+with A retired, still admitted the old-source candidate. The unexpected fixture children were removed
+by exact fixture cleanup. These are old-authorization acceptance failures, not evidence that an
+historical redirect host was illicit. The main run reproduced red before applying the repair.
+
+### Six new real-PG discovery cases
+
+1. Changing current authorized terms refuses the old candidate without a child/debit or auto-dismiss.
+2. Retiring/replacing a seed refuses its old candidate; auto admission skips it for a later valid one.
+3. An obsolete-term queue head does not prevent a later valid candidate after the SQL necessary prefilter.
+4. An existing safely allowed redirect to a different government host still admits; no seed-host equality
+   or reconstructed legacy final-host provenance is required.
+5. Repeated diagnostic reads stay SELECT-only and in one RR snapshot, with actual budget/current-scope
+   changes reflected in both advice and locked write gates; no budget-row write, reservation or model.
+6. Admitted/dismissed history remains intact; admitted retry returns the same child despite later
+   configuration/allowance changes, and dismissed never revives.
+
+Automatic selection uses current-seed/literal-term SQL prefilters before a bounded **250** rows,
+then shared pure classifiers. This does not prove unlimited whole-site scanning. Original advisory-40,
+pending/child/budget gates remain. Only a research reservation debits research; creating a child does
+not. Already reserved submissions keep original gates and are not refused a second time by the new
+admission daily allowance.
+
+Observed production advice is **eligible false / automatic_eligible false**, with the sole blocker
+`research_budget_exhausted`, **research 4 used / 2 limit**, pending **0**, unresearched children **0**,
+and conditional earliest UTC reset **2026-12-03T00:00:00Z**. This is normal waiting, not a fault or a
+promise to execute at reset. Advice reserves nothing and does not certify runtime readiness.
+Routine **2 research/day + 600 checks/day + pending 10** remains unchanged, with **0 new real model work**.
+
 ## R11 — owner evidence operations, HTTP guards and private history
 
 The final owner-filter patch is deployed and verified. Schema remains **10** with no migration.

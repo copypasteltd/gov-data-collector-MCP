@@ -29,13 +29,47 @@ async function root(t,extra={}){
   watchIds.add(w.watch_id);t.after(()=>store.setWatchEnabled(w.watch_id,false));return w;
 }
 const link=(i)=>({url:base+'/post_'+i+'.html',title:'SYNTHETIC 人才补贴申报通知 '+i,kind:'html'});
-async function inspect(w,links=[]){
+async function inspect(w,links=[],finalUrl){
   await store.requestCheck(w.watch_id);const claimed=await store.claimSources(await config());
   assert.ok(claimed.some(s=>s.watch_id===w.watch_id));
-  for(const s of claimed){assert.ok(watchIds.has(s.watch_id),'never inspect unowned source');await store.recordInspection(s.source_id,{requested_url:s.url,final_url:s.url,status:200,checked_at:'1998-01-01T00:00:00Z',etag:null,last_modified:null,content_type:'text/html',raw_sha256:hash,content_sha256:hash,title:'SYNTHETIC',text_excerpt:'SYNTHETIC fixture only',links:s.watch_id===w.watch_id?links:[],not_modified:false,error_code:null,lease_token:s.lease_token},30);}
+  for(const s of claimed){assert.ok(watchIds.has(s.watch_id),'never inspect unowned source');await store.recordInspection(s.source_id,{requested_url:s.url,final_url:s.watch_id===w.watch_id?(finalUrl??s.url):s.url,status:200,checked_at:'1998-01-01T00:00:00Z',etag:null,last_modified:null,content_type:'text/html',raw_sha256:hash,content_sha256:hash,title:'SYNTHETIC',text_excerpt:'SYNTHETIC fixture only',links:s.watch_id===w.watch_id?links:[],not_modified:false,error_code:null,lease_token:s.lease_token},30);}
 }
 async function candidates(w){return store.listCandidates({watch_id:w.watch_id,limit:100,offset:0});}
 async function admit(t,v,c){const admitted=await store.admitCandidate(v.candidate_id,c??await config(),principal,'SYNTHETIC explicit admin confirmation');watchIds.add(admitted.child_watch_id);t.after(()=>store.setWatchEnabled(admitted.child_watch_id,false));return (await store.listWatches()).find(w=>w.watch_id===admitted.child_watch_id);}
+// Resaves accept WatchInput only: never spread persisted/private MaintenanceWatch fields.
+const watchInput=w=>({name:w.name,region:w.region,objective:w.objective,seed_urls:[...w.seed_urls],enabled:w.enabled,auto_research:w.auto_research,interval_hours:w.interval_hours,freshness_days:w.freshness_days,dataset_id:w.dataset_id,area_id:w.area_id,discovery_mode:w.discovery_mode,discovery_terms:[...(w.discovery_terms??[])],discovery_limit:w.discovery_limit});
+const resave=(w,extra)=>store.saveWatch({...watchInput(w),...extra},w.watch_id);
+const ownLink=(term='人才',host=base)=>({url:host+'/post_'+prefix+'_'+randomUUID()+'.html',title:'SYNTHETIC '+term+'补贴申报通知 '+randomUUID(),kind:'html'});
+function trackChild(t,v){if(v?.child_watch_id){watchIds.add(v.child_watch_id);t.after(()=>store.setWatchEnabled(v.child_watch_id,false));}return v;}
+async function rejectScope(t,v,c){
+  // Track unexpected baseline successes too, so a red regression cannot leak enabled children.
+  await assert.rejects(async()=>{trackChild(t,await store.admitCandidate(v.candidate_id,c,principal,'SYNTHETIC current-scope confirmation'));},e=>e?.code==='invalid_state');
+}
+const diagnosticPage=(w,c)=>store.listCandidates({watch_id:w.watch_id,limit:100,offset:0},c);
+function admissionContract(v){
+  const a=v.admission;assert.ok(a,'configured listing must explain current admission');
+  assert.deepEqual(Object.keys(a).sort(),['eligible','automatic_eligible','blockers','automatic_blockers','checked_at','earliest_budget_reset_at','budget','notice'].sort());
+  assert.equal(typeof a.eligible,'boolean');assert.equal(typeof a.automatic_eligible,'boolean');
+  for(const k of ['blockers','automatic_blockers']){assert.ok(Array.isArray(a[k]));assert.ok(a[k].every(x=>typeof x==='string'));}
+  assert.equal(typeof a.checked_at,'string');assert.ok(Number.isFinite(Date.parse(a.checked_at)));
+  assert.ok(a.earliest_budget_reset_at===null||typeof a.earliest_budget_reset_at==='string'&&Number.isFinite(Date.parse(a.earliest_budget_reset_at)));
+  assert.deepEqual(Object.keys(a.budget).sort(),['research_used','research_limit','unresolved_runs','pending_limit','unresearched_children','child_limit'].sort());
+  for(const value of Object.values(a.budget))assert.ok(Number.isSafeInteger(value)&&value>=0);
+  assert.equal(typeof a.notice,'string');assert.ok(a.notice.trim());return a;
+}
+// One read-only SQL statement gives an atomic snapshot, including row existence (not just day()).
+// All content projections are exact owned fixtures; shared counters are observed, never reset.
+const admissionState=w=>one(
+  "SELECT "+
+  "(SELECT count(*)::int FROM maintenance_discovery_candidates WHERE watch_id=$1) candidate_count,"+
+  "(SELECT COALESCE(jsonb_agg(to_jsonb(d) ORDER BY d.candidate_id),'[]'::jsonb) FROM maintenance_discovery_candidates d WHERE d.watch_id=$1) candidates,"+
+  "(SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY s.source_id),'[]'::jsonb) FROM maintenance_sources s WHERE s.watch_id=$1) sources,"+
+  "(SELECT COALESCE(jsonb_agg(jsonb_build_object('watch_id',w.watch_id,'name',w.name,'seed_urls',w.seed_urls,'enabled',w.enabled,'auto_research',w.auto_research,'last_research_id',w.last_research_id,'current_public_id',w.current_public_id,'updated_at',w.updated_at) ORDER BY w.watch_id),'[]'::jsonb) FROM maintenance_watches w WHERE w.watch_id=$1 OR w.parent_watch_id=$1) watches,"+
+  "(SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY a.event_id),'[]'::jsonb) FROM maintenance_audit_events a WHERE a.watch_id=$1 OR a.watch_id IN(SELECT watch_id FROM maintenance_watches WHERE parent_watch_id=$1)) audit,"+
+  "(SELECT COALESCE(jsonb_agg(jsonb_build_object('row',to_jsonb(d),'xmin',d.xmin::text) ORDER BY d.day),'[]'::jsonb) FROM maintenance_daily_limits d) daily,"+
+  "(SELECT count(*)::int FROM maintenance_watches WHERE parent_watch_id=$1) child_count,"+
+  "(SELECT count(*)::int FROM maintenance_runs WHERE watch_id=$1 OR watch_id IN(SELECT watch_id FROM maintenance_watches WHERE parent_watch_id=$1)) run_count,"+
+  "(SELECT count(*)::int FROM research) research_count",[w.watch_id]);
 async function publish(t,w){
   await inspect(w);const reserved=await store.reserveRun(await config());assert.equal(reserved?.watch.watch_id,w.watch_id);
   const {record}=await repository.createResearch(owner,{objective:'SYNTHETIC private',region:'SYNTHETIC',seed_urls:w.seed_urls,limits:{max_runtime_seconds:60,max_turns:1}},reserved.run.run_key,id=>'/not-created/'+prefix+'/'+id);researchIds.add(record.research_id);
@@ -122,6 +156,80 @@ describe('Document discovery / exact dedicated opt-in PostgreSQL',{concurrency:f
     assert.notEqual(pubA.publication.public_id,pubB.publication.public_id);assert.equal(pubA.version,1);assert.equal(pubB.version,1);assert.equal(Number((await one('SELECT count(*) n FROM publications WHERE public_id=ANY($1::text[])',[[pubA.publication.public_id,pubB.publication.public_id]])).n),2);
     await repository.close();repository=new Repository(options());await repository.initialize();await repository.acquireRuntimeLock(()=>{});store=new MaintenanceRepository(repository);
     const persisted=await candidates(w);assert.equal(persisted.total,2);assert.ok(persisted.items.every(x=>x.status==='admitted'));assert.deepEqual(new Set(persisted.items.map(x=>x.child_watch_id)),new Set([a.watch_id,b.watch_id]));
+  });
+
+  it('CURRENT_SCOPE_REGRESSION manual admit rejects a candidate after real terms resave without side effects',async t=>{
+    let w=await root(t,{discovery_mode:'review'});const observed=ownLink();await inspect(w,[observed]);
+    const old=(await candidates(w)).items[0];assert.equal(old.title,observed.title);
+    w=await resave(w,{discovery_terms:['产业']});assert.deepEqual(w.discovery_terms,['产业']);
+    const c=await config(),before=await admissionState(w);assert.equal(before.child_count,0);assert.equal(before.candidate_count,1);
+    await rejectScope(t,old,c);assert.deepEqual(await admissionState(w),before);
+    assert.deepEqual((await candidates(w)).items[0],old);
+  });
+
+  it('CURRENT_SCOPE_REGRESSION retired seed rejects old manual admission and cannot head-block current auto candidate',async t=>{
+    let w=await root(t);await inspect(w,[ownLink()]);const old=(await candidates(w)).items[0],seedA=w.seed_urls[0];
+    w=await resave(w,{seed_urls:[base+'/section/'+prefix+'_'+randomUUID()+'/index.html']});
+    const sourceA=(await store.listSources(w.watch_id)).find(s=>s.source_id===old.source_id);
+    assert.equal(sourceA.url,seedA);assert.equal(sourceA.enabled,false);assert.equal(sourceA.kind,'seed');
+    const c=await config(),before=await admissionState(w);assert.equal(before.child_count,0);
+    await rejectScope(t,old,c);assert.deepEqual(await admissionState(w),before);
+    const observed=ownLink();await inspect(w,[observed]);const page=await candidates(w),fresh=page.items.find(v=>v.url===observed.url);
+    assert.ok(fresh);assert.equal(page.items[0].candidate_id,old.candidate_id);assert.notEqual(fresh.source_id,old.source_id);
+    const sourceB=(await store.listSources(w.watch_id)).find(s=>s.source_id===fresh.source_id);assert.equal(sourceB.enabled,true);assert.equal(sourceB.url,w.seed_urls[0]);
+    const usage=await day(),state=await admissionState(w),selected=trackChild(t,await store.admitNextDiscovery(c));
+    assert.equal(selected?.candidate_id,fresh.candidate_id);assert.equal(selected.status,'admitted');
+    assert.deepEqual((await candidates(w)).items.find(v=>v.candidate_id===old.candidate_id),old);
+    const after=await admissionState(w);assert.equal(after.child_count,state.child_count+1);assert.equal(after.run_count,state.run_count);assert.equal(after.research_count,state.research_count);assert.deepEqual(await day(),usage);
+  });
+
+  it('auto admission skips earlier terms-mismatched candidate after saveWatch and only creates the current child',async t=>{
+    let w=await root(t);await inspect(w,[ownLink('人才')]);const old=(await candidates(w)).items[0];
+    w=await resave(w,{discovery_terms:['产业']});const observed=ownLink('产业');await inspect(w,[observed]);
+    const page=await candidates(w),fresh=page.items.find(v=>v.url===observed.url);assert.ok(fresh);assert.equal(page.items[0].candidate_id,old.candidate_id);assert.equal(fresh.source_id,old.source_id);
+    const usage=await day(),state=await admissionState(w),selected=trackChild(t,await store.admitNextDiscovery(await config()));
+    assert.equal(selected?.candidate_id,fresh.candidate_id);assert.equal(selected.status,'admitted');
+    assert.deepEqual((await candidates(w)).items.find(v=>v.candidate_id===old.candidate_id),old);
+    const after=await admissionState(w);assert.equal(after.child_count,state.child_count+1);assert.equal(after.run_count,state.run_count);assert.equal(after.research_count,state.research_count);assert.deepEqual(await day(),usage);
+  });
+
+  it('current seed candidates discovered through a safe different-government final host remain manually admissible',async t=>{
+    const w=await root(t,{discovery_mode:'review'}),redirectBase='https://redirect-fixture.gov.cn',observed=ownLink('人才',redirectBase);
+    const finalUrl=redirectBase+'/section/'+prefix+'_'+randomUUID()+'/index.html';
+    // Synthetic recordInspection input only: no fetch, redirect request or inferred persisted final-host metadata.
+    await inspect(w,[observed],finalUrl);const page=await candidates(w);assert.equal(page.total,1);const v=page.items[0];
+    assert.equal(v.url,observed.url);assert.notEqual(new URL(v.url).host,new URL(w.seed_urls[0]).host);
+    const seed=(await store.listSources(w.watch_id)).find(s=>s.source_id===v.source_id);assert.equal(seed.enabled,true);assert.equal(seed.url,w.seed_urls[0]);
+    const usage=await day(),child=await admit(t,v);assert.deepEqual(child.seed_urls,[observed.url]);assert.equal(child.parent_watch_id,w.watch_id);assert.deepEqual(await day(),usage);
+  });
+
+  it('configured candidate admission diagnostics are current, exact and read-only across budget, terms and retired-seed changes',async t=>{
+    let w=await root(t,{discovery_mode:'review'});await inspect(w,[ownLink()]);const old=(await candidates(w)).items[0],usage=await day(),wide=await config(),tight={...wide,max_research_per_day:usage.research};
+    const before=await admissionState(w);
+    for(let i=0;i<2;i++){
+      const page=await diagnosticPage(w,tight);assert.equal(page.total,1);const a=admissionContract(page.items[0]);
+      assert.equal(a.eligible,false);assert.equal(a.automatic_eligible,false);assert.ok(a.blockers.includes('research_budget_exhausted'));assert.equal(a.budget.research_used,usage.research);assert.equal(a.budget.research_limit,usage.research);assert.notEqual(a.earliest_budget_reset_at,null);
+    }
+    const available=admissionContract((await diagnosticPage(w,wide)).items[0]);assert.equal(available.eligible,true);assert.deepEqual(available.blockers,[]);assert.equal(available.automatic_eligible,false);assert.ok(available.automatic_blockers.includes('parent_review_required'));assert.equal(available.earliest_budget_reset_at,null);
+    assert.deepEqual(await admissionState(w),before,'listing must not write daily rows, audit, source validators, candidates, runs or children');
+    w=await resave(w,{discovery_terms:['产业']});let state=await admissionState(w),a=admissionContract((await diagnosticPage(w,wide)).items[0]);
+    assert.equal(a.eligible,false);assert.ok(a.blockers.includes('terms_mismatch'));await rejectScope(t,old,wide);assert.deepEqual(await admissionState(w),state);
+    w=await resave(w,{discovery_terms:['人才'],seed_urls:[base+'/section/'+prefix+'_'+randomUUID()+'/index.html']});
+    state=await admissionState(w);a=admissionContract((await diagnosticPage(w,wide)).items[0]);assert.equal(a.eligible,false);assert.ok(a.blockers.includes('source_retired'));assert.equal(a.blockers.includes('terms_mismatch'),false);
+    await rejectScope(t,old,wide);assert.deepEqual(await admissionState(w),state);assert.deepEqual(await day(),usage);
+  });
+
+  it('admitted and dismissed history remains immutable after seed and terms resave, while admitted retry is idempotent',async t=>{
+    let w=await root(t,{discovery_mode:'review'});await inspect(w,[ownLink(),ownLink()]);const initial=(await candidates(w)).items,child=await admit(t,initial[0]);
+    await store.setWatchEnabled(child.watch_id,false);await store.dismissCandidate(initial[1].candidate_id,principal,'SYNTHETIC immutable dismissal');
+    const history=await candidates(w),oldChild=(await store.listWatches()).find(x=>x.watch_id===child.watch_id);
+    w=await resave(w,{discovery_terms:['产业'],seed_urls:[base+'/section/'+prefix+'_'+randomUUID()+'/index.html']});
+    const state=await admissionState(w),usage=await day(),c=await config(),page=await diagnosticPage(w,c);
+    for(const v of page.items){const a=admissionContract(v);assert.equal(a.eligible,false);assert.equal(a.automatic_eligible,false);assert.ok(a.blockers.includes('candidate_not_new'));}
+    assert.deepEqual(await candidates(w),history);assert.deepEqual((await store.listWatches()).find(x=>x.watch_id===child.watch_id),oldChild);
+    const retry=await store.admitCandidate(initial[0].candidate_id,{...c,max_research_per_day:usage.research},principal,'SYNTHETIC retry does not overwrite history');assert.equal(retry.child_watch_id,child.watch_id);
+    await assert.rejects(store.admitCandidate(initial[1].candidate_id,c,principal,'SYNTHETIC cannot resurrect dismissal'),e=>e?.code==='invalid_state');
+    assert.deepEqual(await admissionState(w),state);assert.deepEqual(await candidates(w),history);assert.deepEqual(await day(),usage);
   });
 
   it('completes only pending truncated titles without altering identity, prior decisions or research usage',async t=>{

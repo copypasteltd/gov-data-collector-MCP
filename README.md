@@ -168,6 +168,48 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## R12 — current-scope candidate admission and visible waiting reasons
+
+The candidate inbox now distinguishes **manual admission** from **automatic admission** for each new
+candidate, with concrete blocking reasons, actual budget/capacity ratios and the assessment time.
+Changing a topic's authorized terms or replacing a seed does not silently authorize old candidates:
+admission rechecks the current parent, source and concrete-document rules. Old candidates remain
+`new` for an explicit decision; admitted/dismissed history is preserved.
+
+Manual admission is available in review or auto mode, subject to current scope, global switches,
+research allowance and pending/child capacity. Automatic admission additionally requires auto mode
+and an idle native/queued-research gate. Creating a child does **not** debit research; the existing
+research reservation does. Already reserved work keeps its original submission gates and is not
+charged or blocked again by the new-admission daily allowance. Accepted retries return the original
+child even after configuration/budget changes; dismissed decisions are never revived.
+
+The existing admin candidate GET includes read-only `admission` diagnostics. These are instantaneous
+advice, **not a reservation or runtime-readiness certification**. The console requires a complete,
+current `eligible:true` response before manual admission; missing/malformed/stale diagnostics fail
+closed, including the click handler. Dismiss still requires a note, not eligibility. Any shared
+mutation invalidates old advice; **409/429 never auto-resends** and requires an explicit refresh.
+Historical decisions have no form. Header-only memory Key, logout and mobile behavior remain.
+
+Confirmed checks: **278 application PASS**; ordinary **294** includes **16 PG skips**, not passes.
+**98 isolated real-PG PASS** = **13 discovery + 9 owner HTTP + 8 public-read + 28 maintenance +
+8 declarations + 7 supplement + 5 archives + 5 public-service + 15 core**.
+**30 Playwright checks with simulated APIs passed**; all writes were intercepted fixtures,
+with **0 production writes / 0 model calls** in those checks. The deployed
+`candidate-admission` release is healthy. An observed production read shows both new
+candidates blocked only by `research_budget_exhausted`: **4 used / 2 limit**, pending **0**,
+unresearched children **0**, earliest UTC budget reset **2026-12-03T00:00:00Z**. This is normal waiting,
+not a system fault or a promise to execute at that time.
+
+**40 production GET-only checks passed**, preserving **2 new / 2 admitted / 1 dismissed candidates,
+2 active children, 106 watches and all 5 public copies / 149 quotations**, declarations and histories.
+The independent restore matched active content v13, candidate decisions and parent scope, private
+original revisions, both declaration chains and all **38 payload hashes / 2,845,171 bytes**. Hosted CI
+is checked on the exact delivered commit. Schema stays **10**, with **no DDL,
+new endpoint, MCP-tool change, model work or allowance increase**. Configuration remains
+**2 research/day + 600 checks/day + pending 10**. R11/R10/R9 counts below remain historical.
+See [API](<docs/api.md>), [operations](<docs/operations.md>), [testing](<docs/testing.md>) and
+[release gates](<docs/release-verification.md>).
+
 ## R11 — owner evidence inspection and digest-bound review
 
 The owner console now exposes the previously backend-only supplement/history flow: a private research

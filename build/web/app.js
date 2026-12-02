@@ -1242,17 +1242,68 @@
     + '<div class="field"><label for="watch-interval">来源检查间隔（小时）</label><input id="watch-interval" name="interval_hours" type="number" min="1" max="168" step="1" value="24" required></div><div class="field"><label for="watch-freshness">公开复核周期（天）</label><input id="watch-freshness" name="freshness_days" type="number" min="1" max="90" step="1" value="7" required></div><div class="field"><label for="watch-dataset">数据集标识（可选）</label><input id="watch-dataset" name="dataset_id"></div><div class="field"><label for="watch-area">地区节点标识（可选）</label><input id="watch-area" name="area_id"></div><label class="maintenance-check"><input name="enabled" type="checkbox">启用来源维护</label><label class="maintenance-check"><input name="auto_research" type="checkbox">允许受预算约束的增量研究（仍需人工审核）</label><div class="button-row maintenance-wide"><button class="button button-primary" type="submit">保存维护主题</button><button class="button button-secondary" type="reset">清空 / 新建</button><span data-watch-edit-label class="small muted">新建主题；默认未启用</span></div></form></details>';
   const watchListMarkup = (watches) => '<section class="section"><h2>维护主题</h2>' + (watches.map((watch, index) => '<article class="panel panel-pad maintenance-watch"><div class="section-head"><div><h3>' + text(watch.name) + '</h3><p class="small">' + text(watch.region) + ' · ' + (watch.enabled === true ? '维护已启用' : '维护未启用') + ' · 增量研究' + (watch.auto_research === true ? '已允许' : '未允许') + '</p></div><span class="maintenance-badge">' + (watch.dirty === true ? '来源变化待复核' : '以已记录结果为准') + '</span></div><p class="preserve-lines">' + text(watch.objective) + '</p>'
     + '<p class="small">' + escapeHtml(sourceCountsText(watch)) + '</p><p class="small">范围：' + (watch.parent_watch_id ? '子研究 · 父主题 ' + text(watch.parent_watch_id) : '主题来源') + ' · 发现模式：' + text(discoveryLabel(watch.parent_watch_id ? 'off' : watch.discovery_mode)) + ' · 每次发现上限 ' + count(watch.discovery_limit) + '</p><p class="small preserve-lines">授权词：' + text(stringArray(watch.discovery_terms).join('、'), '未配置') + '</p><p class="small">检查间隔 ' + count(watch.interval_hours) + ' 小时 · 复核周期 ' + count(watch.freshness_days) + ' 天 · 来源代次 ' + count(watch.source_generation) + '</p><p class="muted small">最近研究 ' + dateMarkup(watch.last_research_at) + ' · 研究标识 ' + text(watch.last_research_id) + ' · 当前公开标识 ' + text(watch.current_public_id) + '</p><ul class="method-source-links">' + stringArray(watch.seed_urls).map(url => '<li>' + externalAreaLink(url, url) + '</li>').join('') + '</ul><div class="button-row"><button class="button button-secondary" data-watch-edit="' + index + '">编辑</button><button class="button button-secondary" data-watch-check="' + index + '">排队检查来源</button><button class="button button-secondary" data-watch-stop="' + index + '"' + (watch.enabled === false ? ' disabled' : '') + '>停用维护</button></div></article>').join('') || '<p class="panel panel-pad muted">尚无维护主题；请登记地区、目标和官方来源。没有主题不代表没有政策。</p>') + '</section>';
+  const candidateAdmissionBlockerLabels = Object.freeze({
+    candidate_not_new: '候选已不是新候选；历史决定不可再次编辑',
+    maintenance_paused: '维护服务已暂停，需恢复维护后重检',
+    auto_research_disabled: '服务未允许自动增量研究',
+    research_budget_exhausted: '原每日研究预算已用尽，等待预算恢复；不是系统故障',
+    pending_capacity_full: '未终结研究已达到并发 / 待处理上限，需先释放执行槽',
+    child_capacity_full: '尚未研究的子主题已达到上限，需先处理现有子研究',
+    parent_nested: '父主题本身是子研究，不允许递归发现或登记',
+    parent_paused: '父主题已暂停，当前未授权推进',
+    parent_research_disabled: '父主题未允许增量研究',
+    parent_discovery_off: '父主题已关闭具体文档发现，历史候选不构成当前授权',
+    source_missing: '发现来源已不存在或无法关联当前登记来源',
+    source_not_seed: '发现来源不是父主题当前授权的种子来源',
+    source_retired: '发现来源已退役；保留历史候选不代表当前仍获授权',
+    source_not_current: '发现来源不属于当前来源代次，需按当前来源重新核验',
+    invalid_document: '当前文档分类未通过具体政策文档准入核验',
+    terms_mismatch: '候选不匹配父主题当前授权发现词',
+    parent_review_required: '父主题仅允许人工登记，不能自动推进',
+    native_work_unsettled: '已有原生研究尚未确认终结，需先核对运行状态',
+    research_queued: '已有研究排队等待处理，不再重复登记'
+  });
+  const candidateAdmissionBudgetKeys = ['research_used', 'research_limit', 'unresolved_runs', 'pending_limit', 'unresearched_children', 'child_limit'];
+  const candidateAdmissionTime = value => typeof value === 'string'
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) && Number.isFinite(Date.parse(value));
+  const validCandidateAdmission = value => {
+    const info = actualObject(value), budget = actualObject(info?.budget);
+    const blockers = list => Array.isArray(list) && list.every(code => typeof code === 'string' && code.trim().length > 0);
+    return Boolean(info && budget && typeof info.eligible === 'boolean' && typeof info.automatic_eligible === 'boolean'
+      && blockers(info.blockers) && blockers(info.automatic_blockers)
+      && info.eligible === (info.blockers.length === 0) && info.automatic_eligible === (info.automatic_blockers.length === 0)
+      && (!info.automatic_eligible || info.eligible) && candidateAdmissionTime(info.checked_at)
+      && (info.earliest_budget_reset_at === null || candidateAdmissionTime(info.earliest_budget_reset_at))
+      && candidateAdmissionBudgetKeys.every(key => actualCount(budget[key])) && typeof info.notice === 'string');
+  };
+  const candidateBlockerLabel = code => Object.prototype.hasOwnProperty.call(candidateAdmissionBlockerLabels, code)
+    ? candidateAdmissionBlockerLabels[code] : '未识别的准入门禁' + (/^[a-z_]{1,80}$/.test(code) ? '（' + code + '）' : '（安全标签）') + '；请刷新并由运营者核对，不推定可准入';
+  const candidateAdmissionContent = (value, stale = false) => {
+    const info = actualObject(value), budget = actualObject(info?.budget), valid = !stale && validCandidateAdmission(info);
+    const mode = (label, eligible, blockers) => '<div class="candidate-admission-mode"><h5>' + label + ' <span class="candidate-admission-badge' + (!valid ? ' is-unknown' : eligible ? ' is-eligible' : ' is-blocked') + '">'
+      + (!valid ? '未知 · 未确认' : eligible ? '本次门禁通过' : '当前受阻') + '</span></h5>'
+      + (!valid ? '<p>准入元数据缺失、不完整或已失效，不能据此登记；排除候选仍可填写说明后提交。</p>' : blockers.length ? '<ul>' + blockers.map(code => '<li>' + escapeHtml(candidateBlockerLabel(code)) + '</li>').join('') + '</ul>' : '<p>本次未报告该模式的阻断原因；提交时服务仍会重新核验。</p>') + '</div>';
+    const budgetBlocked = valid && [...info.blockers, ...info.automatic_blockers].includes('research_budget_exhausted');
+    return '<h4>本次准入检查（不是研究完成/授权保留）</h4><p class="small">检查时间：' + (valid ? dateMarkup(info.checked_at) : '未知（需重新读取）') + '</p>'
+      + (stale ? '<p class="candidate-admission-stale" role="status">状态可能已变化，旧准入检查已停用；请点击“刷新运营记录”重新读取，不自动重发决定。</p>' : '')
+      + '<div class="candidate-admission-modes">' + mode('手动登记子研究', info?.eligible, info?.blockers) + mode('自动推进', info?.automatic_eligible, info?.automatic_blockers) + '</div>'
+      + '<dl class="candidate-admission-budget"><div><dt>研究已用 / 每日上限</dt><dd>' + inspectionNumber(budget?.research_used) + ' / ' + inspectionNumber(budget?.research_limit) + '</dd></div><div><dt>未终结研究 / 待处理上限</dt><dd>' + inspectionNumber(budget?.unresolved_runs) + ' / ' + inspectionNumber(budget?.pending_limit) + '</dd></div><div><dt>未研究子主题 / 子主题上限</dt><dd>' + inspectionNumber(budget?.unresearched_children) + ' / ' + inspectionNumber(budget?.child_limit) + '</dd></div></dl>'
+      + (budgetBlocked ? '<p class="small">最早预算恢复（UTC）：' + (candidateAdmissionTime(info.earliest_budget_reset_at) ? dateMarkup(new Date(info.earliest_budget_reset_at).toISOString()) : '未知（服务未提供时点）') + '。仅预算恢复时点；仍须满足主题授权、来源巡检、执行槽等门禁，不保证到点执行。</p>' : '')
+      + '<p class="small preserve-lines">' + (valid ? text(info.notice, '本次只读准入检查不预留额度、不调用模型。') : '本次准入状态未知，不使用历史发现或旧状态推定授权。') + '</p>'
+      + '<p class="small muted">手动登记只创建子研究，不在登记时扣研究额度，也不立即发起原生研究。自动推进门禁通过也不是费用或执行承诺；本页服务元数据不证明运行环境已就绪。</p>';
+  };
+  const candidateAdmissionMarkup = item => '<section class="candidate-admission" data-candidate-admission>' + candidateAdmissionContent(item.admission) + '</section>';
   const candidateListMarkup = (data, watches, error) => {
     const rows = methodRows(data?.items), next = actualCount(data?.offset) && actualCount(data?.next_offset) && data.next_offset > data.offset;
-    return '<section class="section panel panel-pad maintenance-candidates" aria-labelledby="candidate-heading"><h2 id="candidate-heading">具体文档候选队列</h2><p class="callout">候选线索≠已研究/已公开/有效政策。排入只创建子研究与官方来源，等待受预算约束的调度；不会立即开始或自动公开。</p>'
+    return '<section class="section panel panel-pad maintenance-candidates" aria-labelledby="candidate-heading"><h2 id="candidate-heading">具体文档候选队列</h2><p class="callout">候选线索≠已研究/已公开/有效政策。候选持久记录并非当前授权，过往发现不代表当前仍可准入。来源退役、来源代次或授权词变化不删除历史候选。登记只创建子研究，等待受原预算约束的调度；不会立即开始或自动公开。</p>'
       + '<div class="field"><label for="candidate-status">候选状态</label><select id="candidate-status">' + ['new','admitted','dismissed'].map(status => '<option value="' + status + '"' + (candidatePage.status === status ? ' selected' : '') + '>' + candidateStatus(status) + '</option>').join('') + '</select></div>'
       + '<p class="muted small">每页最多 50 条，不是全部候选或政策历史。当前返回 ' + count(Array.isArray(data?.items) ? rows.length : undefined) + ' 条 · 筛选总数 ' + count(data?.total) + ' · 偏移 ' + count(data?.offset) + '。</p>'
       + (error ? '<p role="alert">候选暂不可读：' + text(error.message) + '；不能据此认定没有候选。</p>' : warningsMarkup(data?._warnings)
         + (rows.map((item, index) => '<article class="maintenance-candidate"><h3>' + text(item.title, '未提供标题') + '</h3><p class="small">' + externalAreaLink(item.url, item.url || '官方原文 URL 未提供') + '</p>'
           + '<p class="small">父主题：' + text(watches.find(watch => watch.watch_id === item.watch_id)?.name || item.watch_id) + ' · 文档类型：' + text(kindLabel(item.document_kind)) + ' · 状态：' + text(candidateStatus(item.status)) + '</p>'
-          + '<p class="small muted">首次发现 ' + dateMarkup(item.first_seen) + ' · 最近发现 ' + dateMarkup(item.last_seen) + ' · 子研究 ' + text(item.child_watch_id, '未返回子研究标识') + '</p><p class="small preserve-lines">决定说明：' + text(item.decision_note, '未提供') + '</p>'
-          + (item.status === 'new' && typeof item.candidate_id === 'string' && item.candidate_id && !['.','..'].includes(item.candidate_id) ? '<form data-candidate-form="' + index + '"><div class="field"><label for="candidate-note-' + index + '">本条排队 / 排除说明（必填，最多 2000 字）</label><textarea id="candidate-note-' + index + '" name="note" rows="2" maxlength="2000" required></textarea></div>'
-            + '<div class="button-row"><button type="button" class="button button-primary" name="decision" value="admit">排入逐文档研究</button><button type="button" class="button button-secondary" name="decision" value="dismiss">排除候选</button></div></form>' : '') + '</article>').join('') || '<p class="muted">本页未返回候选；不代表没有官方文档或政策。</p>'))
+          + '<p class="small muted">首次发现 ' + dateMarkup(item.first_seen) + ' · 最近发现 ' + dateMarkup(item.last_seen) + ' · 子研究 ' + text(item.child_watch_id, '未返回子研究标识') + '</p><p class="small preserve-lines">决定说明：' + text(item.decision_note, '未提供') + '</p>' + (item.status === 'new' ? candidateAdmissionMarkup(item) : '<p class="small muted">历史决定仅供回看，不编辑已登记或已排除的候选。</p>')
+          + (item.status === 'new' && typeof item.candidate_id === 'string' && item.candidate_id && !['.','..'].includes(item.candidate_id) ? '<form data-candidate-form="' + index + '"><div class="field"><label for="candidate-note-' + index + '">本条登记 / 排除说明（必填，最多 2000 字）</label><textarea id="candidate-note-' + index + '" name="note" rows="2" maxlength="2000" required></textarea></div>'
+            + '<div class="button-row"><button type="button" class="button button-primary" name="decision" value="admit" aria-describedby="candidate-admit-help-' + index + '"' + (validCandidateAdmission(item.admission) && item.admission.eligible === true ? '' : ' disabled') + '>手动登记子研究</button><button type="button" class="button button-secondary" name="decision" value="dismiss">排除候选</button></div><p id="candidate-admit-help-' + index + '" class="small muted">只有完整且本次手动门禁通过才可登记；未知或受阻请先核对原因并刷新。排除不依赖准入通过。</p></form>' : '') + '</article>').join('') || '<p class="muted">本页未返回候选；不代表没有官方文档或政策。</p>'))
       + '<div class="button-row"><button type="button" class="button button-secondary" data-candidate-back' + (candidatePage.history.length ? '' : ' disabled') + '>上一页</button><button type="button" class="button button-secondary" data-candidate-next' + (next && !error ? '' : ' disabled') + '>下一页</button></div></section>';
   };
   const reviewListMarkup = (reviews) => '<section class="section panel panel-pad"><h2>运营审核记录</h2><div class="field"><label for="owner-review-status">审核状态（主动选择后读取）</label><select id="owner-review-status">' + [['pending','待审核'],['approved','已批准'],['rejected','已驳回']].map(([value,label]) => '<option value="' + value + '"' + (ownerReviewStatus === value ? ' selected' : '') + '>' + label + '</option>').join('') + '</select></div><p class="muted small">当前筛选最多读取 50 条，不是全部审核历史。已批准 / 已驳回记录仅供回看；批准只公开该结果快照，确认永不自动勾选。</p>' + (reviews.map(review => '<div class="maintenance-review-row"><div><strong>' + text(review.result?.summary || review.research_id || review.review_id) + '</strong><p class="small muted">' + text(review.review_id) + ' · ' + dateMarkup(review.created_at) + ' · ' + text(review.status) + '</p></div><button class="button button-secondary" data-review-id="' + escapeHtml(review.review_id) + '">核对结果与来源</button></div>').join('') || '<p class="muted">本次筛选没有返回审核记录；不代表没有其他状态或全部历史。</p>') + '</section><section id="review-detail" class="section" tabindex="-1"></section>';
@@ -1368,7 +1419,13 @@
       main.querySelector('[data-owner-logout]').addEventListener('click', logout); main.querySelector('[data-owner-refresh]').addEventListener('click', renderAdmin);
       const feedback = (message) => { if (isCurrent(request)) main.querySelector('#admin-feedback').textContent = message; };
       const failure = (error) => { if (error.name === 'AbortError' || !isCurrent(request)) return; if (!ownerKey) ownerLogin(error.message); else feedback(error.message); };
-      const perform = async (button, path, method, body, acknowledgement) => { if (mutationPending) { feedback('已有操作处理中，请等待并核对状态。'); return; } mutationPending = true; evidenceControls.invalidate(); invalidateReview('状态可能变化，旧审核确认已清空；请主动重新读取全文并重新确认。'); button.disabled = true; feedback('请求处理中，请勿重复提交…'); try { const result = await privateApi(path, request.controller, method, body); if (!isCurrent(request)) return; showToast([acknowledgement || '服务已受理；请核对刷新后的状态。', typeof result.notice === 'string' ? result.notice : '', ...stringArray(result._warnings)].filter(Boolean).join(' ')); await renderAdmin(); } catch (error) { if (acknowledgement && error.status === 409 && /budget|quota|额度|预算/i.test(error.code + ' ' + error.message)) feedback('原每日研究额度已用尽，本次未新增排队；额度不会重置，请按服务返回的恢复时点稍后处理。'); else failure(error); } finally { mutationPending = false; if (button.isConnected) button.disabled = false; } };
+      let candidateAdmissionStale = false;
+      const invalidateCandidateAdmissions = () => {
+        candidateAdmissionStale = true;
+        main.querySelectorAll('[data-candidate-form] button[value="admit"]').forEach(button => { button.disabled = true; });
+        main.querySelectorAll('[data-candidate-admission]').forEach(panel => { panel.innerHTML = candidateAdmissionContent(null, true); });
+      };
+      const perform = async (button, path, method, body, acknowledgement) => { if (mutationPending) { feedback('已有操作处理中，请等待并核对状态。'); return; } mutationPending = true; invalidateCandidateAdmissions(); evidenceControls.invalidate(); invalidateReview('状态可能变化，旧审核确认已清空；请主动重新读取全文并重新确认。'); button.disabled = true; feedback('请求处理中，请勿重复提交…'); try { const result = await privateApi(path, request.controller, method, body); if (!isCurrent(request)) return; showToast([acknowledgement || '服务已受理；请核对刷新后的状态。', typeof result.notice === 'string' ? result.notice : '', ...stringArray(result._warnings)].filter(Boolean).join(' ')); await renderAdmin(); } catch (error) { if (path.startsWith('/api/admin/maintenance/candidates/') && [409,429].includes(error.status)) feedback('候选决定未受理（HTTP ' + error.status + '）：' + error.message + '。未自动重发；旧准入检查已停用，请刷新运营记录并重新核对。预算等待不是系统故障，不会提高或重置额度。'); else if (acknowledgement && error.status === 409 && /budget|quota|额度|预算/i.test(error.code + ' ' + error.message)) feedback('原每日研究额度已用尽，本次未新增排队；额度不会重置，请按服务返回的恢复时点稍后处理。'); else failure(error); } finally { mutationPending = false; if (button.isConnected) button.disabled = button.matches('[data-candidate-form] button[value="admit"]') && candidateAdmissionStale; } };
       let editWatch = null;
       let reviewSelection = 0;
       const invalidateReview = message => { reviewSelection += 1; const target = main.querySelector('#review-detail'); target.replaceChildren(); if (message) { const node = document.createElement('p'); node.className = 'callout'; node.setAttribute('role', 'status'); node.textContent = message; target.appendChild(node); } };
@@ -1380,10 +1437,11 @@
       main.querySelector('[data-candidate-back]').addEventListener('click', () => { if (candidatePage.history.length) { candidatePage.offset = candidatePage.history.pop(); renderAdmin(); } });
       main.querySelectorAll('[data-candidate-form]').forEach(candidateForm => {
         candidateForm.addEventListener('submit', event => event.preventDefault());
-        candidateForm.addEventListener('click', event => { const button = event.target.closest('button[name="decision"]'); if (!button) return; const item = methodRows(candidates?.items)[Number(candidateForm.dataset.candidateForm)], decision = button.value, note = String(new FormData(candidateForm).get('note') || '').trim();
-          if (!item || item.status !== 'new' || !['admit','dismiss'].includes(decision)) return;
+        candidateForm.addEventListener('click', event => { const button = event.target.closest('button[name="decision"]'); if (!button || button.disabled || mutationPending || !ownerKey || !isCurrent(request)) return; const item = methodRows(candidates?.items)[Number(candidateForm.dataset.candidateForm)], decision = button.value, note = String(new FormData(candidateForm).get('note') || '').trim();
+          if (!item || item.status !== 'new' || typeof item.candidate_id !== 'string' || !item.candidate_id || ['.','..'].includes(item.candidate_id) || !['admit','dismiss'].includes(decision)) return;
+          if (decision === 'admit' && (candidateError || candidateAdmissionStale || !validCandidateAdmission(item.admission) || item.admission.eligible !== true)) { button.disabled = true; feedback('本次准入未知、受阻或已失效，未发送登记；请刷新运营记录后重新核对。排除候选仍可填写说明后提交。'); return; }
           if (!note || note.length > 2000) { feedback('请填写本条候选的决定说明（1–2000 字），未发送决定。'); candidateForm.elements.note.focus(); return; }
-          perform(button, '/api/admin/maintenance/candidates/' + encodePart(item.candidate_id) + '/' + decision, 'POST', { note }, decision === 'admit' ? '已受理排队；后续按原日额度调度，完成状态请另行核对，结果仍待审核，不自动公开。' : '已受理排除候选；未公开。');
+          perform(button, '/api/admin/maintenance/candidates/' + encodePart(item.candidate_id) + '/' + decision, 'POST', { note }, decision === 'admit' ? '已受理子研究登记；登记时不扣研究额度、不立即发起原生研究，后续仍受原预算与执行门禁约束，结果待审核、不自动公开。' : '已受理排除候选；未公开。');
         });
       });
       const form = main.querySelector('[data-watch-form]');

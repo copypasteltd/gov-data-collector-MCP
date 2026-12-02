@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateDiscoverySettings, extractCandidates, canonicalDiscoveryUrl } from '../dist/maintenance/discovery.js';
+import { validateDiscoverySettings, extractCandidates, canonicalDiscoveryUrl,currentCandidateBlockers,candidateDocumentBlockers } from '../dist/maintenance/discovery.js';
 const root={discovery_mode:'review',discovery_terms:['人才'],discovery_limit:30};
 const source={kind:'seed',url:'https://fixture.gov.cn/tzgg/index.html'};
 const link=(path='/content_123.html',title='人才补贴申报通知',kind='html')=>({url:'https://fixture.gov.cn'+path,title,kind});
@@ -52,3 +52,25 @@ test('preserves actual title and canonical URL as inert data',()=>{
   const title='  人才补贴申报通知 <script>throw Error("untrusted")</script>  ';assert.deepEqual(extract([link('/post_123.html#part',title)])[0],{url:'https://fixture.gov.cn/post_123.html',title,document_kind:'html'});
 });
 test('batch subsidy recipient disclosures are not new policy documents',()=>{const w={...root,discovery_terms:['补贴','培训补贴']};assert.equal(extract([link('/post_123.html','2026年度第46批次职业技能提升补贴公示')],w).length,0);assert.equal(extract([link('/post_124.html','关于加快申报我市职业技能培训补贴业务的温馨提示')],w).length,1);});
+
+test('candidate admission rechecks current seed membership and literal scope without rewriting historical candidate data',()=>{
+ const value={status:'new',url:'https://fixture.gov.cn/post_1.html',title:'人才补贴申报通知',document_kind:'html'},w={...root,enabled:true,auto_research:true,seed_urls:[source.url]},s={...source,enabled:true};const saved=structuredClone([value,w,s]);
+ assert.deepEqual(currentCandidateBlockers(value,w,s),[]);
+ assert.ok(currentCandidateBlockers(value,{...w,discovery_terms:['产业']},s).includes('terms_mismatch'));
+ assert.ok(currentCandidateBlockers(value,w,{...s,enabled:false}).includes('source_retired'));
+ assert.ok(currentCandidateBlockers(value,{...w,seed_urls:['https://fixture.gov.cn/new/index.html']},s).includes('source_not_current'));
+ assert.ok(currentCandidateBlockers(value,{...w,parent_watch_id:'nested'},s).includes('parent_nested'));
+ assert.ok(currentCandidateBlockers({...value,status:'admitted'},w,s).includes('candidate_not_new'));
+ assert.deepEqual([value,w,s],saved);
+});
+test('current-scope classification matches discovery document rules while preserving accepted redirect evidence boundaries',()=>{
+ const w={...root,enabled:true,auto_research:true,seed_urls:[source.url]},s={...source,enabled:true};
+ for(const title of ['人才服务通知','人才补贴个人名单公示公告','人才发展工作动态','产业补贴申报通知']){
+  const l=link('/post_23.html',title),accepted=extract([l],w).length===1;
+  assert.equal(candidateDocumentBlockers(w,{url:l.url,title:l.title,document_kind:l.kind}).length===0,accepted);
+ }
+ const redirected={status:'new',url:'https://final.gov.cn/post_23.html',title:'人才补贴申报通知',document_kind:'html'};
+ assert.equal(extract([{url:redirected.url,title:redirected.title,kind:'html'}],w,'https://final.gov.cn/index.html').length,1);
+ assert.deepEqual(currentCandidateBlockers(redirected,w,s),[],'Current-scope checking does not fabricate or reclassify past redirect-host provenance.');
+ for(const url of ['javascript:alert(1)','https://evil.invalid/post_1.html','https://fixture.gov.cn/index.html'])assert.ok(currentCandidateBlockers({...redirected,url},w,s).includes('invalid_document'));
+});
