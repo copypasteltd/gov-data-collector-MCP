@@ -891,6 +891,7 @@ export class Repository {
   private researchValue(row: Row): ResearchRecord {
     if (!isStatus(row.status)) throw new AppError('invalid_state', '存储字段status不是有效研究状态。');
     return {
+      evidence_supplement_started:row.evidence_supplement_started===true,
       research_id: text(row.research_id, 'research_id'), user_id: text(row.user_id, 'user_id'),
       idempotency_key: text(row.idempotency_key, 'idempotency_key'), input_hash: text(row.input_hash, 'input_hash'),
       input: parsed<ResearchInput>(row.input_json, 'input_json'), harness_session_id: nullableText(row.harness_session_id, 'harness_session_id'),

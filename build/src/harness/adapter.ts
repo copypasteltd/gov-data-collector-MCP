@@ -285,6 +285,7 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
   private readonly sessions = new Map<string, SessionRuntime>();
   private readonly questions = new Map<string, PendingQuestion>();
   private readonly recoveries = new Map<string, Promise<SessionRuntime>>();
+  private readonly supplementStarted = new Set<string>();
   private readonly stdoutDecoder = new StringDecoder('utf8');
   private readonly requestTimeoutMs: number;
   private readonly startTimeoutMs: number;
@@ -420,6 +421,86 @@ export class DeepSeekHarnessAdapter implements HarnessAdapter {
       record.message = 'prompt submission outcome is uncertain; it will not be retried';
       this.addEvent(record, 'submit_unknown', record.message);
       throw runtimeUnavailable('Harness提示词提交失败或结果不确定；未重复submit。');
+    }
+  }
+
+  /** One service-authorized evidence turn in the original completed native Session. */
+  async supplementEvidence(input: {
+    sessionId: string; researchId: string; workdir: string; prompt: string; limits: Limits; afterSequence?: number;
+  }): Promise<void> {
+    // Validate identity before runtime startup or any native I/O. A fresh adapter
+    // trusts the service's persisted research/workdir binding and eligibility gate.
+    if (typeof input.sessionId !== 'string' || !/^policy-research-[0-9a-f]{64}$/.test(input.sessionId)
+      || typeof input.researchId !== 'string' || input.researchId.length === 0
+      || input.sessionId !== nativeSessionId(input.researchId)) {
+      throw invalidState('补证只能使用该researchId的原生Harness session。');
+    }
+    if (typeof input.prompt !== 'string' || input.prompt.trim().length === 0 || input.prompt.length > 200_000) {
+      throw new AppError('invalid_input', '补证prompt不能为空且不能超过200000字符。');
+    }
+    if (typeof input.workdir !== 'string' || input.workdir.trim().length === 0 || input.workdir.includes('\0')) {
+      throw new AppError('invalid_input', '补证工作目录无效。');
+    }
+    if (input.afterSequence !== undefined && (!Number.isSafeInteger(input.afterSequence)
+      || input.afterSequence < 0 || input.afterSequence >= Number.MAX_SAFE_INTEGER)) {
+      throw new AppError('invalid_input', '补证事件游标无效。');
+    }
+    const workdir = resolve(input.workdir);
+    if (this.supplementStarted.has(input.sessionId)) throw invalidState('该Harness session已开始过补证，禁止重试。');
+    if (this.closed || !this.isConfigured()) throw runtimeUnavailable('Harness adapter未就绪，未补证。');
+    const existing = this.sessions.get(input.sessionId);
+    if (existing !== undefined && (existing.workdir !== workdir || !existing.terminal
+      || existing.state !== 'completed' || !existing.createConfirmed || existing.waitStarted)) {
+      throw invalidState('补证要求原会话已完成且工作目录完全一致。');
+    }
+    if ([...this.sessions.values()].some(record => record.sessionId !== input.sessionId && !record.terminal)
+      || (existing === undefined && this.recoveries.has(input.sessionId))) {
+      throw invalidState('已有未结束的Harness session，拒绝补证。');
+    }
+    // Synchronous reservation precedes every await; uncertain outcomes consume it.
+    this.supplementStarted.add(input.sessionId);
+    const record: SessionRuntime = existing ?? {
+      sessionId: input.sessionId, researchId: input.researchId, workdir, events: [],
+      nextSequence: (input.afterSequence ?? 0) + 1,
+      state: 'unknown', stage: 'evidence_supplement', rawOutput: '', promptStarted: false,
+      promptAccepted: false, resumed: true, waitStarted: false, createConfirmed: false, terminal: false,
+    };
+    record.rawOutput = '';
+    record.promptStarted = false;
+    record.promptAccepted = false;
+    record.waitStarted = false;
+    record.terminal = false;
+    record.lastTurnReason = undefined;
+    record.question = null;
+    record.state = 'unknown';
+    record.stage = 'evidence_supplement';
+    record.message = 'one evidence supplement in the original native session started';
+    record.resultFile = join(workdir, 'policy-result.json');
+    this.sessions.set(input.sessionId, record);
+    this.addEvent(record, 'evidence_supplement', record.message);
+    try {
+      await this.ensureRuntime(workdir);
+      if (existing === undefined) {
+        // Do not recoverSession/startWait here: idle restored work must not
+        // satisfy a waiter before this new prompt has actually been submitted.
+        const ack = await this.rpc().request('session/resume', { sessionId: input.sessionId }, this.requestTimeoutMs);
+        if (ack === null || typeof ack !== 'object' || Array.isArray(ack) || Object.keys(ack).length !== 0) {
+          throw new Error('native resume acknowledgement mismatch');
+        }
+        const response = asRecord(await this.rpc().request('session/working-directory/set', {
+          sessionId: input.sessionId, path: workdir,
+        }, this.requestTimeoutMs));
+        if (response.cwd !== workdir) throw new Error('native working directory mismatch');
+        record.createConfirmed = true;
+      }
+      await this.submit({ sessionId: input.sessionId, prompt: input.prompt,
+        resultFile: record.resultFile, limits: input.limits });
+    } catch {
+      record.state = 'unknown';
+      record.stage = 'evidence_supplement_unknown';
+      record.message = 'evidence supplement outcome is uncertain; it will not be retried';
+      this.addEvent(record, 'evidence_supplement_unknown', record.message);
+      throw runtimeUnavailable('Harness补证失败或结果不确定；原会话补证机会已消耗，未重复提交。');
     }
   }
 

@@ -206,10 +206,37 @@ Admin writes reject an explicit cross-origin Origin; JSON/body limits above stil
 | PUT /api/admin/maintenance/watches/{watch_id} | Admin key; full watch payload, not a partial patch; disable with `enabled:false`, retaining other fields |
 | POST /api/admin/maintenance/watches/{watch_id}/check | Admin key; JSON `{}`; make eligible checks due; returns queued, still budgeted, not completed and not a direct model start |
 | POST /api/admin/maintenance/runs/{run_id}/recover-result | Owning admin key; JSON `{"confirm_recover":true}`; revalidate an eligible format-failed result from persisted native completion/wait evidence, never resubmit a prompt or auto-publish |
+| GET /api/admin/maintenance/research/{research_id}/evidence-history | Owning admin key; private retained evidence/review revisions and digests; no model call or publication |
+| POST /api/admin/maintenance/research/{research_id}/supplement-evidence | Owning admin key; `{"confirm_supplement":true,"note":"Reason for one-time supplement"}`, note ≤2000; eligible completed partial pending result only; same native session, one explicit extra model turn |
 | GET /api/admin/maintenance/reviews | Admin key; `status` pending/approved/rejected (pending), `limit` 1–100 (50) |
 | GET /api/admin/maintenance/reviews/{review_id} | Admin key; stored result/digest, state and bounded exact-title/source-URL duplicate hints; not an automatic re-fetch or fuzzy merge |
 | POST /api/admin/maintenance/reviews/{review_id}/approve | Owning admin key; explicit confirmation payload below; pending only; returns public_id, version, partial, policy_count |
 | POST /api/admin/maintenance/reviews/{review_id}/reject | Owning admin key; `{"note":"Reason for rejection"}`, note ≤2000; pending only; no public copy |
+
+### Observed attachment context and one-time supplement (r7)
+
+Static inspection extracts `attachment_links` independently of ordinary HTML discovery: up to40
+credential-free, same-official-host links with observed URL/title and PDF/ZIP/DOCX/XLSX/unsupported
+kind. This includes static anchors hidden for later page-script display; no script runs and hidden
+text is not added to body prose. The ordinary120 HTML-link cap cannot starve this attachment list.
+`maintenance_sources.observed_links` retains the observation;200 replaces the list,304/failure
+preserves it, and attachment-URL changes advance source generation. A reserved run pins seed URLs
+first, up to10 links/seed and20 total, as inert source-context JSON. The full objective including
+its untrusted-data guard is bounded to6000 characters; link context does not establish text was read.
+
+`POST .../supplement-evidence` requires the owning admin, literal `confirm_supplement:true`, an
+unpublished completed partial maintenance result with a pending review, an idle single queue and
+actual observed links. It retains the original research ID and native session. Before a native
+attempt, PostgreSQL persists `research.evidence_supplement_started`; retry, interruption or unknown
+completion cannot consume another supplement automatically. Fresh resume sets the working directory,
+sends one prompt and waits against the exact original native session. This is an additional model
+turn, not a new research admission or daily-budget reset; no hard cancel/fee cap is implied.
+
+Schema8 appends source-link storage, private evidence/review revisions and the once flag;1–7 remain
+immutable. The old result JSON and review digest remain revision1 before replacement. The private
+GET history route is owner/admin-only; public history/report routes expose approved public content
+only. While a supplement runs, approve/reject is blocked. Completion still requires explicit review
+and publication; uncertainty stays recorded without automatic prompt replay.
 
 ### Candidate discovery and admission (r4)
 
@@ -347,7 +374,7 @@ belong to its dataset; use actual returned identifiers. Existing source limits a
 new-candidate capacity are separate; removed seeds are retired, not erased. Theme switches cannot override disabled global maintenance
 or auto-research configuration. Global config is not changed through these HTTP routes.
 
-An approval request, **only after actual human review**, is:
+An approval request, **only after explicit owner-authorized review**, is:
 
 ~~~json
 {
@@ -364,7 +391,7 @@ source gaps exist. acknowledge_source_change is an optional boolean, but must be
 generation changed since submission. Note ≤2000. UI confirmation boxes are not preselected and the
 console requires all acknowledgements and a note. The server rechecks owner, pending/completed state
 and the stored/current result digest inside the publishing transaction. A rejected/stale/changed
-result is not silently published. Duplicate candidates only flag matching titles or source URLs for human comparison; different regional
+result is not silently published. Duplicate candidates only flag matching titles or source URLs for operator comparison; different regional
 contexts/versions are not automatically fuzzy-merged. Explicit geography context does not fan out
 research coverage to children. Approval preserves an immutable public-only version snapshot and
 replaces that watch's active public copy; it is not approval of all private tasks or a legal opinion.

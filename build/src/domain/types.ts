@@ -9,7 +9,7 @@ export interface PolicyDocument { final_url?:string|null;extractor_version?:stri
 export interface PolicyWindow { status: 'open' | 'closed' | 'upcoming' | 'unknown' | 'not_applicable'; start: string | null; end: string | null; note: string | null; recorded_status?: PolicyWindow['status']; assessed_at?: string; assessment_basis?: 'calendar_only' | 'recorded_only' | 'insufficient_precision'; timezone?: 'Asia/Shanghai'; notice?: string }
 export interface Policy { policy_id: string; title: string; region: string | null; topics: string[]; summary: string; conditions: string[]; exceptions: string[]; window: PolicyWindow; next_step: string | null; documents: PolicyDocument[]; evidence: Evidence[]; gaps: string[]; as_of: string | null; checked_at: string | null }
 export interface ResearchResult { research_id: string; summary: string; scope: string; as_of: string | null; policies: Policy[]; evidence: Evidence[]; gaps: string[]; partial: boolean; origin: DataOrigin; review_note: string }
-export interface ResearchRecord { research_id: string; user_id: string; idempotency_key: string; input_hash: string; input: ResearchInput; harness_session_id: string | null; status: ResearchStatus; stage: string; question: Question | null; created_at: string; updated_at: string; started_at: string | null; finished_at: string | null; result_path: string | null; result: ResearchResult | null; error: { code: string; message: string } | null; workdir: string; submit_started: boolean; cancel_reason: string | null }
+export interface ResearchRecord { evidence_supplement_started?:boolean;research_id: string; user_id: string; idempotency_key: string; input_hash: string; input: ResearchInput; harness_session_id: string | null; status: ResearchStatus; stage: string; question: Question | null; created_at: string; updated_at: string; started_at: string | null; finished_at: string | null; result_path: string | null; result: ResearchResult | null; error: { code: string; message: string } | null; workdir: string; submit_started: boolean; cancel_reason: string | null }
 export type ResearchView = Omit<ResearchRecord, 'user_id' | 'idempotency_key' | 'input_hash' | 'workdir' | 'submit_started' | 'result_path' | 'result'>;
 export interface ResearchEvent { seq: number; research_id: string; time: string; kind: string; message: string }
 export interface Principal { user_id: string; admin: boolean }
@@ -25,6 +25,7 @@ export interface HarnessAdapter {
   createSession(input: { researchId: string; workdir: string }): Promise<{ sessionId: string }>;
   submit(input: { sessionId: string; prompt: string; resultFile: string; limits: Limits }): Promise<void>;
   observe(input: { sessionId: string; afterSequence: number }): Promise<HarnessObservation>;
+  supplementEvidence?(input:{sessionId:string;researchId:string;workdir:string;prompt:string;limits:Limits;afterSequence?:number}):Promise<void>;
   reply(input: { sessionId: string; questionId: string; answer: string }): Promise<void>;
   cancel(input: { sessionId: string }): Promise<{ confirmed: boolean; reason?: string }>;
   close(): Promise<void>;

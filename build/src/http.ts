@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import type { AppConfig } from './config.js';
 import { principalFromRequest, requirePrincipal } from './auth.js';
+import{evidenceReviewHistory}from'./domain/evidence-supplement.js';
 import { AppError, failure, success } from './domain/errors.js';
 import { fields, id, integer, object, string } from './domain/validation.js';
 import type { PolicyService } from './domain/policy-service.js';
@@ -163,6 +164,8 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
           if (watchPath[2]) {method(req,res,['POST']);await body(req);json(res,200,success(await maintenance.requestCheck(principal,watchId)));return;}
           method(req,res,['PUT']);json(res,200,success(await maintenance.saveWatch(principal,await body(req),watchId)));return;
         }
+        const evidencePath=new RegExp('^/api/admin/maintenance/research/([^/]+)/(supplement-evidence|evidence-history)$').exec(path);
+        if(evidencePath){const id=pathId(evidencePath[1]!,'research_id');if(evidencePath[2]==='evidence-history'){method(req,res,['GET']);json(res,200,success(await evidenceReviewHistory(repository,principal,id)));return;}method(req,res,['POST']);const input=object(await body(req));fields(input,['confirm_supplement','note']);if(input.confirm_supplement!==true)throw new AppError('invalid_input','原会话补证需明确confirm_supplement=true，一次执行、未知不重发。');json(res,200,success(await research.supplementEvidence(principal,id,string(input.note,'note',2000,true))));return;}
         const recoverPath=new RegExp('^/api/admin/maintenance/runs/([^/]+)/recover-result$').exec(path);
         if(recoverPath){
           method(req,res,['POST']);const input=object(await body(req));fields(input,['confirm_recover']);if(input.confirm_recover!==true)throw new AppError('invalid_input','重收录需明确confirm_recover=true；不会再次运行模型。');

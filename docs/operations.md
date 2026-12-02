@@ -83,6 +83,37 @@ schema7 production health200 and archive count0 before the next due inspection; 
 or download pass. UI download and v7 backup/restore remain separate acceptance checks in
 [release verification](<release-verification.md>).
 
+## Observed attachment links and one-time supplement (r7)
+
+Native web-fetch Markdown can omit government download anchors kept in raw HTML under a hidden
+attachment container. Static inspection now retains those actual anchors as `attachment_links`,
+with independent40-link capacity, same-official-host URL/title/kind checks and no script execution.
+Hidden text stays out of page prose; ordinary120 HTML discovery is separate. PG observed_links is
+replaced on200 and retained on304/failure; attachment-URL changes advance source generation.
+New reservations pin seed URLs first and bounded inert source-context JSON (10/seed,20 total;
+objective plus guard ≤6000). A listed link is a reading lead, not evidence of an opened attachment.
+
+For an unpublished completed partial maintenance result still pending review, an owning admin can
+call `POST /api/admin/maintenance/research/{research_id}/supplement-evidence` with
+`{"confirm_supplement":true,"note":"Explain the missing observed attachment evidence"}` (note ≤2000).
+The single queue must be idle and actual observed links must exist. PG saves the once flag before
+the native attempt. Fresh resume keeps the exact original research/native session, sets its working
+directory and sends one prompt/wait; it creates no replacement research and clears no daily usage.
+The old result/review digest remains private revision1; owner/admin GET on the corresponding
+`evidence-history` route retrieves retained revisions. Running supplement blocks approve/reject.
+Unknown/interrupted outcomes do not permit automatic retry. Schema8 is append-only;1–7 are immutable.
+
+At the2026-12-02 UTC checkpoint, the explicitly authorized Nansha then Shenzhen admissions increased
+usage2→4 with the original2 preserved. The configured allowance was restored to2/day before service
+startup; source600/day and pending10 stayed unchanged. Nansha supplementation added a real model
+turn without a third study or extra admission. Admission counts are not fee/token caps. An online
+write-handle conflict probe did not resend the prompt; only a verified normal stop released it before
+acknowledgement. That recovery does not establish hard cancellation. Both completed managed results
+subsequently passed explicit owner-UI AI operational review and publication. Eight review checks,
+ten private-delivery checks and37 public-delivery checks passed. This user-authorized decision is
+not a human legal certification or an automatic publishing rule. The original private
+Nansha5-quote and Shenzhen27-quote studies remain untouched.
+
 ## Attachment reading and retained source identity (r3)
 
 The native `read_policy_document` tool runs inside the independently configured official Harness.
@@ -139,7 +170,7 @@ TLS/Cloudflare change is implied.
 Maintenance is an **in-process application worker**, not a persistent Harness goal, a schedule-tool
 job, or a separate platform. The project overlay still disables future native goal/schedule wakeups.
 The worker runs only while the application runs; downtime is not continuous observation. Configuration
-and a human-approved scope are required; a clean installation or release-data import never opts in.
+and an owner-authorized scope are required; a clean installation or release-data import never opts in.
 
 The following is the reusable safe configuration fragment, **not a production configuration**.
 Merge it into your own [local configuration](<../build/config/example.json>); do not copy deployment
@@ -192,11 +223,10 @@ behind a queued or unsettled native task; it shares the original **single native
 Unknown/interrupted/cancel-pending native work can therefore hold back maintenance safely. Failed or
 empty output is recorded with a refresh cooldown, not spun into unbounded automatic retries. A same-theme
 new admission also waits at least min(interval_hours,24) hours after its last research; dirty source pages
-do not bypass that cooldown. The r4 integration owner reports a scoped deployment increase from
-240 to600 source checks/UTC day with the existing240 consumed checks preserved. The latest reported
-verification snapshot is390/600, never-checked0, due0 and18 active source exceptions. The19 retained
-source failures include one retired source; historical exceptions do not pollute current health. Zero backlog is not universal success.
-This is source-network inspection allowance, not model budget. Research stays2/day and pending10.
+do not bypass that cooldown. The source-network allowance is600 checks/UTC day, distinct from the
+model-admission allowance. The historical r4 snapshot390/600 with18 active exceptions was not a
+current universal-success claim. Research configuration is2/day and pending10; the separately
+authorized r7 two-case execution preserved actual daily usage4 after restoring the configured2.
 The two authorized auto-discovery topics concern Nansha talent/employment/entrepreneurship/subsidies
 and Shenzhen employment/entrepreneurship/training subsidies, each with limit5. This partial two-topic
 scope and its live limits are separate from the safe120-check/auto=false package defaults.
@@ -313,7 +343,7 @@ note and choose **确认审核并公开**. The UI never preselects the confirmat
 `confirm_public:true`, `privacy_checked:true` and a boolean `acknowledge_gaps`; actual result/source
 gaps require true. A changed source generation separately requires `acknowledge_source_change:true`.
 The server rechecks ownership, completed state and result digest inside the transaction. Approving
-stale evidence is a recorded human decision, not a statement that current legal effect was verified.
+stale evidence records an operational decision without establishing current legal effect.
 **驳回（不公开）** records the decision without publishing. Network uncertainty means refresh/reconcile
 before retrying, not assume the decision failed or resend blindly.
 

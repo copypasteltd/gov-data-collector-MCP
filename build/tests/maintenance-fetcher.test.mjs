@@ -349,8 +349,59 @@ test('optional raw-body handoff preserves bytes privately without JSON serializa
  const notModified=await inspectSource(SOURCE,opts([{status:304,headers:{},chunks:[]}],[],{capture_body:true}));assert.equal(notModified.raw_body,undefined);
 });
 
+test('observed attachment hrefs preserve exact official URL query, title and format without reading them',async()=>{
+  const base='https://www.gzns.gov.cn/zwgk/tzgg/content/post_123.html',seen=[];
+  const page='<main>政策原文<a href="../../files/附件.PDF?download=1&amp;token=a%2Fb#page=2">附件一 &amp; 申报指南</a><a href="/files/forms.docx">表格</a><a href="/files/list.xlsx">清单</a><a href="/files/files.zip">材料包</a></main>';
+  const value=await inspectSource(base,opts([{body:page}],seen));
+  assert.deepEqual(value.attachment_links,[
+    {url:'https://www.gzns.gov.cn/zwgk/files/%E9%99%84%E4%BB%B6.PDF?download=1&token=a%2Fb',title:'附件一 & 申报指南',kind:'pdf'},
+    {url:'https://www.gzns.gov.cn/files/forms.docx',title:'表格',kind:'docx'},
+    {url:'https://www.gzns.gov.cn/files/list.xlsx',title:'清单',kind:'xlsx'},
+    {url:'https://www.gzns.gov.cn/files/files.zip',title:'材料包',kind:'zip'}]);
+  assert.equal(seen.length,1);assert.equal(seen[0].url,base);assert.equal(value.raw_body,undefined);
+  assert.deepEqual(value.links.map(x=>x.kind),['pdf']);
+});
+
+test('attachment budget is independent after ordinary HTML cap and remains bounded at forty',async()=>{
+  const body='<main>'+Array.from({length:150},(_,i)=>'<a href="/post_'+i+'.html">导航</a>').join('')+Array.from({length:50},(_,i)=>'<a href="/files/'+i+'.zip">材料'+i+'</a>').join('')+'</main>';
+  for(const max_links of [0,1,120]){
+    const seen=[],value=await inspectSource(SOURCE,opts([{body}],seen,{max_links}));
+    assert.equal(value.links.length,max_links);assert.equal(value.attachment_links.length,40);assert.equal(value.attachment_links[39].url,'https://synthetic.gov.cn/files/39.zip');assert.equal(seen.length,1);
+  }
+});
+
+test('attachment scan retains the fixed ten thousand anchor limit',async()=>{
+  const navigation=Array.from({length:9999},(_,i)=>'<a href="/p/'+i+'">页</a>').join('');
+  const value=await inspectSource(SOURCE,opts([{body:'<main>'+navigation+'<a href="/last.zip">边界附件</a><a href="/outside.pdf">超出</a></main>'}],[],{max_links:1}));
+  assert.deepEqual(value.attachment_links,[{url:'https://synthetic.gov.cn/last.zip',title:'边界附件',kind:'zip'}]);
+});
+
+test('unsafe attachment candidates are excluded and challenge pages provide no hints',async()=>{
+  const bad=['javascript:alert(1)','data:application/pdf,no','https://user:password@synthetic.gov.cn/a.pdf','https://evil.example/a.zip','https://synthetic.gov.cn:8443/a.pdf','http://127.1/a.pdf','/logout/a.pdf','/a.pdf?action=logout','/a.zip?delete=1','/bad\\path.zip','/bad&#10;.pdf'];
+  const body='<main>'+bad.map(href=>'<a href="'+href+'">拒绝</a>').join('')+'<a href="/ok.pdf">安全</a></main>';
+  const seen=[],value=await inspectSource(SOURCE,opts([{body}],seen));assert.deepEqual(value.attachment_links,[{url:'https://synthetic.gov.cn/ok.pdf',title:'安全',kind:'pdf'}]);assert.equal(seen.length,1);
+  const challenged=await inspectSource(SOURCE,opts([{body:'<title>Just a moment</title><main>Verify you are human<a href="/a.zip">材料</a></main>'}]));assert.equal(challenged.error_code,'challenge_detected');assert.deepEqual(challenged.attachment_links,[]);
+});
+
+test('legacy DOC XLS RAR remain unsupported hints with bounded deduplicated titles',async()=>{
+  const body='<main><a href="/a.doc#one">旧文档</a><a href="/a.doc#two">重复</a><a href="/b.xls">旧表格</a><a href="/c.rar">旧压缩包</a><a href="/long.zip">'+'文'.repeat(450)+'</a></main>';
+  const seen=[],value=await inspectSource(SOURCE,opts([{body}],seen));assert.equal(seen.length,1);assert.deepEqual(value.attachment_links.slice(0,3).map(x=>x.kind),['unsupported','unsupported','unsupported']);assert.equal(value.attachment_links.length,4);assert.equal(value.attachment_links[3].title.length,400);assert.deepEqual(value.links,[]);
+});
+
+test('attachment href changes do not alter canonical policy text and 304 fabricates no list',async()=>{
+  const result=async suffix=>inspectSource(SOURCE,opts([{body:'<main>政策正文<a href="/files/'+suffix+'.zip">同名附件</a></main>'}]));
+  const a=await result('a'),b=await result('b');assert.equal(a.content_sha256,b.content_sha256);assert.notEqual(a.raw_sha256,b.raw_sha256);assert.notDeepEqual(a.attachment_links,b.attachment_links);
+  const cached=await inspectSource(SOURCE,opts([{status:304,headers:{},chunks:[]}]));assert.equal(cached.attachment_links,undefined);assert.equal(cached.content_sha256,null);
+});
+
 test('directory full titles recover ellipsized labels without changing links or accepting unrelated attributes',async()=>{
  const full='关于开展2023-2024年南沙区新引进学历人才生活补贴（第三次发放）申请工作的通知',short='关于开展2023-2024年南沙区新引进学历人才生活补贴（第...';const seen=[];
  const html='<main><a href="/post_123.html" title="'+full+'">'+short+'</a><a href="/post_124.html" title="人才补贴名单公示">完整人才补贴申报通知</a><a href="/post_125.html" title="无关声明">人才生活补贴申请通知...</a></main>';
  const value=await inspectSource(SOURCE,opts([{body:html}],seen));assert.equal(seen.length,1);assert.equal(value.links[0].title,full);assert.equal(value.links[0].url,'https://synthetic.gov.cn/post_123.html');assert.equal(value.links[1].title,'完整人才补贴申报通知');assert.equal(value.links[2].title,'人才生活补贴申请通知...');
+});
+
+test('script-revealed official attachment containers expose href hints without hidden text or page execution',async()=>{
+ const html='<main>可见政策正文</main><li id="fj" style="display:none">隐藏说明<a id="fujian" href="/attachment/a.pdf">附件指南.pdf</a><a href="/attachment/b.zip">申请材料.zip</a><a href="/post_999.html">隐藏政策</a></li><script>throw Error("Do not execute")</script>';
+ const seen=[],r=await inspectSource(SOURCE,opts([{body:html}],seen));assert.equal(seen.length,1);assert.deepEqual(r.attachment_links,[{url:'https://synthetic.gov.cn/attachment/a.pdf',title:'附件指南.pdf',kind:'pdf'},{url:'https://synthetic.gov.cn/attachment/b.zip',title:'申请材料.zip',kind:'zip'}]);assert.equal(r.text_excerpt,'可见政策正文');assert.deepEqual(r.links,[]);assert.ok(!r.text_excerpt.includes('隐藏'));
+ for(const body of ['<form id="fj" hidden><a href="/bad.pdf">form</a></form>','<nav id="fj" hidden><a href="/bad.pdf">nav</a></nav>','<div hidden><a href="/bad.pdf">not attachment container</a></div>','<script>"<li id=fj><a href=/bad.pdf>bad</a></li>"</script>']){const safe=await inspectSource(SOURCE,opts([{body:'<main>政策</main>'+body}]));assert.deepEqual(safe.attachment_links,[]);}
 });

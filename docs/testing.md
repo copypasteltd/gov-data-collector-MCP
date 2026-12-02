@@ -2,7 +2,33 @@
 
 [Overview](<../README.md>) · [中文入口](<../README.zh-CN.md>) · [Operations](<operations.md>)
 
-## R5 — observed directory title completion
+## R7 — bounded two-candidate acceptance, 2026-12-02 UTC
+
+This checkpoint covers exactly two authorized new managed studies, executed through one native slot
+in Nansha→Shenzhen order. PostgreSQL daily research usage increased2→4 with the original2 retained;
+it was not reset. Configuration returned to2/day before service startup; source600/day and pending10
+were unchanged. Same-session Nansha supplementation is an additional model turn, not a third study
+or a hard token/fee limit.
+
+| Check | Confirmed evidence / remaining boundary |
+| --- | --- |
+| Application suite | **240 passed**:239 existing/current checks plus the hidden-attachment regression. This is not a live UI or deployment result. |
+| Isolated real PostgreSQL | **57 passed**:7 supplement +18 maintenance +7 discovery +5 archives +5 public-service +15 core. Synthetic cases do not establish authentic policy facts. |
+| Attachment handoff | Static actual anchors, independent40-link capacity, no hidden-body text/script execution,200 replacement/304-failure preservation, source generation and pinned inert context are covered. |
+| Nansha native evidence | Completed in the original session after one explicit supplement:17-page PDF read in two calls, ZIP central listing14 entries, exact selected DOCX members34 and29 paragraphs.50/50 quotations independently matched PDF full-page text or exact DOCX paragraphs; source/member hashes matched. Prior5-quote result JSON/review SHA remain private revision1 and the original five quotes remain unchanged. |
+| Shenzhen native evidence | Completed from the main notice,2025 extension and2023 rules:3 documents,21/21 quotations independently matched complete paragraphs. It does not replace the older private27-quote study. |
+| Supplement durability | Start/finish events and once flag persisted in PG; old revisions retained. An uncertain/interrupted native attempt cannot auto-retry, and a running supplement blocks approval/rejection. |
+| Windows / coverage | Both results stay partial. Nansha11/6–11/27 is closed. Shenzhen retains unknown start,12/31 end and the literal “24时前成功提交” condition; no invented seconds or timezone. Unread rules/templates and later changes remain gaps. |
+| Review / public delivery | Explicit owner-UI AI operational review passed8 checks, private delivery10 checks and public delivery37 checks. Both new results were approved separately with initially unchecked confirmations, all71 quotations retained, reports downloaded, MCP search/get and version history verified. All3 previous copies remain; catalogue5 includes2 copies of one tax benefit. This is not a human legal certification. |
+| Private originals | Original private Nansha5-quote and Shenzhen27-quote studies are unchanged and unpublished; their IDs/results are not substituted into public delivery. |
+| Schema8 restore / hosted CI | Final schema8 independent restore passed with system content v8,5 public copies,1 original private revision/once flag and38 originals/2,845,171 bytes. Public/review/revision/source manifests and every payload SHA-256 matched; routine cap2/day verified. Hosted CI is reported only after observing this release run. |
+
+Publication followed a user-authorized AI operational review; it was an explicit decision, not automatic
+publication or a human legal certification. Actual review/publication and report downloads for both
+documents passed the bounded acceptance. It does not establish nationwide data
+coverage, legal completeness or every future unattended run.
+
+## R5 — observed directory title completion (historical)
 
 A real Nansha directory exposed an ellipsized visible label while its `title` attribute carried the
 full third-payment application-notice title. The inert inspector now uses that attribute only when it
@@ -24,9 +50,8 @@ real candidate research results remain outstanding.
 
 ## R4 candidate/archive checkpoint — 2026-12-02
 
-These are integration-owner reports, not reruns by the documentation author. This pass only reads and
-edits the eight authorized documentation/configuration files; it uses no Git, DB, SSH, browser, network,
-credentials, Docker or WSL. Implementation/testing alone does not complete external-service acceptance.
+These historical integration results describe the r4 checkpoint. Implementation/testing alone does
+not complete external-service acceptance; current r7 gates are listed above.
 
 | Check | Reported evidence / remaining boundary |
 | --- | --- |

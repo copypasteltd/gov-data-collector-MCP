@@ -12,11 +12,14 @@ import type { LookupFunction } from 'node:net';
 import { createHash } from 'node:crypto';
 import {observedDirectoryTitle}from'./source-title.js';
 
+export interface SourceAttachment { url: string; title: string; kind: 'pdf' | 'docx' | 'xlsx' | 'zip' | 'unsupported'; }
 export interface SourceInspection {
   requested_url: string; final_url: string; status: number; checked_at: string;
   etag: string | null; last_modified: string | null; content_type: string | null;
   raw_sha256: string | null; content_sha256: string | null; title: string | null;
   text_excerpt: string; links: { url: string; title: string; kind: 'html' | 'pdf' }[];
+  /** Observed href hints only; no request, parser, body or verification claim. */
+  attachment_links?: SourceAttachment[];
   not_modified: boolean; error_code: string | null;
   /** Private in-process handoff only; never enumerable in JSON responses. */
   raw_body?: Buffer;
@@ -284,9 +287,9 @@ const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input'
 const BLOCK = new Set(['p', 'div', 'section', 'article', 'main', 'h1', 'h2', 'h3', 'h4', 'li', 'tr', 'td', 'br', 'hr', 'ul', 'ol', 'table', 'blockquote']);
 const BOILERPLATE = /(?:^|[\s_-])(?:nav|navigation|footer|header|menu|sidebar|breadcrumb|pagination|toolbar|share|related|recommend|advert|advertisement|clock|counter|visits|views|currenttime)(?:$|[\s_-])/i;
 interface Interval { start: number; end: number; rank: number; firstNonWhitespace: number }
-interface Anchor { href: string; title: string; rel: string; start: number; end: number }
-interface Frame { name: string; omitted: boolean; candidate: Interval | null; anchor: Anchor | null }
-function parseHtml(html: string, base: URL, domains: string[], maxLinks: number): Pick<SourceInspection, 'title' | 'text_excerpt' | 'links' | 'content_sha256'> {
+interface Anchor { href: string; title: string; rel: string; start: number; end: number; attachmentOnly?:boolean;hintLabel?:string }
+interface Frame { name: string; omitted: boolean; candidate: Interval | null; anchor: Anchor | null;linkBlocked:boolean;attachmentContainer:boolean }
+function parseHtml(html: string, base: URL, domains: string[], maxLinks: number): Pick<SourceInspection, 'title' | 'text_excerpt' | 'links' | 'attachment_links' | 'content_sha256'> {
   // Bounded inert scanner, not a browser/DOM/sanitizer: no resources or handlers run.
   const lower = html.toLowerCase(), chunks: string[] = [], candidates: Interval[] = [], anchors: Anchor[] = [];
   const stack: Frame[] = []; let length = 0, position = 0, tokens = 0, title: string | null = null;
@@ -310,7 +313,9 @@ function parseHtml(html: string, base: URL, domains: string[], maxLinks: number)
     if (html.startsWith('<!--', position)) { const end = html.indexOf('-->', position + 4); position = end < 0 ? html.length : end + 3; continue; }
     if (html[position] !== '<') {
       const next = html.indexOf('<', position); const end = next < 0 ? html.length : next;
-      if (!stack.at(-1)?.omitted) append(entities(html.slice(position, end))); position = end; continue;
+      if (!stack.at(-1)?.omitted) append(entities(html.slice(position, end)));
+      else if(!stack.at(-1)?.linkBlocked){const hidden=stack.findLast(frame=>frame.anchor?.attachmentOnly)?.anchor;if(hidden)hidden.hintLabel=bounded((hidden.hintLabel??'')+entities(html.slice(position,end)),400);}
+      position = end; continue;
     }
     let end = position + 1, quote = '';
     for (; end < html.length; end++) {
@@ -334,11 +339,13 @@ function parseHtml(html: string, base: URL, domains: string[], maxLinks: number)
     if (BLOCK.has(name) && !omitted) append('\n');
     const rank = name === 'main' ? 1 : name === 'article' ? 2 : /(?:^|[\s_-])(?:content|trs_editor|article-content|articlecontent)(?:$|[\s_-])/i.test(markers) ? 3 : name === 'body' ? 4 : 0;
     const candidate = !omitted && rank ? { start: length, end: length, rank, firstNonWhitespace: -1 } : null;
+    const linkBlocked=!!stack.at(-1)?.linkBlocked||OMIT.has(name)||BOILERPLATE.test(markers);
+    const attachmentContainer=!!stack.at(-1)?.attachmentContainer||/(?:^|[\s_-])(?:fj|fujian|attachment|attachments|attach|enclosure)(?:$|[\s_-])/i.test(markers);
     let anchor: Anchor | null = null;
-    if (name === 'a' && !omitted && attributes.href && anchors.length < 10000) {
-      anchor = { href: attributes.href, title: attributes.title ?? '', rel: attributes.rel ?? '', start: length, end: length }; anchors.push(anchor);
+    if (name === 'a' && attributes.href && anchors.length < 10000 && (!omitted||!linkBlocked&&attachmentContainer)) {
+      anchor = { href: attributes.href, title: attributes.title ?? '', rel: attributes.rel ?? '', start: length, end: length,...(omitted?{attachmentOnly:true,hintLabel:''}:{}) }; anchors.push(anchor);
     }
-    const frame: Frame = { name, omitted, candidate, anchor };
+    const frame: Frame = { name, omitted, candidate, anchor,linkBlocked,attachmentContainer };
     if (VOID.has(name) || /\/\s*$/.test(raw)) finish(frame); else stack.push(frame);
   }
   while (stack.length) finish(stack.pop()!);
@@ -346,19 +353,26 @@ function parseHtml(html: string, base: URL, domains: string[], maxLinks: number)
   // Select by interval metadata: never repeatedly slice/normalize nested multi-MiB candidates.
   const chosen = candidates.filter(c => c.firstNonWhitespace >= 0).sort((a, b) => a.rank - b.rank || (b.end - b.start) - (a.end - a.start))[0];
   const text = (chosen ? all.slice(chosen.start, chosen.end) : all).trim();
-  const links: SourceInspection['links'] = []; const seen = new Set<string>();
+  const links: SourceInspection['links'] = [], attachment_links: SourceAttachment[] = [];
+  const seen = new Set<string>(), attachmentSeen = new Set<string>();
   for (const anchor of anchors) {
-    if (links.length >= maxLinks) break;
-    if (anchor.href.length > 3000 || /(?:^|\s)nofollow(?:\s|$)/i.test(anchor.rel) || anchor.href.trim().startsWith('#')) continue;
+    if (links.length >= maxLinks && attachment_links.length >= 40) break;
+    if (anchor.href.length > 3000 || /[\x00-\x20\x7f\\]/.test(anchor.href) || /(?:^|\s)nofollow(?:\s|$)/i.test(anchor.rel) || anchor.href.trim().startsWith('#')) continue;
     try {
       // Deliberately ignore HTML <base>, use only the actual checked final URL.
       const url = sourceUrl(new URL(anchor.href, base).href, domains); if (seen.has(url.href) || url.href === base.href) continue;
       const path = decodeURIComponent(url.pathname).toLowerCase();
-      if (/\.(?:zip|rar|exe|js|css|png|jpe?g|gif|webp|xlsx?|docx?|pptx?)(?:$|;)/i.test(path)) continue;
-      links.push({ url: url.href, title: observedDirectoryTitle(all.slice(anchor.start, anchor.end),anchor.title), kind: /\.pdf(?:$|;)/i.test(path) ? 'pdf' : 'html' }); seen.add(url.href);
+      const title = observedDirectoryTitle(anchor.attachmentOnly?anchor.hintLabel??'':all.slice(anchor.start, anchor.end),anchor.title);
+      const suffix = /\.(pdf|docx|xlsx|zip|doc|xls|rar)(?:$|;)/i.exec(path)?.[1];
+      if (suffix && attachment_links.length < 40 && !attachmentSeen.has(url.href)) {
+        attachment_links.push({url:url.href,title,kind:['doc','xls','rar'].includes(suffix)?'unsupported':suffix as SourceAttachment['kind']});
+        attachmentSeen.add(url.href);
+      }
+      if (anchor.attachmentOnly||links.length >= maxLinks || /\.(?:zip|rar|exe|js|css|png|jpe?g|gif|webp|xlsx?|docx?|pptx?)(?:$|;)/i.test(path)) continue;
+      links.push({ url: url.href, title, kind: /\.pdf(?:$|;)/i.test(path) ? 'pdf' : 'html' }); seen.add(url.href);
     } catch { /* Unsafe discovery candidates never become request destinations. */ }
   }
-  return { title, text_excerpt: bounded(text, 12000), links, content_sha256: digest(whitespace(text)) };
+  return { title, text_excerpt: bounded(text, 12000), links, attachment_links, content_sha256: digest(whitespace(text)) };
 }
 function digest(value: string | Buffer): string { return createHash('sha256').update(value).digest('hex'); }
 function challenge(title: string | null, text: string): boolean {
@@ -440,7 +454,7 @@ export async function inspectSource(input: string, options: InspectSourceOptions
         if (isHtml) Object.assign(result, parseHtml(text, url, domains, maxLinks));
         else { result.content_sha256 = digest(whitespace(text)); result.text_excerpt = bounded(text, 12000); }
         if (challenge(result.title, result.text_excerpt)) {
-          result.error_code = 'challenge_detected'; result.content_sha256 = null; result.links = [];
+          result.error_code = 'challenge_detected'; result.content_sha256 = null; result.links = []; result.attachment_links = [];
           result.text_excerpt = '来源返回访问验证或机器人限制页面；未绕过，政策正文待人工核验。';
         }
         return result;

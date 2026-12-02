@@ -168,6 +168,24 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## Observed attachment links and one-time evidence supplement (r7)
+
+Static source inspection now retains up to40 same-official-host `attachment_links` (URL, title and
+PDF/ZIP/DOCX/XLSX/unsupported kind) independently of the ordinary120 HTML-link limit. Hidden attachment
+anchors remain link metadata; scripts are not executed and hidden text is not added to page prose.
+Observed links persist in PostgreSQL:200 replaces them,304/failure preserves them, and changed
+attachment URLs advance source generation. A reserved run pins bounded inert JSON context from actual
+observations, preferring seed URLs (10 links/seed,20 total; complete objective with guard ≤6000).
+
+An owning admin may explicitly supplement an unpublished, completed partial maintenance result once,
+only with a pending review, an idle single queue and actual observed links. The original research and
+native session are retained; the prior result/review digest stays in private revision history. The
+durable once flag is set before native execution, so interruption/uncertainty cannot auto-retry.
+This adds a model turn without adding a research admission or resetting daily usage; it is not a fee
+cap. Approval/rejection is blocked while supplementing. Schema8 appends link/revision storage and the
+once flag; migrations1–7 stay immutable. [API](<docs/api.md>) and [operations](<docs/operations.md>)
+describe the explicit route and review boundary.
+
 ## Candidate discovery and private originals (r4)
 
 Optional per-topic discovery defaults off. Review mode collects candidates for an admin’s explicit,
@@ -313,28 +331,29 @@ console is intentionally not a full RBAC platform. See [coverage](<docs/data-cov
 
 ## Verification and navigation
 
-R4 verification completed with **220 application checks**, **45 isolated real-PG cases**
-(6 discovery +14 maintenance +5 public-service +15 core +5 archives), **15 live candidate UI checks**
-and **12 private-original UI checks**. A real official ZIP downloaded through the owner UI retained its
-251,816-byte identity and SHA-256. A full schema7 backup restored independently, including all12 retained
-original payloads and their verified hashes. [Release verification](<docs/release-verification.md>) separates
-these observed results from synthetic fixtures and still-pending native new-document research.
+The integration owner reports **240 application checks** and **57 isolated real-PG cases**
+(7 supplement +18 maintenance +7 discovery +5 archives +5 public-service +15 core). Two explicitly
+authorized candidate studies ran sequentially, Nansha then Shenzhen. UTC2026-12-02 research usage
+rose2→4 without resetting the original2; configuration returned to2/day before service startup,
+pending10 and source600/day unchanged. A one-time Nansha supplement is an additional model turn,
+not a third new study or a hard cost limit.
 
-The deployed accumulation service is reported healthy at schema7 with two authorized topics only,
-each discovery limit5. Its source-network allowance rose240→600/UTC while preserving240 consumed
-checks; the verification snapshot is390/600, never-checked0 and due0, with18 active source exceptions
-and19 retained historical failures (one source retired). The12 originals occupy654,105 bytes.
-A zero backlog does not establish every source succeeded. Research remains
-2/day and pending10. No fresh-document native studies ran because today’s allowance was consumed;
-unanswered extra-quota requests are not authorization. This does not demonstrate continuing new-policy
-growth. The27-quote private Shenzhen study stays private; public copies remain3, including2 describing
-the same tax benefit. Source/candidate/archive counts never substitute for reviewed policy results.
+The managed Nansha result retains50 independently matched quotations after reading a17-page PDF
+and two exact ZIP/DOCX members; Shenzhen retains21/21 independently matched full-paragraph quotes
+from three official documents. Both remain partial: unread rules/templates and later changes stay
+unknown. Nansha’s11/6–11/27 window is closed; Shenzhen keeps an unknown start and a12/31 end with
+the original “24时前成功提交” condition, without invented seconds/timezone. The original private
+5-quote Nansha and27-quote Shenzhen studies remain unchanged and unpublished.
 
-Historical r3 evidence includes41 native document safety/registration checks, a private partial study
-with two native document calls and five independently matched exact-locator quotes, and15 report
-UI/MCP checks. Earlier r2/v1 results and schema5 backup restoration remain historical. None establishes
-nationwide coverage, legal validity, every future unattended run or full external-service acceptance.
-**CI is not green until its execution is observed**. Detailed evidence: [testing](<docs/testing.md>).
+Both new managed results were explicitly approved through the owner UI after independent source
+checks. Eight review checks, ten private-delivery checks and37 public-delivery checks passed, covering
+MCP search/get, all71 quotations, both report downloads, independent version histories and privacy.
+All three previous public copies remain; the catalogue now has five copies, including two for the same
+tax benefit. Schema8 was independently restored with public/review/original-revision/source manifests
+and all38 retained payload hashes matching. [Release verification](<docs/release-verification.md>)
+records these bounded observed gates, not nationwide or legal completeness.
+This bounded two-case result does not establish nationwide coverage or legal completeness. No new
+hosted CI is inferred from local results; consult the [exact commit workflow](https://github.com/copypasteltd/gov-data-collector-MCP/actions). Detailed evidence: [testing](<docs/testing.md>).
 
 | Guide | Read for |
 | --- | --- |
