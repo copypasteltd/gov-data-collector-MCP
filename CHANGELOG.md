@@ -2,6 +2,12 @@
 
 ## Continuous service update — 2026-12-02
 
+### R6 — verified source repair operations (no runtime/schema change)
+
+- Rechecked transient network failures through the existing source budget, without increasing or resetting the2/day model allowance. Verified direct official HTTPS portals for Boluo, Renhua, Yunan County, Yunan District and Yuncheng; all five were subsequently checked200 by the original worker and their raw hashes matched retained private originals. Prior source rows/revisions remain retired history; inspect-only/research switches did not widen.
+- At the2026-12-02T12:44:57Z snapshot, active source exceptions fell14→3 (404,412,521 retained), sources numbered386, originals33/2,416,662 bytes and usage416/600 checks plus2/2 research. These are dated observations, not coverage or permanent availability claims.
+- Added immutable system-content v7 with unchanged IDs/administrative changes. Four new candidates still await actual native research; the day cap is exhausted until2026-12-03T00:00:00Z and unanswered extra-quota requests confer no permission. No new policies published.
+
 ### R5 — safe completion of observed directory titles
 
 - Recover full observed title attributes only for matching ellipsized visible prefixes, bounded to400 characters; complete labels and unrelated attributes remain unchanged.
