@@ -1,5 +1,95 @@
 # MCP and HTTP API
 
+## R11 — private owner inspection, preflight and HTTP result CAS
+
+Schema stays **10**, with no migration and still **seven MCP tools**. This section supersedes older
+HTTP payload examples below where they omit the now-required result digest.
+
+### Read-only supplement status and private original history
+
+`GET /api/admin/maintenance/research/{research_id}/supplement-status` requires the owning admin.
+It returns a read-only DTO with exactly these documented fields:
+
+~~~text
+{
+  research_id, review_id, run_id, review_status, run_status,
+  research_status, research_stage, result_sha256, once_used,
+  history_count, hint_count,
+  hints: [{ parent_url, attachments: [{ url, title, kind }] }],
+  eligible, blockers, can_approve, can_reject,
+  runtime_ready, supports_supplement, checked_at, notice
+}
+~~~
+
+This is advisory, not reservation: no model call, once consumption or capacity hold. The POST must
+revalidate eligibility and CAS. Hints are observed links, not proof their contents were read. Status
+and evidence-history requests fail independently; unknown/failed is not an empty list or zero count.
+
+The existing `GET .../evidence-history` validates research identity, review identity and SHA-256
+integrity before returning at most **one complete original snapshot**. Do not trim it to metadata or
+summary: retain old reason, scope, summary, conditions/exceptions, documents/member metadata, every
+original quotation plus locator, and gaps. UI text uses original `textContent`, including quote
+whitespace/CRLF; malicious HTML/scripts are inert text, never executable markup. No public history
+route or external private-draft link is introduced. Corrupt history returns **409** fail closed,
+never partial JSON. Anonymous access is **401**; a non-admin key is **403**; another owner's status
+is **403** and evidence history is **404**. Use returned IDs, never a URL or Key as an ID. Browser
+credentials exist only in memory and Authorization headers; logout clears private originals/forms.
+
+### Required digest on supplement, approve and reject: compatibility change
+
+All three HTTP POSTs require `expected_result_sha256` matching the actually inspected current
+result: exactly **64 lowercase hex characters**. Missing or malformed is **400**. Stale is **409**,
+with zero writes inside the existing transaction. The server rechecks the guarded SHA at write time;
+a preflight response does not authorize a later changed result. An old tab cannot approve a new
+supplement it has not read. Internal helper parameters remain optional for existing test callers;
+HTTP clients must change and receive no such exemption.
+
+~~~text
+POST /api/admin/maintenance/research/{research_id}/supplement-evidence
+{
+  "expected_result_sha256": "<64 lowercase hex characters from the inspected result>",
+  "confirm_supplement": true,
+  "note": "Reason for this one-time extra model turn; 1–2000 characters"
+}
+
+POST /api/admin/maintenance/reviews/{review_id}/reject
+{
+  "expected_result_sha256": "<64 lowercase hex characters from the inspected result>",
+  "note": "Reason for rejection"
+}
+~~~
+
+Approve adds the same required digest to the existing privacy/gap/source-change/public-confirmation
+payload; those gates remain mandatory as applicable and unchecked by default. Accepted supplement
+submission is not completed evidence, approval or publication. It uses one extra turn in the original
+native session, not new research. Preserve old files and the private PG revision before replacement.
+Global busy state prevents double-click submission; after **409/404/network unknown**, clear the
+context, explicitly reread and reconcile. Never automatically resend or reset the durable once flag.
+
+### Owner review filters and operation state
+
+`GET /api/admin/maintenance/reviews` filters by the current principal's ownership and accepts
+pending / approved / rejected; endpoint limit remains **1–100**, default **50**. UI uses the active
+status filter and at most **50**, including readback of approved/rejected entries. The final owner-
+filter patch is deployed and verified healthy; approved-filter readback passed production acceptance. The review detail GET uses the same
+repeatable-read scope and includes `operation_status`. Missing status, identity or digest, or a
+mismatched run, gives no review form. Advisory capabilities cannot replace server enforcement.
+
+- Only a matching current **completed** result can be approved.
+- **running / starting / interrupted / cancel-pending** work cannot be approved or rejected.
+- With the durable once flag set, actual research **failed/cancelled**, a pending review and run still
+  **awaiting_review**, only explicit rejection is available. Do not restore old completed state,
+  publish the old result or enable retry.
+- Published or once-used results have no supplement submit form. An eligible form starts with its
+  one-extra-model-turn confirmation unchecked and requires a note.
+
+Evidence is separated in [testing](<testing.md>): the final owner-filter patch passed **9 HTTP /
+92 total real-PG** checks and **34 simulated-API Playwright** checks. The final patch is deployed
+and healthy; **39 production read-only checks PASS**, all browser GETs with zero production writes,
+including five-copy / 149-quote / declaration preservation. Independent restore matched content v12,
+the original private revision/once flag, reviews, declaration chains, source observations and all
+38 payload hashes. Hosted CI is checked on the exact delivered commit. R10 and earlier counts are historical.
+
 ## R10 — public-read snapshot contract (schema 10, no new API)
 
 `Repository.readPublicSnapshot` owns a callback-scoped, same-repository AsyncLocalStorage context.
@@ -305,11 +395,12 @@ Admin writes reject an explicit cross-origin Origin; JSON/body limits above stil
 | POST /api/admin/maintenance/watches/{watch_id}/check | Admin key; JSON `{}`; make eligible checks due; returns queued, still budgeted, not completed and not a direct model start |
 | POST /api/admin/maintenance/runs/{run_id}/recover-result | Owning admin key; JSON `{"confirm_recover":true}`; revalidate an eligible format-failed result from persisted native completion/wait evidence, never resubmit a prompt or auto-publish |
 | GET /api/admin/maintenance/research/{research_id}/evidence-history | Owning admin key; private retained evidence/review revisions and digests; no model call or publication |
-| POST /api/admin/maintenance/research/{research_id}/supplement-evidence | Owning admin key; `{"confirm_supplement":true,"note":"Reason for one-time supplement"}`, note ≤2000; eligible completed partial pending result only; same native session, one explicit extra model turn |
-| GET /api/admin/maintenance/reviews | Admin key; `status` pending/approved/rejected (pending), `limit` 1–100 (50) |
-| GET /api/admin/maintenance/reviews/{review_id} | Admin key; stored result/digest, state and bounded exact-title/source-URL duplicate hints; not an automatic re-fetch or fuzzy merge |
-| POST /api/admin/maintenance/reviews/{review_id}/approve | Owning admin key; explicit confirmation payload below; pending only; returns public_id, version, partial, policy_count |
-| POST /api/admin/maintenance/reviews/{review_id}/reject | Owning admin key; `{"note":"Reason for rejection"}`, note ≤2000; pending only; no public copy |
+| GET /api/admin/maintenance/research/{research_id}/supplement-status | Owning admin key; advisory read-only preflight DTO above; no reservation, once consumption or model call |
+| POST /api/admin/maintenance/research/{research_id}/supplement-evidence | Owning admin key; required `expected_result_sha256` (64 lowercase hex), literal `confirm_supplement:true`, note 1–2000; eligible completed partial pending result only; same session, one explicit extra model turn |
+| GET /api/admin/maintenance/reviews | Admin key, current-principal owner filter; `status` pending/approved/rejected (pending), `limit` 1–100 (50); UI active-filter limit 50; final filter patch verification/deployment pending |
+| GET /api/admin/maintenance/reviews/{review_id} | Owning admin key; stored result/digest, state and `operation_status` in the same RR read, bounded exact-title/source-URL duplicate hints; no automatic re-fetch/fuzzy merge |
+| POST /api/admin/maintenance/reviews/{review_id}/approve | Owning admin key; required `expected_result_sha256` plus explicit confirmation payload below; matching current completed pending result only; returns public_id, version, partial, policy_count |
+| POST /api/admin/maintenance/reviews/{review_id}/reject | Owning admin key; required `expected_result_sha256` and note ≤2000; pending and operation-state gates above; no public copy |
 
 ### Public operational review declaration ledger (R8)
 
@@ -541,6 +632,7 @@ An approval request, **only after explicit owner-authorized review**, is:
 
 ~~~json
 {
+  "expected_result_sha256": "<64 lowercase hex characters from the inspected result>",
   "confirm_public": true,
   "privacy_checked": true,
   "acknowledge_gaps": true,

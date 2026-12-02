@@ -1,5 +1,34 @@
 # Testing and verification evidence
 
+## R11 — owner evidence operations, HTTP guards and private history
+
+The final owner-filter patch is deployed and verified. Schema remains **10** with no migration.
+
+| Evidence layer | Passed checks and boundary |
+| --- | --- |
+| Application | **276 passed**. The ordinary 292 entries include 16 PG skips. The new opt-in HTTP suite skips entirely with its TEST URL unset; those skipped cases are not passes. |
+| Real isolated PG | **92 passed** = 9 owner HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core. No historical totals are added. |
+| Actual HTTP + PG, fake adapter | Nine tests exercise repeated read-only preflight, auth/ownership, stale and malformed digest/confirmations, concurrent once-only same-session submission, unknown acknowledgement, explicit terminal rejection, corrupt old JSON, runtime/capability gates and stale approve/reject. Original files, PG revisions, flags, events and accounting are compared. Fake submission is not native completion. |
+| Browser with simulated APIs | **34 checks passed**, including inert HTML/multiline history text, double-click, unchecked confirmations, CAS body, unknown/409 no-resend, used/running gates, terminal reject-only, missing digest, approved filter, header-only keys, logout and mobile. All API writes were intercepted fixtures. |
+| Production read-only | **39 checks passed** with GET-only browser traffic and no production mutations. The original Nansha snapshot, digest, reason/scope/gaps and five unique quotes retained at both levels (ten displayed fragments) matched. Used/published records had no supplement form; approved record readback, permissions, private-link handling and desktop/mobile passed. |
+| Public preservation | All five public copies, 149 quotations, public version histories and operator declarations matched the pre-deployment snapshot. Existing private results stayed private. Seven MCP tools remain. |
+| Independent restore | Active content v12, schema 10, private original revision/once flag, declarations, reviews, public versions, source observations and all 38 retained payload hashes matched production. Counts: 11 research, 5 copies, 3 versions, 2 declarations, 6 size observations, 2,845,171 payload bytes. Recorded accounting 441 checks / 4 research and cap 2/day matched. |
+| Hosted CI | Observe the workflow on the exact delivered commit. |
+
+The inspector reads eligibility and history independently. Eligibility is advisory and creates no
+reservation, model call or once consumption. Missing identity/state/digest fails closed in the UI.
+Every operations HTTP write carries the digest of the result actually shown; missing/malformed
+returns 400 and stale returns 409 before mutation. A response failure clears old confirmations and
+requires an explicit reread; it never retries a supplement automatically.
+
+Confirmed failed/cancelled supplements may be explicitly rejected while the run awaits review.
+Approval remains refused; no old completed state is restored. Running/interrupted/cancel-pending
+and unknown work cannot be decided or resent. A corrupt private history returns no partial body.
+
+This round invoked **0 real new model research/supplements**. Routine configuration remains
+**2 research/day + 600 source checks/day + pending 10**; schema, source security limits and TLS/CF
+are unchanged. The older checkpoints below preserve their historical evidence.
+
 ## R10 — public-read consistency evidence, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 The integration run reproduced the old production baseline `1ce416c` in an independent TEST DB

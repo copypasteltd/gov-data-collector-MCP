@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { AppError } from './errors.js';
 import { buildResearchPrompt } from './prompt.js';
 import {renderResearchReport} from './report.js';
-import{beginEvidenceSupplement,finishEvidenceSupplement}from'./evidence-supplement.js';
+import{beginEvidenceSupplement,finishEvidenceSupplement,evidenceSupplementStatus,type EvidenceSupplementRuntime}from'./evidence-supplement.js';
 import { researchResult, startInput } from './validation.js';
 import type { AppConfig } from '../config.js';
 import type { Repository } from '../storage/repository.js';
@@ -27,6 +27,11 @@ export class ResearchService {
   private readonly lastObservations = new Map<string, HarnessObservation>();
   constructor(private readonly repository: Repository, private readonly harness: HarnessAdapter, private readonly config: AppConfig, private readonly systemContext?: (region: string | null) => Promise<unknown | null>) {}
   runtimeInfo() { return this.harness.info(); }
+  supplementRuntime():EvidenceSupplementRuntime{
+    const info=this.harness.info();return{runtime_ready:this.acceptingWrites&&!this.stopped&&!this.closing&&info.configured&&!['unconfigured','unavailable','closed'].includes(info.state),supports_supplement:typeof this.harness.supplementEvidence==='function',supplement_preparing:this.supplementPreparing};
+  }
+  async supplementStatus(principal:Principal,researchId:string){return evidenceSupplementStatus(this.repository,principal,researchId,this.supplementRuntime());}
+
   stopAccepting(): void { this.closing = true; this.acceptingWrites = false; this.stopped = true; if (this.timer) clearTimeout(this.timer); }
   private requireAccepting(): void {
     if (!this.acceptingWrites || this.stopped) throw new AppError('runtime_unavailable', '服务尚未就绪或正在关闭，未受理新操作。', 503);
@@ -80,12 +85,13 @@ export class ResearchService {
     }
     return { research: researchView(record), next_poll_seconds: Math.ceil(this.config.pollIntervalMs / 1000) };
   }
-  async supplementEvidence(principal:Principal,researchId:string,note:string){
+  async supplementEvidence(principal:Principal,researchId:string,note:string,expectedResultSha256?:string){
     this.requireAccepting();if(!principal.admin)throw new AppError('not_found','原会话补证需要拥有者管理权限。',403);
     if(!this.harness.supplementEvidence)throw new AppError('not_ready','当前原生适配器不支持显式原会话补证。',503);
+    if(!this.supplementRuntime().runtime_ready)throw new AppError('runtime_unavailable','当前原生运行时不可受理补证，未消耗一次机会。',503);
     if(this.supplementPreparing)throw new AppError('not_ready','已有补证准备中。');this.supplementPreparing=true;
     try{if(this.tickCompletion)await this.tickCompletion;return await this.serial(researchId,async()=>{
-      const record=await this.repository.getResearch(principal.user_id,researchId);const captured=await beginEvidenceSupplement(this.repository,principal,researchId,note);
+      const record=await this.repository.getResearch(principal.user_id,researchId);const captured=await beginEvidenceSupplement(this.repository,principal,researchId,note,expectedResultSha256);
       try{
         await rename(join(record.workdir,'policy-result.json'),join(record.workdir,'policy-result.before-supplement.json'));
         const oldReport=await open(join(record.workdir,'report.md'),'r').then(h=>h.close()).then(()=>true).catch(()=>false);if(oldReport)await rename(join(record.workdir,'report.md'),join(record.workdir,'report.before-supplement.md'));

@@ -625,6 +625,26 @@ summary { min-height: 44px; padding: 9px 0; cursor: pointer; color: var(--teal-s
   #owner-declaration > form .field { flex-basis: 100%; }
 }
 
+/* Owner-only supplement inspector: private snapshots stay on this reading surface. */
+.owner-evidence { min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 96px; }
+.owner-evidence > form { align-items: end; margin: 18px 0; }
+.owner-evidence > form .field { flex: 1 1 260px; min-width: 0; }
+.owner-evidence fieldset { min-width: 0; margin: 20px 0; padding: 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.owner-evidence legend { max-width: 100%; padding: 0 6px; color: var(--teal-strong); font-weight: 750; }
+.owner-evidence .metadata-list { grid-template-columns: minmax(120px, auto) minmax(0, 1fr); }
+.owner-evidence .metadata-list dd, .owner-evidence .field { min-width: 0; }
+.owner-evidence .preserve-lines, .owner-evidence blockquote { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.owner-evidence [role="status"] { padding: 12px 0; }
+.private-evidence-revision { margin-top: 24px; padding-top: 18px; border-top: 2px solid var(--line); }
+@media (max-width: 620px) {
+  .owner-evidence { scroll-margin-top: 20px; }
+  .owner-evidence .metadata-list { grid-template-columns: minmax(0, 1fr); }
+  .owner-evidence .button { width: 100%; white-space: normal; }
+  .owner-evidence > form .field { flex-basis: 100%; }
+  .owner-evidence fieldset { padding: 12px; }
+  .owner-research-row .button { margin-top: 8px; max-width: 100%; white-space: normal; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }

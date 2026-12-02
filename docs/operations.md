@@ -1,5 +1,64 @@
 # Operations and failure semantics
 
+## R11 — inspect first, then make one digest-bound owner decision
+
+The private owner inspector, supplement preflight and complete old-snapshot reader now expose the
+previously backend-only workflow. Use current returned research/review IDs, never a URL or Key as an
+ID. Key authorization remains in page memory and headers only; exit/logout clears private original
+text and forms, without persistent storage. Schema remains **10**, no migration.
+
+1. Select pending, approved or rejected reviews. The active UI filter returns at most **50**; the
+   endpoint still permits **100**. Server lists are scoped to the current principal. The final
+   owner-filter patch is deployed and verified healthy; approved-filter readback passed acceptance.
+2. Read the current result and operation state. Review GET uses a shared RR snapshot and returns
+   `operation_status`. Missing/mismatched identity, status, digest or run means **no review form**.
+3. Load owning-admin `supplement-status` and `evidence-history` independently. Preflight exposes
+   eligibility, blockers, capabilities, runtime readiness, once use, history count and observed
+   attachment hints; it reserves/consumes nothing and calls no model. Failed/unknown requests are
+   not 0. POST always rechecks. Anonymous is 401; ordinary key 403; cross-owner status 403/history 404.
+4. Inspect at most **one complete old original snapshot**, not just metadata: reason, scope, summary,
+   conditions/exceptions, documents/member metadata, all exact quotations/locators and gaps. Keep
+   original text/CRLF through `textContent`. Embedded HTML/scripts are text only. Do not publish or
+   externally link private drafts. Corrupt identity/SHA history returns **409**, no partial JSON.
+5. To request an eligible one-time supplement, explicitly check the initially unchecked extra-model-
+   turn confirmation and enter a **1–2000-character** note. Supply literal `confirm_supplement:true`
+   and `expected_result_sha256` from the result just inspected. The digest must be **64 lowercase
+   hex**. Published/once-used results have no submit form. Preserve before-files and the old PG
+   revision; reuse the original native session. Acceptance is **not completion**, a new research
+   admission, another daily allowance or permission to publish.
+6. Approve/reject also require that digest over HTTP: this is a **client compatibility change**.
+   Missing/malformed digest returns **400**; stale **409** makes zero writes in the original
+   transaction. Internal helper optionality only preserves older test callers. Existing privacy,
+   gap, source-change and public-release confirmations remain separate and default unchecked.
+7. A matching current **completed** result is the only approval candidate. Running/starting/
+   interrupted/cancel-pending states allow neither decision. A durable once-used supplement with
+   actual research **failed/cancelled**, pending review and run still **awaiting_review** allows
+   **reject only**. Never restore the old completed state, publish it or retry the supplement.
+8. Global busy prevents double-click dispatch. After **409/404/network unknown**, clear the loaded
+   context and require an intentional reread; never auto-resend or reset once. A failed history read
+   and a failed status read remain separately unknown, not fabricated empty success.
+
+Final evidence: **276 application PASS**; ordinary **292** contains **16 PG skips**, not passes.
+The final owner-filter patch passed **92 real-PG checks**, including **9 real loopback HTTP** cases
+with fake Harness; **34 Playwright checks used simulated APIs**, not production data/model execution.
+The final owner-filter patch is deployed and healthy. **39 production read-only checks PASS**:
+operation/status-filter alignment, original text/history, authorization, logout and header-only
+credentials, desktop/mobile without overflow, still seven MCP tools, and unchanged public content/
+histories/declarations. All production browser requests were GETs, **0 production writes**.
+The complete independent restore matched active content **v12**, original private revision/once flag,
+reviews, both declaration chains, source observations and all **38 payload hashes / 2,845,171 bytes**.
+Recorded accounting **441 checks / 4 research** and routine cap **2/day** matched. Check hosted CI on
+the exact delivered commit.
+
+The original snapshot retains **5 unique quotations**, displayed literally at both policy and
+package levels: **10 fragments**, without deduplication or history deletion. Reason/scope/gaps are
+readable and private documents have no outbound links. The original private hash remains unchanged.
+The final before/after read comparison preserves all **5 public copies / 149 quotations**,
+declarations, histories and the original private revision.
+This round uses **0 real new model research/supplements**, and no production supplement POST for
+acceptance. Actual UTC-day research **4**, configuration **2/day + 600 checks/day + pending 10**
+stay unchanged; no source/CF/TLS/Docker/WSL changes. Earlier R10 and older results remain historical.
+
 ## R10 — operate a request-scoped public snapshot
 
 Public detail/get, catalog/search and public-report DTO loading use
@@ -244,7 +303,7 @@ objective plus guard ≤6000). A listed link is a reading lead, not evidence of 
 
 For an unpublished completed partial maintenance result still pending review, an owning admin can
 call `POST /api/admin/maintenance/research/{research_id}/supplement-evidence` with
-`{"confirm_supplement":true,"note":"Explain the missing observed attachment evidence"}` (note ≤2000).
+`{"expected_result_sha256":"<64 lowercase hex from inspected result>","confirm_supplement":true,"note":"Explain the missing observed attachment evidence"}` (note 1–2000; R11 HTTP digest requirement applies).
 The single queue must be idle and actual observed links must exist. PG saves the once flag before
 the native attempt. Fresh resume keeps the exact original research/native session, sets its working
 directory and sends one prompt/wait; it creates no replacement research and clears no daily usage.
@@ -491,7 +550,7 @@ For approval, explicitly check privacy, gaps, later source changes and public re
 note and choose **确认审核并公开**. The UI never preselects the confirmations. The API requires
 `confirm_public:true`, `privacy_checked:true` and a boolean `acknowledge_gaps`; actual result/source
 gaps require true. A changed source generation separately requires `acknowledge_source_change:true`.
-The server rechecks ownership, completed state and result digest inside the transaction. Approving
+R11 also requires `expected_result_sha256` (64 lowercase hex) on both approve and reject; missing/malformed is 400, stale 409 with zero writes. The server rechecks ownership, operation/completed state and result digest inside the transaction. Approving
 stale evidence records an operational decision without establishing current legal effect.
 **驳回（不公开）** records the decision without publishing. Network uncertainty means refresh/reconcile
 before retrying, not assume the decision failed or resend blindly.

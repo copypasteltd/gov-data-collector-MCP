@@ -1,5 +1,29 @@
 # Repository publication verification / 仓库发布验证
 
+## R11 — owner evidence operations and seen-result guards
+
+Schema remains **10**, with no migration. The previously backend-only supplement and private-history
+paths are now available in the owner UI. These results describe operation and authorization behavior,
+not a new real model run or legal-policy certification.
+
+| Gate | Observed result |
+| --- | --- |
+| Application | **276 passed**. The ordinary **292** entries include **16 PostgreSQL skips**, not passes. The new HTTP suite skips as a whole when its explicit TEST URL is unset. |
+| Isolated real PostgreSQL | **92 passed**: 9 owner HTTP + 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core. This includes the final owner-filter patch. |
+| HTTP and simulated adapter | Nine cases make actual loopback HTTP requests and PG transactions. A fake Harness verifies original-session once-only submission, stale/missing result digest, unknown no-resend, terminal reject-only, corrupt history, ownership, original files and unchanged daily accounting. No real model or production supplement is invoked. |
+| Browser with simulated APIs | **34 checks passed**: initially unchecked confirmations, double-submit once, exact CAS body, unknown/409 context invalidation, missing digest refusal, terminal reject-only, inert malicious HTML and exact multiline quotations, approved filter, privacy, logout and mobile layout. All mutation responses are fixtures. |
+| Production read-only | **39 checks passed**, with all browser requests GET and **0 production writes**. Approved review readback, current state, used/published no-submit, unchanged private original hash, five unique quotes at both stored levels (ten literal fragments), reason/scope/gaps, no outbound private-document links, 401/403 boundaries, logout, seven MCP tools and desktop/mobile all passed. |
+| Public preservation | All **5 public copies / 149 quotations**, public histories and operator declarations matched their pre-deployment values. Existing private results were not published. |
+| Transactional seen-result checks | Supplement, approve and reject HTTP requests require the displayed 64-lowercase-hex `expected_result_sha256`. Missing/malformed returns 400; stale returns 409 before mutation. The same locked transaction checks state and current digest. Existing privacy, gaps, source-change and publication confirmations remain. |
+| Advisory and uncertainty | GET eligibility consumes/reserves nothing. The actual POST rechecks once, current snapshot, original session, pending state, idle slot and observed hints. Runtime unavailable or capability missing does not consume an opportunity. Unknown/running/interrupted/cancel-pending work cannot be approved/rejected or resent. Confirmed terminal failed/cancelled supplements are reject-only. |
+| Private history | Owning-admin only, at most one complete original snapshot. Stored digest is verified; corrupt history returns 409 without a partial body. Status and history failures remain independently unknown, not fabricated zero records. |
+| Independent restore | **Passed**: active content v12, schema 10, 11 research records, 5 public copies, 3 public versions, 1 original private revision/once flag, 2 valid declaration chains, 6 size observations, all manifests and **38 payload hashes / 2,845,171 bytes** matched. Accounting **441 checks / 4 research** and routine cap **2/day** matched. |
+| Hosted CI | Check the workflow on the exact delivered commit; local success and historical runs are not substitutes. |
+
+This round used **0 new real model research or supplements** and no production supplement POST for
+acceptance. Routine configuration remains **2 research/day + 600 source checks/day + pending 10**.
+Earlier R10 and older results below are historical and are not added to these counts.
+
 ## R10 — public-read snapshot, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 This checkpoint records isolated PostgreSQL race regressions, final live delivery and independent

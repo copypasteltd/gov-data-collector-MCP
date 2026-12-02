@@ -8,6 +8,7 @@ import type { SourceAttachment } from './fetcher.js';
 import type { Repository } from '../storage/repository.js';
 import { ADVISORY_NAMESPACE } from '../storage/schema.js';
 import { AppError } from '../domain/errors.js';
+import{evidenceSupplementStatusIn,expectedEvidenceDigest,type EvidenceSupplementRuntime}from'../domain/evidence-supplement.js';
 import {documentProvenance} from '../domain/provenance.js';
 import type { Principal, Publication, ResearchRecord, ResearchResult, Policy, Evidence, StartInput } from '../domain/types.js';
 import { DEFAULT_MAINTENANCE, maintenanceRunInput, submissionCode } from './types.js';
@@ -350,17 +351,20 @@ export class MaintenanceRepository {
       return {status,...(reviewId?{review_id:reviewId}:{})};
     });
   }
-  async listReviews(status='pending', limit=50): Promise<MaintenanceReview[]> {
-    return this.read(async c=>(await rows(c,'SELECT * FROM maintenance_reviews WHERE status=$1 ORDER BY created_at DESC,review_id LIMIT $2',[status,cap(limit,250)])).map(review));
+  async listReviews(status='pending', limit=50,principal?:Principal): Promise<MaintenanceReview[]> {
+    if(principal)admin(principal);
+    return this.read(async c=>(await rows(c,'SELECT v.* FROM maintenance_reviews v JOIN maintenance_runs r ON r.run_id=v.run_id WHERE v.status=$1 AND ($3::text IS NULL OR r.owner_user_id=$3) ORDER BY v.created_at DESC,v.review_id LIMIT $2',[status,cap(limit,250),principal?.user_id??null])).map(review));
   }
-  async getReview(reviewId: string): Promise<MaintenanceReview> { return this.read(async c=>{
+  async getReview(reviewId: string,principal?:Principal,runtime:EvidenceSupplementRuntime={runtime_ready:false,supports_supplement:false}): Promise<MaintenanceReview> { return this.read(async c=>{
     const value=review(required(await one(c,'SELECT * FROM maintenance_reviews WHERE review_id=$1',[reviewId])));
+    const operation_status=principal?await evidenceSupplementStatusIn(c,principal,value.research_id,runtime):undefined;
     const titles=value.result.policies.map(policy=>policy.title.toLowerCase()),urls=value.result.policies.flatMap(policy=>policy.documents.map(doc=>doc.source_url).filter((url):url is string=>!!url));
     const candidates=await rows(c,"SELECT p.public_id,item.value->>'policy_id' policy_id,item.value->>'title' title FROM publications p CROSS JOIN LATERAL jsonb_array_elements(p.policies_json) item(value) WHERE p.origin='real' AND (lower(item.value->>'title')=ANY($1::text[]) OR EXISTS(SELECT 1 FROM jsonb_array_elements(item.value->'documents') doc WHERE doc->>'source_url'=ANY($2::text[]))) ORDER BY p.public_id LIMIT 20",[titles,urls]);
-    return {...value,duplicate_candidates:candidates.map(row=>({public_id:String(row.public_id),policy_id:String(row.policy_id),title:String(row.title)})),duplicate_notice:'相同标题或来源只是待核重复线索，不自动合并不同版本/地区；发布前请对照。'};
+    return {...value,...(operation_status?{operation_status}:{}),duplicate_candidates:candidates.map(row=>({public_id:String(row.public_id),policy_id:String(row.policy_id),title:String(row.title)})),duplicate_notice:'相同标题或来源只是待核重复线索，不自动合并不同版本/地区；发布前请对照。'};
   }); }
   async approveReview(reviewId: string, input: ApproveReviewInput, principal: Principal): Promise<{publication:Publication;version:number}> {
     admin(principal);
+    const expected=expectedEvidenceDigest(input.expected_result_sha256);
     if (input.confirm_public!==true||input.privacy_checked!==true) throw new AppError('invalid_input','必须确认公开并完成内容隐私检查。');
     return this.write(async c=>{
       const v=required(await one(c,'SELECT * FROM maintenance_reviews WHERE review_id=$1 FOR UPDATE',[reviewId]));
@@ -368,6 +372,7 @@ export class MaintenanceRepository {
       const r=required(await one(c,'SELECT * FROM maintenance_runs WHERE run_id=$1 FOR UPDATE',[v.run_id]));
       const w=required(await one(c,'SELECT * FROM maintenance_watches WHERE watch_id=$1 FOR UPDATE',[v.watch_id]));
       if (r.owner_user_id!==principal.user_id) throw new AppError('not_found','只能审核维护账户自己的研究。',403);
+      if(expected!==undefined&&expected!==v.result_sha256)throw new AppError('idempotency_conflict','结果快照已变化，请重新读取全文并核对；不会使用旧确认提交决定。');
       const research=required(await one(c,'SELECT * FROM research WHERE research_id=$1 AND user_id=$2 FOR UPDATE',[v.research_id,principal.user_id]));
       const result=research.result_json as ResearchResult|null;
       if (r.status!=='awaiting_review'||research.status!=='completed'||!result||result.origin!=='real'||!result.policies?.length||sha(result)!==v.result_sha256||sha(v.result_json)!==v.result_sha256) throw new AppError('invalid_state','研究结果已变化或不可发布，请重新审核。');
@@ -397,13 +402,14 @@ export class MaintenanceRepository {
       return {publication,version};
     });
   }
-  async rejectReview(reviewId: string, note: string, principal: Principal): Promise<MaintenanceReview> {
-    admin(principal);
+  async rejectReview(reviewId: string, note: string, principal: Principal,expectedResultSha256?:string): Promise<MaintenanceReview> {
+    admin(principal);const expected=expectedEvidenceDigest(expectedResultSha256);
     return this.write(async c=>{
       const v=required(await one(c,'SELECT * FROM maintenance_reviews WHERE review_id=$1 FOR UPDATE',[reviewId]));
       if (v.status!=='pending') throw new AppError('invalid_state','仅待审结果可以拒绝。');
       const r=required(await one(c,'SELECT * FROM maintenance_runs WHERE run_id=$1 FOR UPDATE',[v.run_id]));
       if (r.owner_user_id!==principal.user_id) throw new AppError('not_found','只能审核维护账户自己的研究。',403);
+      if(expected!==undefined&&expected!==v.result_sha256)throw new AppError('idempotency_conflict','结果快照已变化，请重新读取全文并核对；不会使用旧确认提交决定。');
       const actual=await one(c,'SELECT status,evidence_supplement_started FROM research WHERE research_id=$1 AND user_id=$2 FOR UPDATE',[v.research_id,r.owner_user_id]);
       // Only explicit owner/admin rejection can settle a terminal supplement; approval stays digest-bound.
       const terminalSupplement=actual?.evidence_supplement_started===true&&['failed','cancelled'].includes(actual.status);

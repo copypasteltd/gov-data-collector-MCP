@@ -1,5 +1,13 @@
 # Changelog / 变更记录
 
+## R11 — owner evidence inspection and digest-bound decisions
+
+- Add owner advisory preflight, once-only supplement controls and complete private original-snapshot reader. Pending/approved/rejected review filters show the current owner's records; operation state and displayed result digest must agree before actions appear.
+- Require `expected_result_sha256` on supplement, approve and reject HTTP writes. Missing/malformed returns 400; stale returns 409 in the original locked transaction before mutation. Existing confirmations, durable once and unknown-no-resend gates remain.
+- Verify private-history SHA before returning it; keep HTML and multiline quotations inert and exact, with no outbound private-document links. Status/history failures stay unknown, not fabricated empty results. Confirmed terminal supplements are reject-only.
+- Passed **276 application / 92 isolated PG checks**, **34 browser checks with simulated APIs**, and **39 production GET-only checks**. No real model or production supplement POST was used. All five public copies, 149 quotations, public histories, declarations and the original private snapshot remained unchanged.
+- Independent restore passed with content v12, schema 10, the original private revision/once flag, reviews and declaration chains, source observations and **38 valid payload hashes / 2,845,171 bytes**. Routine research **2/day**, source **600/day**, pending **10**, and recorded research usage **4** remain unchanged. Hosted CI is checked on the exact delivered commit; earlier checkpoints are historical.
+
 ## R10 — 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 - Add callback-scoped `Repository.readPublicSnapshot`: same-repository AsyncLocalStorage, **one PoolClient / one BEGIN REPEATABLE READ READ ONLY**, spanning base policy/catalog, maintenance/source facts and declaration target/ledger. Nested reads reuse it; constructor `MaintenanceRepository` / `PublicReviewDeclarationStore` must satisfy `usesRepository` for the exact repo or reject `invalid_state`, never compose repositories.

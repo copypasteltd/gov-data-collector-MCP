@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import type { AppConfig } from './config.js';
 import { principalFromRequest, requirePrincipal } from './auth.js';
-import{evidenceReviewHistory}from'./domain/evidence-supplement.js';
+import{evidenceReviewHistory,expectedEvidenceDigest}from'./domain/evidence-supplement.js';
 import { AppError, failure, success } from './domain/errors.js';
 import { fields, id, integer, object, string } from './domain/validation.js';
 import type { PolicyService } from './domain/policy-service.js';
@@ -74,6 +74,9 @@ function pathId(value: string, name: string): string {
   try { decoded = decodeURIComponent(value); }
   catch { throw new AppError('invalid_input', name + '的路径编码不正确。'); }
   return id(decoded, name);
+}
+function requiredResultDigest(value:unknown):string{
+ const result=expectedEvidenceDigest(value);if(!result)throw new AppError('invalid_input','运营写操作须携带页面已展示的expected_result_sha256，请先读取并核对结果。');return result;
 }
 function externalBase(config: AppConfig): string { const base = config.publicBaseUrl ?? ('http://' + (config.host.includes(':') ? '[' + config.host + ']' : config.host) + ':' + config.port); return base.endsWith('/') ? base.slice(0, -1) : base; }
 function urlOrigin(req:IncomingMessage,config:AppConfig):string {
@@ -168,8 +171,8 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
           if (watchPath[2]) {method(req,res,['POST']);await body(req);json(res,200,success(await maintenance.requestCheck(principal,watchId)));return;}
           method(req,res,['PUT']);json(res,200,success(await maintenance.saveWatch(principal,await body(req),watchId)));return;
         }
-        const evidencePath=new RegExp('^/api/admin/maintenance/research/([^/]+)/(supplement-evidence|evidence-history)$').exec(path);
-        if(evidencePath){const id=pathId(evidencePath[1]!,'research_id');if(evidencePath[2]==='evidence-history'){method(req,res,['GET']);json(res,200,success(await evidenceReviewHistory(repository,principal,id)));return;}method(req,res,['POST']);const input=object(await body(req));fields(input,['confirm_supplement','note']);if(input.confirm_supplement!==true)throw new AppError('invalid_input','原会话补证需明确confirm_supplement=true，一次执行、未知不重发。');json(res,200,success(await research.supplementEvidence(principal,id,string(input.note,'note',2000,true))));return;}
+        const evidencePath=new RegExp('^/api/admin/maintenance/research/([^/]+)/(supplement-evidence|evidence-history|supplement-status)$').exec(path);
+        if(evidencePath){const id=pathId(evidencePath[1]!,'research_id');if(evidencePath[2]==='supplement-status'){method(req,res,['GET']);json(res,200,success(await research.supplementStatus(principal,id)));return;}if(evidencePath[2]==='evidence-history'){method(req,res,['GET']);json(res,200,success(await evidenceReviewHistory(repository,principal,id)));return;}method(req,res,['POST']);const input=object(await body(req));fields(input,['confirm_supplement','note','expected_result_sha256']);if(input.confirm_supplement!==true)throw new AppError('invalid_input','原会话补证需明确confirm_supplement=true，一次执行、未知不重发。');json(res,200,success(await research.supplementEvidence(principal,id,string(input.note,'note',2000,true),requiredResultDigest(input.expected_result_sha256))));return;}
         const recoverPath=new RegExp('^/api/admin/maintenance/runs/([^/]+)/recover-result$').exec(path);
         if(recoverPath){
           method(req,res,['POST']);const input=object(await body(req));fields(input,['confirm_recover']);if(input.confirm_recover!==true)throw new AppError('invalid_input','重收录需明确confirm_recover=true；不会再次运行模型。');
@@ -190,17 +193,17 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         if (path==='/api/admin/maintenance/reviews') {
           method(req,res,['GET']); const state=url.searchParams.get('status')??'pending';
           if (!['pending','approved','rejected'].includes(state)) throw new AppError('invalid_input','审核状态不正确。');
-          json(res,200,success({items:await maintenance.store.listReviews(state,queryInt(url.searchParams.get('limit'),'limit',50,1,100))}));return;
+          json(res,200,success({items:await maintenance.store.listReviews(state,queryInt(url.searchParams.get('limit'),'limit',50,1,100),principal)}));return;
         }
         const reviewPath=new RegExp('^/api/admin/maintenance/reviews/([^/]+)(/(approve|reject))?$').exec(path);
         if (reviewPath) {
           const reviewId=pathId(reviewPath[1]!,'review_id');
-          if (!reviewPath[3]) {method(req,res,['GET']);json(res,200,success(await maintenance.store.getReview(reviewId)));return;}
+          if (!reviewPath[3]) {method(req,res,['GET']);json(res,200,success(await maintenance.store.getReview(reviewId,principal,research.supplementRuntime())));return;}
           method(req,res,['POST']);const input=object(await body(req));
-          if (reviewPath[3]==='reject') {fields(input,['note']);json(res,200,success(await maintenance.store.rejectReview(reviewId,string(input.note,'note',2000,true),principal)));return;}
-          fields(input,['confirm_public','privacy_checked','acknowledge_gaps','acknowledge_source_change','note']);
+          if (reviewPath[3]==='reject') {fields(input,['note','expected_result_sha256']);json(res,200,success(await maintenance.store.rejectReview(reviewId,string(input.note,'note',2000,true),principal,requiredResultDigest(input.expected_result_sha256))));return;}
+          fields(input,['confirm_public','privacy_checked','acknowledge_gaps','acknowledge_source_change','note','expected_result_sha256']);
           if (input.confirm_public!==true || input.privacy_checked!==true || typeof input.acknowledge_gaps!=='boolean' || (input.acknowledge_source_change!==undefined&&typeof input.acknowledge_source_change!=='boolean')) throw new AppError('invalid_input','发布必须明确确认公开、隐私检查和缺口；来源变化确认必须为boolean。');
-          const approved=await maintenance.store.approveReview(reviewId,{confirm_public:true,privacy_checked:true,acknowledge_gaps:input.acknowledge_gaps,acknowledge_source_change:input.acknowledge_source_change===true,note:string(input.note,'note',2000,true)},principal);
+          const approved=await maintenance.store.approveReview(reviewId,{confirm_public:true,privacy_checked:true,acknowledge_gaps:input.acknowledge_gaps,acknowledge_source_change:input.acknowledge_source_change===true,note:string(input.note,'note',2000,true),expected_result_sha256:requiredResultDigest(input.expected_result_sha256)},principal);
           json(res,200,success({public_id:approved.publication.public_id,version:approved.version,partial:approved.publication.partial,policy_count:approved.publication.policies.length}));return;
         }
         throw new AppError('not_found','管理路径不存在。',404);

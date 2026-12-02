@@ -168,6 +168,57 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## R11 — owner evidence inspection and digest-bound review
+
+The owner console now exposes the previously backend-only supplement/history flow: a private research
+inspector, read-only supplement preflight, the complete retained original snapshot, and explicit
+pending / approved / rejected review filters. The UI requests at most **50** reviews in the active
+filter; the HTTP endpoint still accepts up to **100**. Review reads include operation state in one
+repeatable-read snapshot. The final current-principal owner-filter patch has been deployed and
+verified healthy; the production read-only acceptance below includes the approved-filter readback.
+
+`GET /api/admin/maintenance/research/{research_id}/supplement-status` is owning-admin-only and
+advisory: it reserves nothing, consumes no once flag and calls no model. Status and history load
+independently; a failed/unknown request is not a count of zero. History validates research/review
+identity and SHA-256 before returning at most one complete original snapshot. The reader preserves
+reason, scope, summary, conditions, exceptions, documents/member metadata, all verbatim quotations
+and locators, and gaps as inert text. It neither executes embedded HTML/scripts nor publishes or
+externally links a private draft; corrupt history fails closed with **409**, not partial JSON.
+
+**HTTP compatibility change:** supplement, approve and reject now require
+`expected_result_sha256`, exactly **64 lowercase hexadecimal characters**, from the result actually
+inspected. Missing/malformed values return **400**; stale values return **409** with zero writes in
+the original transaction. Internal helpers retain optional arguments for existing test callers;
+that is not an HTTP exemption. Supplement also requires literal `confirm_supplement:true` and a
+**1–2000-character** note. Confirmations start unchecked. Acceptance is not completion; global busy
+state prevents double submission. After 409/404 or uncertain network delivery, discard context and
+explicitly reread: never auto-resend, reset once, restore an old completed result or auto-publish.
+Only a matching current completed result may be approved. Once-flagged failed/cancelled work with
+its run still awaiting review may only be rejected; running/starting/interrupted/cancel-pending
+work cannot be approved or rejected. Published or already-used results have no supplement form.
+
+Final evidence: **276 application PASS**; ordinary **292** includes **16 PG skips**, not passes.
+The final owner-filter patch passed **92 real-PG checks** = **9 owner HTTP
++ 8 public-read + 28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives
++ 5 public-service + 15 core**. The nine new cases use actual loopback HTTP and PostgreSQL with a
+fake Harness, not a real model or new research. With their test environment unset, the whole suite
+skips with **0 tests**, never nine passes. **34 Playwright checks passed with simulated API fixtures**;
+they are not production evidence. Separately, **39 production read-only checks PASS**, including
+operation/filter alignment, complete original text, owner boundaries, logout/header-only credentials,
+desktop/mobile layout, seven MCP tools and unchanged five-copy / 149-quote / declaration history.
+All production browser requests were GETs, with **0 production writes**. The full independent
+restore matched system content v12, original private revision/once flag, reviews, declaration chains,
+source observations and all **38 payload hashes / 2,845,171 bytes**. Hosted CI is checked on the
+exact delivered commit.
+
+Schema remains **10**, no migration. This round adds **0 real model research/supplements** and uses
+no real production supplement POST for acceptance. Actual UTC-day research **4**, configured
+**2 research/day + 600 source checks/day + pending 10** remain unchanged. Preserve the **5 public
+copies / 149 quotations**, declarations and original private revision; the final before/after
+comparison passed. No source, TLS, Cloudflare, Docker or WSL change. R10 and earlier counts below are historical.
+See [API](<docs/api.md>), [operations](<docs/operations.md>), [testing](<docs/testing.md>) and
+[release gates](<docs/release-verification.md>).
+
 ## R10 — one snapshot per public read, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 Public detail/get, catalog and search now read base policy data, maintenance/source facts and

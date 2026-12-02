@@ -157,6 +157,45 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 “未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
 
+## R11 — Owner 原稿检查、补证预检与摘要绑定审核
+
+本轮补齐此前只有后端补证/history、没有 UI 入口的问题：Owner 控制台新增私有研究 inspector、只读补证
+preflight、完整旧快照 reader，以及 pending / approved / rejected 审核状态筛选。UI 只加载当前筛选下
+最多 **50** 条，HTTP endpoint 上限仍为 **100**。审核读取在同一 RR 快照中带回 operation 状态。
+最终 current-principal owner-filter 补丁已部署并验证 health；生产只读验收包含 approved 筛选回看。
+
+`GET /api/admin/maintenance/research/{research_id}/supplement-status` 仅 owning admin 可读，属于
+advisory：不预留、不消费 once、不调用模型，POST 时重新验证。status 与 history 独立加载；失败/未知
+不能显示为 0。history 校验研究/审核 ID 与 SHA-256，最多返回 **1 份完整原 snapshot**；旧 reason、范围、
+summary、条件、例外、documents/member metadata、全部原引文与 locator、gaps 均按原 textContent 展示，
+恶意 HTML/script 只作文字、不执行，不公开或外链私稿。历史损坏 **409 fail closed**，不返回 partial JSON。
+
+**HTTP 兼容性变更：** 补证、approve、reject 必须带实际已查看结果的 `expected_result_sha256`，
+格式为 **64 位小写十六进制**；缺失/格式错 **400**，过期 **409**，原事务内零写，旧 tab 不能批准未看过
+的新补证。内部 helper 参数保留 optional 仅为既有测试调用兼容，不豁免 HTTP。补证还要求
+`confirm_supplement:true` 和 **1–2000 字符** note；模型额外一轮确认及原 privacy/gap/source-change/
+public 确认都默认未勾。受理不等于完成，全局 busy 防双击；409/404/network unknown 清 context 后必须
+主动重读，不自动重发、不 reset once、不恢复旧 completed、不自动公开。只允许当前 completed 且身份/
+摘要/run 均匹配的结果通过；已标 once、研究实际 failed/cancelled 且 run 仍 awaiting_review 时只可驳回。
+running/starting/interrupted/cancel-pending 均不能批准或驳回；已公开/已用无补证提交表单。
+
+**最终验收：** 应用 **276 PASS**；普通 **292** 含 **16 PG skip，不计 pass**。
+包含最终拥有者过滤补丁的 **92 real-PG 检查通过**：**9 运营 HTTP + 8 public-read + 28 maintenance
++ 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**。新增 9 项为
+真实 loopback HTTP + PG，使用 fake Harness，不调用真实模型或新建研究；环境变量未设置时整 suite
+skip、**0 tests**，不能冒称 9 pass。**34 项真实 Playwright 使用全模拟 API fixture 通过**，不等于生产验收。
+生产最终补丁已部署且 health，另有 **39 项只读生产验收全部 PASS**：审核 operation/status filter 对齐、
+旧原文完整、权限、退出清理、header-only Key、桌面/移动端、七 MCP 工具及五副本/149 引文/声明历史
+before/after 不变。浏览器全部 GET，**0 生产写入**。独立恢复已匹配第十二版台账、原私有快照和 once
+标记、审核记录、声明链、来源观察及 **38 份原件全部哈希／2,845,171 字节**；CI 以实际交付提交的
+工作流结果为准。
+
+schema 仍 **10**，无迁移。本轮 **0 真实新增模型研究/补证**，不以真实生产 POST 补证做验收。
+实际 UTC 当日研究 **4**；配置 **2 次研究/日、600 次来源检查/日、pending 10** 不变。
+保留 **5 个公开副本 / 149 条引文**、声明和原私有 revision，最后 before/after read 比对通过；不改来源、CF、TLS、
+Docker 或 WSL。下方 R10 及此前数字保留为历史。详见 [API](<docs/api.md>)、
+[运营](<docs/operations.md>)、[测试](<docs/testing.md>)、[发布门禁](<docs/release-verification.md>)。
+
 ## R10 — 单次公开读取使用同一快照
 
 检查点：**2026-12-03 Asia/Taipei / 2026-12-02 UTC**。公开 detail/get、catalog、search 的基础政策、
