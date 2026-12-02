@@ -15,3 +15,11 @@
   config:
     path: ':memory:'
     openAt: never
+# Match the native 128k text route without reserving its default 64k summary headroom.
+# These are context-management budgets, never a hard per-task fee or turn limit.
+- id: compaction-basic
+  config:
+    thresholdRatio: 0.85
+    headroomTokens: 16384
+    retainRatio: 0.12
+    maxTokens: 8192

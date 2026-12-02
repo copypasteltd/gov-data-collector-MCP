@@ -1,0 +1,222 @@
+import { before, after, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID, createHash } from 'node:crypto';
+import { Pool } from 'pg';
+import { Repository } from '../dist/storage/repository.js';
+import { MaintenanceRepository } from '../dist/maintenance/repository.js';
+import { DEFAULT_MAINTENANCE } from '../dist/maintenance/types.js';
+
+// Opt-in REAL PG only; no fallback/SSH/live DB/Docker/WSL/secret/model/network fetch.
+// Every record (including origin=real results) is SYNTHETIC TEST CODE, not policy evidence.
+const DATABASE='policy_harness_verify_maintenance';
+function guard(name){if(name!==DATABASE)throw Error('Refusing maintenance tests: database must be exactly '+DATABASE);}
+const configured=process.env.POLICY_MAINTENANCE_TEST_DATABASE_URL;
+let connectionString;
+if(configured!==undefined){
+  connectionString=configured.trim();if(!connectionString)throw Error('Explicit maintenance TEST URL is empty.');
+  const u=new URL(connectionString);if(!['postgres:','postgresql:'].includes(u.protocol))throw Error('Explicit PostgreSQL TEST URL required.');
+  guard(decodeURIComponent(u.pathname.slice(1)));
+}
+const prefix='maintenance-it-'+randomUUID(),owner=prefix+'-owner',principal={user_id:owner,admin:true};
+const watchIds=new Set(),datasetIds=new Set(),researchIds=new Set(),losses=[];
+let repository,store,sql,verified=false;
+const options=()=>({connectionString,max:6,connectionTimeoutMs:10000,idleTimeoutMs:30000,statementTimeoutMs:15000,applicationName:prefix});
+const codeIs=code=>e=>e?.code===code;
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+const digest=v=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
+const hash=c=>c.repeat(64),url='https://fixture.gov.cn/';
+const approval={confirm_public:true,privacy_checked:true,acknowledge_gaps:true,note:'SYNTHETIC test review only'};
+async function one(text,args=[]){return (await sql.query(text,args)).rows[0];}
+async function daily(){return await one("SELECT (now() AT TIME ZONE 'UTC')::date::text AS \"day\",COALESCE(d.checks,0)::int checks,COALESCE(d.research,0)::int research FROM (SELECT 1) x LEFT JOIN maintenance_daily_limits d ON d.day=(now() AT TIME ZONE 'UTC')::date");}
+async function config(extra={}){const d=await daily();return {...DEFAULT_MAINTENANCE,enabled:true,auto_research:true,owner_user_id:owner,max_checks_per_cycle:250,max_checks_per_day:d.checks+1000,max_research_per_day:d.research+100,max_pending_reviews:250,...extra};}
+async function geo(){
+  const dataset_id=prefix+'-'+randomUUID(),area_id='area-'+randomUUID();datasetIds.add(dataset_id);
+  await repository.writeGeography(async c=>{
+    await c.query('INSERT INTO geo_datasets(dataset_id,datahash,metadata) VALUES($1,$2,$3::jsonb)',[dataset_id,hash('a'),JSON.stringify({notice:'SYNTHETIC inactive test dataset'})]);
+    await c.query("INSERT INTO geo_areas(dataset_id,area_id,name,level,kind,is_administrative,verification,evidence,aliases,gaps) VALUES($1,$2,'SYNTHETIC province',1,'province',TRUE,'candidate','[]','[]','[]')",[dataset_id,area_id]);
+  });return {dataset_id,area_id};
+}
+async function watch(t,label,extra={}){
+  const g=await geo(),input={...g,name:prefix+'-'+label,region:'SYNTHETIC',objective:prefix+' PRIVATE objective',seed_urls:[url+randomUUID()],enabled:true,auto_research:true,interval_hours:24,freshness_days:7,...extra};
+  const w=await store.saveWatch(input);watchIds.add(w.watch_id);t.after(()=>store.setWatchEnabled(w.watch_id,false));return w;
+}
+const inspection=(s,extra={})=>({requested_url:s.url,final_url:s.url,status:200,checked_at:'1998-01-01T23:00:00-12:00',etag:'"synthetic-v1"',last_modified:null,content_type:'text/html',raw_sha256:hash('a'),content_sha256:hash('b'),title:'SYNTHETIC 政策通知',text_excerpt:'SYNTHETIC no actual evidence',links:[],not_modified:false,error_code:null,lease_token:s.lease_token,...extra});
+async function inspect(w,extra={},cap=30){
+  await store.requestCheck(w.watch_id);const claimed=await store.claimSources(await config());assert.ok(claimed.length);
+  for(const s of claimed){assert.equal(s.watch_id,w.watch_id);await store.recordInspection(s.source_id,inspection(s,typeof extra==='function'?extra(s):extra),cap);}
+  return claimed;
+}
+async function storedWatch(w){return one('SELECT * FROM maintenance_watches WHERE watch_id=$1',[w.watch_id]);}
+async function sources(w){return (await sql.query('SELECT * FROM maintenance_sources WHERE watch_id=$1 ORDER BY kind,url',[w.watch_id])).rows;}
+async function research(key,extra={}){
+  const input={objective:prefix+' PRIVATE objective',region:'SYNTHETIC',as_of:null,seed_urls:[url],limits:{max_runtime_seconds:60,max_turns:3}};
+  const {record}=await repository.createResearch(extra.owner??owner,input,key,id=>'/not-created/'+prefix+'/'+id);researchIds.add(record.research_id);return record;
+}
+function result(record,extra={}){
+  return {research_id:record.research_id,summary:prefix+' PRIVATE summary',scope:'SYNTHETIC',as_of:null,partial:true,origin:'real',review_note:'SYNTHETIC TEST RESULT; no real policy',gaps:['Synthetic unresolved gap'],evidence:[],
+    policies:[{policy_id:'private-policy-id',title:'SYNTHETIC policy, not an actual policy',region:'SYNTHETIC',topics:['Fixture'],summary:'SYNTHETIC only',conditions:[],exceptions:[],window:{status:'unknown',start:null,end:null,note:'Not a real application window'},next_step:null,documents:[],evidence:[],gaps:['Synthetic unresolved gap'],as_of:null,checked_at:null}],...extra};
+}
+async function pending(t,label,w,extra={}){
+  w??=await watch(t,label);await inspect(w,s=>({content_sha256:s.content_sha256??hash('b')}));const reserved=await store.reserveRun(await config());assert.equal(reserved?.watch.watch_id,w.watch_id);
+  const r=await research(reserved.run.run_key);await store.attachResearch(reserved.run.run_id,r.research_id);
+  const payload=result(r,extra);await repository.updateResearch(r.research_id,{status:'completed',stage:'completed',result:payload},['queued']);
+  const completed=await store.completeRun(reserved.run.run_id,await repository.getInternal(r.research_id));assert.equal(completed.status,'awaiting_review');
+  return {w,r,payload,run:reserved.run,review:await store.getReview(completed.review_id)};
+}
+function noPrivate(value,privateValues){
+  const text=JSON.stringify(value);for(const v of privateValues)assert.equal(text.includes(v),false,'Public projection leaked '+v);
+  function visit(v){if(!v||typeof v!=='object')return;for(const [k,x] of Object.entries(v)){assert.ok(!['user_id','owner_user_id','research_id','objective','workdir','idempotency_key','run_key'].includes(k),'Private key '+k);visit(x);}}visit(value);
+}
+
+describe('Maintenance / isolated opt-in REAL PostgreSQL',{concurrency:false,skip:connectionString?false:'Set POLICY_MAINTENANCE_TEST_DATABASE_URL to the dedicated maintenance TEST DB; no fallback.'},()=>{
+  before(async()=>{
+    sql=new Pool({connectionString,max:2,connectionTimeoutMillis:10000,statement_timeout:15000});sql.on('error',e=>losses.push(e));
+    // Both URL and server name must pass BEFORE initialize/migrations or any fixture write.
+    guard((await one('SELECT current_database() name')).name);verified=true;
+    repository=new Repository(options());await repository.initialize();await repository.acquireRuntimeLock(e=>losses.push(e));store=new MaintenanceRepository(repository);
+    assert.equal(Number((await one('SELECT count(*) n FROM maintenance_watches WHERE enabled')).n),0,'Use a quiescent dedicated TEST DB; never claim someone else’s watch.');
+  });
+  after(async()=>{
+    const failures=[];try{
+      if(verified&&sql&&repository){const c=await sql.connect();try{
+        await c.query('BEGIN');const ids=[...watchIds],research=[...researchIds];
+        // Exact run-owned IDs only, inverse FK order; never truncate/reset shared daily accounting.
+        await c.query('DELETE FROM maintenance_audit_events WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('UPDATE maintenance_watches SET current_public_id=NULL,last_research_id=NULL WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM maintenance_publication_versions WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM maintenance_reviews WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM maintenance_runs WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM maintenance_source_revisions WHERE source_id IN(SELECT source_id FROM maintenance_sources WHERE watch_id=ANY($1::text[]))',[ids]);
+        await c.query('UPDATE maintenance_sources SET parent_source_id=NULL WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM maintenance_sources WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM maintenance_watches WHERE watch_id=ANY($1::text[])',[ids]);
+        await c.query('DELETE FROM publications WHERE research_id=ANY($1::text[])',[research]);
+        await c.query('DELETE FROM geo_areas WHERE dataset_id=ANY($1::text[])',[[...datasetIds]]);
+        await c.query('DELETE FROM research WHERE research_id=ANY($1::text[])',[research]);
+        await c.query('DELETE FROM geo_datasets WHERE dataset_id=ANY($1::text[])',[[...datasetIds]]);await c.query('COMMIT');
+      }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+        assert.equal(Number((await one('SELECT count(*) n FROM maintenance_watches WHERE watch_id=ANY($1::text[])',[[...watchIds]])).n),0);
+      }
+    }catch(e){failures.push(e);}finally{try{await repository?.close();}catch(e){failures.push(e);}try{await sql?.end();}catch(e){failures.push(e);}}
+    if(failures.length||losses.length)throw new AggregateError([...failures,...losses],'Maintenance cleanup/runtime failure');
+  });
+
+  it('enforces official seeds and same-dataset area / same-watch source foreign keys',async t=>{
+    const w=await watch(t,'fk'),other=await geo();const input={...w};
+    await assert.rejects(()=>store.saveWatch({...input,seed_urls:['https://fake.invalid/']},w.watch_id),codeIs('invalid_input'));
+    await assert.rejects(()=>store.saveWatch({...input,dataset_id:other.dataset_id},w.watch_id),codeIs('invalid_input'));
+    await assert.rejects(()=>sql.query('UPDATE maintenance_watches SET dataset_id=$2 WHERE watch_id=$1',[w.watch_id,other.dataset_id]),codeIs('23503'));
+    const second=await watch(t,'fk-other'),a=(await sources(w))[0],b=(await sources(second))[0];
+    await assert.rejects(()=>sql.query('UPDATE maintenance_sources SET parent_source_id=$2 WHERE source_id=$1',[a.source_id,b.source_id]),codeIs('23503'));
+    assert.equal((await storedWatch(w)).dataset_id,w.dataset_id);assert.equal((await sources(w)).length,1);
+  });
+
+  it('atomically spends UTC check allowance, persists leases across restart and rejects stale response CAS',async t=>{
+    const w=await watch(t,'claims',{seed_urls:[url+'a/'+randomUUID(),url+'b/'+randomUUID(),url+'c/'+randomUUID()]}),d=await daily();
+    const limited=await config({max_checks_per_cycle:2,max_checks_per_day:d.checks+2});
+    const batches=await Promise.all([store.claimSources(limited),store.claimSources(limited)]),claimed=batches.flat();assert.equal(claimed.length,2);assert.equal(new Set(claimed.map(s=>s.source_id)).size,2);
+    assert.deepEqual(await store.claimSources(limited),[]);const used=await daily();assert.equal(used.day,d.day);assert.equal(used.checks,d.checks+2);
+    await repository.close();repository=new Repository(options());await repository.initialize();await repository.acquireRuntimeLock(e=>losses.push(e));store=new MaintenanceRepository(repository);
+    assert.deepEqual(await store.claimSources(limited),[]);const old=claimed[0];
+    await sql.query("UPDATE maintenance_sources SET lease_until=now()-interval '1 second' WHERE source_id=$1",[old.source_id]);
+    const renewed=(await store.claimSources(await config({max_checks_per_cycle:3}))).find(s=>s.source_id===old.source_id);assert.ok(renewed);assert.notEqual(renewed.lease_token,old.lease_token);
+    await assert.rejects(()=>store.recordInspection(old.source_id,inspection(old),30),codeIs('invalid_state'));
+    await assert.rejects(()=>store.recordInspection(old.source_id,inspection(renewed,{lease_token:undefined}),30),codeIs('invalid_state'));
+    await store.recordInspection(old.source_id,inspection(renewed),30);await assert.rejects(()=>store.recordInspection(old.source_id,inspection(renewed),30),codeIs('invalid_state'));
+    assert.equal((await one('SELECT content_sha256 FROM maintenance_sources WHERE source_id=$1',[old.source_id])).content_sha256,hash('b'));
+  });
+
+  it('preserves digest/title on same HTML, 304 and failures; journals changes and bounds gov-only depth-one discovery',async t=>{
+    const w=await watch(t,'inspection');await inspect(w);const first=(await sources(w))[0],generation=Number((await storedWatch(w)).source_generation);
+    await inspect(w);assert.equal(Number((await storedWatch(w)).source_generation),generation);assert.equal(Number((await one('SELECT count(*) n FROM maintenance_source_revisions WHERE source_id=$1',[first.source_id])).n),1);
+    await inspect(w,{status:304,not_modified:true,content_sha256:null,raw_sha256:null,title:null});
+    await inspect(w,{status:503,error_code:'http_error',content_sha256:null,raw_sha256:null,title:'Must not replace baseline'});
+    const failed=(await sources(w))[0];assert.equal(failed.content_sha256,first.content_sha256);assert.equal(failed.raw_sha256,first.raw_sha256);assert.equal(failed.title,first.title);assert.equal(failed.failure_count,1);assert.equal(Number((await storedWatch(w)).source_generation),generation);
+    const links=[{url:'https://fake.invalid/p',title:'政策',kind:'html'},{url:w.seed_urls[0],title:'政策',kind:'html'},...['one#x','one#y','two','three','four'].map(p=>({url:url+p,title:'政策通知',kind:'html'}))];
+    await inspect(w,{content_sha256:hash('c'),links},4);assert.equal(Number((await storedWatch(w)).source_generation),generation+1);assert.equal((await sources(w)).length,4);
+    await inspect(w,s=>({content_sha256:hash('c'),links:s.kind==='discovered'?[{url:url+'nested',title:'政策',kind:'html'}]:[]}),4);
+    const discovered=await sources(w);assert.equal(discovered.length,4);assert.ok(discovered.every(s=>new URL(s.url).hostname==='fixture.gov.cn'));assert.ok(!discovered.some(s=>s.url.endsWith('/nested')));
+    assert.ok((await sql.query('SELECT content_changed,status_changed FROM maintenance_source_revisions WHERE source_id=$1',[first.source_id])).rows.some(r=>!r.content_changed&&r.status_changed));
+  });
+
+  it('clears stale validators on a new 200 representation and detects a rollback without misusing 304',async t=>{
+    const w=await watch(t,'validator-rollback');
+    await inspect(w,{etag:'"A"',last_modified:'Mon, 01 Jan 2024 00:00:00 GMT',content_sha256:hash('a')});
+    let s=(await sources(w))[0];assert.equal(s.etag,'"A"');
+    await inspect(w,{etag:null,last_modified:null,content_sha256:hash('b')});
+    s=(await sources(w))[0];assert.equal(s.etag,null);assert.equal(s.last_modified,null);assert.equal(s.content_sha256,hash('b'));
+    const generation=Number((await storedWatch(w)).source_generation);
+    await inspect(w,{etag:'"A"',last_modified:null,content_sha256:hash('a')});
+    s=(await sources(w))[0];assert.equal(s.content_sha256,hash('a'));assert.equal(Number((await storedWatch(w)).source_generation),generation+1);
+    await inspect(w,{status:304,not_modified:true,etag:null,last_modified:null,content_sha256:null,raw_sha256:null});
+    s=(await sources(w))[0];assert.equal(s.etag,'"A"');assert.equal(s.content_sha256,hash('a'));
+  });
+
+  it('requires healthy initial dirty basis and atomically reserves once with research/pending budgets and recoverable fixed key',async t=>{
+    const w=await watch(t,'reservation');assert.equal(await store.reserveRun(await config()),null);await inspect(w);assert.equal((await storedWatch(w)).dirty,true);
+    const d=await daily();assert.equal(await store.reserveRun(await config({max_pending_reviews:0})),null);assert.equal(await store.reserveRun(await config({max_research_per_day:d.research})),null);
+    const cfg=await config({max_research_per_day:d.research+1}),attempts=await Promise.all([store.reserveRun(cfg),store.reserveRun(cfg)]),reserved=attempts.find(Boolean);assert.equal(attempts.filter(Boolean).length,1);assert.equal(reserved.watch.watch_id,w.watch_id);
+    await store.saveWatch({...w,objective:'Changed live objective after reservation',seed_urls:[url+randomUUID()]},w.watch_id);
+    const restarted=new MaintenanceRepository(repository),recovered=(await restarted.pendingRuns()).find(x=>x.run.run_id===reserved.run.run_id);assert.equal(recovered.run.run_key,reserved.run.run_key);assert.deepEqual(recovered.watch.seed_urls,reserved.watch.seed_urls);assert.equal(recovered.watch.objective,reserved.watch.objective);assert.equal((await daily()).research,d.research+1);
+    const wrong=await research(prefix+'-wrong-'+randomUUID(),{owner:prefix+'-other'});await assert.rejects(()=>store.attachResearch(reserved.run.run_id,wrong.research_id),codeIs('invalid_state'));
+    const r=await research(reserved.run.run_key);await store.attachResearch(reserved.run.run_id,r.research_id);assert.equal((await store.attachResearch(reserved.run.run_id,r.research_id)).research_id,r.research_id);
+    assert.equal((await repository.createResearch(owner,r.input,reserved.run.run_key,id=>'/not-created/'+id)).record.research_id,r.research_id);assert.equal(await store.reserveRun(await config()),null);
+  });
+
+  it('uses actual terminal real results, stores one immutable pending digest and never retries unknown/failed/demo/empty outcomes',async t=>{
+    const p=await pending(t,'snapshot');assert.match(p.review.result_sha256,/^[a-f0-9]{64}$/);assert.equal(p.review.result_sha256,digest(p.payload));
+    const frozen=structuredClone(p.review);await repository.updateResearch(p.r.research_id,{result:{...p.payload,summary:'Changed after review'}},['completed']);
+    assert.equal((await store.completeRun(p.run.run_id,await repository.getInternal(p.r.research_id))).review_id,p.review.review_id);assert.deepEqual(await store.getReview(p.review.review_id),frozen);
+    await store.setWatchEnabled(p.w.watch_id,false);
+    for(const [state,origin,empty,expected] of [['completed','demo',false,'failed'],['completed','real',true,'dismissed'],['failed','real',false,'failed'],['cancelled','real',false,'failed']]){
+      const w=await watch(t,'terminal-'+state+origin);await inspect(w);const x=await store.reserveRun(await config()),r=await research(x.run.run_key);await store.attachResearch(x.run.run_id,r.research_id);
+      assert.equal((await store.completeRun(x.run.run_id,{...r,status:'completed',result:result(r)})).status,'submitted');assert.equal(await store.reserveRun(await config()),null);
+      await repository.updateResearch(r.research_id,{status:state,result:state==='completed'?result(r,{origin,...(empty?{policies:[]}: {})}):null},['queued']);
+      assert.equal((await store.completeRun(x.run.run_id,await repository.getInternal(r.research_id))).status,expected);assert.equal(await store.reserveRun(await config()),null);await store.setWatchEnabled(w.watch_id,false);
+    }
+  });
+
+  it('requires admin owner explicit publication/privacy/gaps and changed-generation acknowledgement with unchanged review hash',async t=>{
+    const p=await pending(t,'approval');
+    for(const [input,actor,code] of [[approval,{...principal,admin:false},'not_found'],[approval,{user_id:prefix+'-stranger',admin:true},'not_found'],[{...approval,confirm_public:false},principal,'invalid_input'],[{...approval,privacy_checked:false},principal,'invalid_input'],[{...approval,acknowledge_gaps:false},principal,'invalid_input']])
+      await assert.rejects(()=>store.approveReview(p.review.review_id,input,actor),codeIs(code));
+    await assert.rejects(()=>store.rejectReview(p.review.review_id,'Unauthorized', {...principal,admin:false}),codeIs('not_found'));
+    await repository.updateResearch(p.r.research_id,{result:{...p.payload,summary:'tampered'}},['completed']);await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_state'));
+    await repository.updateResearch(p.r.research_id,{result:p.payload},['completed']);await inspect(p.w,{content_sha256:hash('c')});
+    await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_input'));assert.equal((await store.getReview(p.review.review_id)).status,'pending');
+    const approved=await store.approveReview(p.review.review_id,{...approval,acknowledge_source_change:true},principal);assert.equal(approved.version,1);
+    assert.equal(Number((await one('SELECT count(*) n FROM geo_policy_links WHERE public_id=$1 AND area_id=$2',[approved.publication.public_id,p.w.area_id])).n),1);await assert.rejects(()=>store.approveReview(p.review.review_id,approval,principal),codeIs('invalid_state'));
+  });
+
+  it('publishes immutable versions, rolls back replacement atomically and supersedes only this managed watch',async t=>{
+    const p=await pending(t,'versions'),v1=await store.approveReview(p.review.review_id,approval,principal),oldHistory=await store.publicationHistory(v1.publication.public_id);
+    const unmanaged=await research(prefix+'-manual-'+randomUUID());await repository.updateResearch(unmanaged.research_id,{status:'completed',result:result(unmanaged)},['queued']);const manual=await repository.publishResearch(owner,unmanaged.research_id);
+    const other=await pending(t,'other-watch'),otherPub=await store.approveReview(other.review.review_id,approval,principal);await store.setWatchEnabled(other.w.watch_id,false);
+    await inspect(p.w,{content_sha256:hash('c')});
+    assert.equal(await store.reserveRun(await config()),null,'Same-watch hourly cooldown prevents repeated initial discoveries from consuming the day budget.');
+    await sql.query("UPDATE maintenance_watches SET last_research_at=now()-interval '25 hours' WHERE watch_id=$1",[p.w.watch_id]);
+    const next=await pending(t,'next',p.w);
+    const write=repository.writeGeography;repository.writeGeography=fn=>write.call(repository,async c=>{await fn(c);throw Error('SYNTHETIC failure after full replacement writes');});
+    try{await assert.rejects(()=>store.approveReview(next.review.review_id,approval,principal),/SYNTHETIC failure/);}finally{repository.writeGeography=write;}
+    assert.equal((await storedWatch(p.w)).current_public_id,v1.publication.public_id);assert.equal((await store.getReview(next.review.review_id)).status,'pending');assert.deepEqual(await store.publicationHistory(v1.publication.public_id),oldHistory);
+    assert.ok(await one('SELECT public_id FROM publications WHERE public_id=$1',[v1.publication.public_id]));assert.equal(await one('SELECT public_id FROM publications WHERE research_id=$1',[next.r.research_id]),undefined);
+    const v2=await store.approveReview(next.review.review_id,approval,principal);assert.equal(v2.version,2);assert.equal(await one('SELECT public_id FROM publications WHERE public_id=$1',[v1.publication.public_id]),undefined);
+    for(const id of [manual.public_id,otherPub.publication.public_id,v2.publication.public_id])assert.ok(await one('SELECT public_id FROM publications WHERE public_id=$1',[id]));
+    const history=await store.publicationHistory(v1.publication.public_id);assert.deepEqual(history.map(v=>v.version),[2,1]);assert.deepEqual(history[1],oldHistory[0]);
+    await repository.updateResearch(p.r.research_id,{result:{...p.payload,summary:'Later private mutation'}},['completed']);assert.deepEqual((await store.publicationHistory(v1.publication.public_id))[1],oldHistory[0]);
+  });
+
+  it('reports source change/404 as freshness only, keeps publication and never exposes private IDs in public status/history',async t=>{
+    const evidenceUrl=url+'evidence/'+randomUUID(),policy={...result({research_id:'synthetic'}).policies[0],documents:[{document_id:'synthetic-doc',title:'SYNTHETIC evidence document',kind:'notice',source_url:evidenceUrl,read_at:null,parent_document_id:null,relation:null}]};
+    const p=await pending(t,'public',undefined,{policies:[policy]});
+    // An approval adds evidence watches; establish their baseline without new dirty work.
+    const published=await store.approveReview(p.review.review_id,approval,principal),id=published.publication.public_id,generation=Number((await storedWatch(p.w)).source_generation);
+    await inspect(p.w,s=>s.url===evidenceUrl?{content_type:'application/pdf',content_sha256:null,raw_sha256:hash('d')}:{content_sha256:s.content_sha256});assert.equal(Number((await storedWatch(p.w)).source_generation),generation);assert.equal((await storedWatch(p.w)).dirty,false);
+    const evidence=(await sources(p.w)).find(s=>s.url===evidenceUrl);assert.equal(evidence.digest_kind,'pdf_bytes');assert.equal(evidence.gap_code,'pdf_text_unavailable');
+    assert.equal((await store.publicationStatus([id]))[id].freshness,'current_review');await inspect(p.w,{content_sha256:hash('c')});assert.equal((await store.publicationStatus([id]))[id].freshness,'source_changed');
+    await inspect(p.w,{status:404,error_code:'http_error',content_sha256:null,raw_sha256:null});const status=(await store.publicationStatus([id]))[id];
+    assert.equal(status.freshness,'sources_unavailable');assert.equal(status.validity,'needs_review');assert.ok(await one('SELECT public_id FROM publications WHERE public_id=$1',[id]));assert.equal((await storedWatch(p.w)).current_public_id,id);
+    const history=await store.publicationHistory(id);assert.equal(history.length,1);noPrivate({status:await store.publicStatus(),publication:status,history},[owner,p.r.research_id,p.payload.summary,p.w.objective,p.run.run_key]);
+    assert.deepEqual(await store.publicationHistory('nonexistent-public-id'),[]);
+  });
+});

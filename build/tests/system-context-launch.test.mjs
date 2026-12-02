@@ -17,6 +17,8 @@ test('native launch reads persisted method context, stores it and submits it wit
   await service.launch(record.research_id);
   assert.deepEqual(regions,['广东省/肇庆市/怀集县']);assert.equal(submitted.length,1);assert.equal(record.status,'running');assert.equal(record.submit_started,true);
   assert.deepEqual(JSON.parse(await readFile(join(directory,'research-context.json'),'utf8')),context);
+  assert.match(await readFile(join(directory,'validate-result.mjs'),'utf8'),/researchResult/);
+  assert.match(submitted[0].prompt,/node validate-result[.]mjs/);
   assert.ok(submitted[0].prompt.includes(JSON.stringify(context,null,2)));assert.match(submitted[0].prompt,/必须重新核验来源/);assert.match(submitted[0].prompt,/不扩大用户目标/);
   assert.equal(events.filter(event=>event.kind==='system_context').length,1);assert.equal(submitted[0].sessionId,'test-native-session');
  }finally{service.stopped=true;await rm(directory,{recursive:true,force:true});}

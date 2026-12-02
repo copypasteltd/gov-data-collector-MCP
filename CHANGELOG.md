@@ -1,5 +1,15 @@
 # Changelog / 变更记录
 
+## Continuous service update — 2026-12-02
+
+- Added PostgreSQL-backed official-source monitoring, conditional checks, canonical/body fingerprints, bounded discovery, durable UTC admission budgets and lease-protected writeback.
+- Reused the native single research slot for controlled incremental work; pinned submission inputs and same-topic cooldown prevent replay/duplicate storms. Uncertain native work is not automatically re-prompted.
+- Added the in-memory owner-Key console, private review queue, explicit privacy/gap/source-change/publication acknowledgements, immutable managed publication history and bounded duplicate hints.
+- Exposed maintenance/freshness without equating source changes, HTTP failure or application-window dates with legal validity. Reviewed region links remain explicit and never fan out to all descendants.
+- Added a per-task pure format validator and completion-evidence-gated recovery; original materials and quotations remain unchanged.
+- Verified 97 DB-free tests, 9 real isolated maintenance PostgreSQL cases, desktop/mobile owner-console behavior, a 67-quote real incremental publication, and a separate non-admin MCP client's public reads/private isolation and completed private research.
+- Kept clean-install maintenance disabled, native persistent goals/schedules disabled, PostgreSQL authoritative, and TLS/CF deployment outside this change. This is not a claim of exhaustive county/town policy coverage or universal current legal validity.
+
 ## 0.1.0 — 2026-12-02
 
 - Established the PostgreSQL-only MCP research application with seven tools, owner scoping, durable idempotency/events/replies, explicit public publication and a read-only dashboard.

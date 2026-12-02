@@ -31,3 +31,24 @@ jobs:
         run: node scripts/release/check_repository.mjs
       - name: Documentation links
         run: node scripts/release/check_links.mjs
+
+  maintenance-postgresql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.23.0
+          cache: npm
+          cache-dependency-path: build/package-lock.json
+      - name: Start runner-native PostgreSQL (no container)
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE policy_ci LOGIN PASSWORD 'synthetic-ci-only'"
+          sudo -u postgres createdb -O policy_ci policy_harness_verify_maintenance
+      - run: npm ci --prefix build --no-audit --no-fund
+      - run: npm run build --prefix build
+      - name: Real isolated maintenance transaction tests
+        env:
+          POLICY_MAINTENANCE_TEST_DATABASE_URL: postgresql://policy_ci:synthetic-ci-only@127.0.0.1:5432/policy_harness_verify_maintenance
+        run: node --test build/tests/maintenance.integration.test.mjs

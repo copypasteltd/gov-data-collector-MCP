@@ -12,6 +12,8 @@ import { PolicyService } from './domain/policy-service.js';
 import { GeographyRepository } from './storage/geography.js';
 import { AreaService } from './domain/area-service.js';
 import { createHttpServer } from './http.js';
+import { MaintenanceRepository } from './maintenance/repository.js';
+import { MaintenanceService } from './maintenance/service.js';
 
 async function main(): Promise<void> {
   const config = await loadConfig();
@@ -19,9 +21,11 @@ async function main(): Promise<void> {
   const harness = createHarnessAdapter(config.harness);
   const geography = new GeographyRepository(repository);
   const research = new ResearchService(repository, harness, config, region => geography.researchContext(region));
-  const policies = new PolicyService(repository);
+  const maintenanceRepository = new MaintenanceRepository(repository);
+  const maintenance = new MaintenanceService(maintenanceRepository, repository, research, config.maintenance);
+  const policies = new PolicyService(repository, maintenanceRepository);
   const areas = new AreaService(geography);
-  const server = createHttpServer({ config, repository, research, policies, areas });
+  const server = createHttpServer({ config, repository, research, policies, areas, maintenance });
   let closing = false;
   let shutdownPromise: Promise<void> | null = null;
   let startup: Promise<void> = Promise.resolve();
@@ -35,6 +39,7 @@ async function main(): Promise<void> {
       await startup.catch(() => undefined);
       const closed = server.listening ? new Promise<void>(resolve => { server.close(() => resolve()); server.closeIdleConnections(); }) : Promise.resolve();
       await server.waitForHandlers();
+      await maintenance.stop();
       try { await research.stop(); } catch {
         console.error('原生Harness进程关闭未确认；HTTP已停止，未主动关闭PostgreSQL或释放仍持有的运行锁。锁若已丢失则无法保证排他，原生状态仍未知；确认进程结束后可再次请求正常关闭。');
         server.closeAllConnections();
@@ -61,6 +66,7 @@ async function main(): Promise<void> {
     });
     if (closing) return;
     await research.start();
+    await maintenance.start();
     if (closing) return;
     await new Promise<void>((resolve, reject) => {
       const onError = (error: Error) => { server.off('listening', onListening); reject(error); };

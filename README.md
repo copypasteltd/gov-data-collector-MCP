@@ -22,6 +22,7 @@ This project does not implement another agent reasoning loop or ship a national 
 - Browse a content dashboard with empty states, filters, charts, citations, and geography detail.
 - Version Guangdong snapshots, source provenance, methods, recorded changes, and unresolved issues.
 - Match regions to registered context without turning historical leads into newly verified facts.
+- Maintain approved official sources with bounded checks, incremental research, a review inbox, and managed public-version history.
 
 ## Architecture
 
@@ -39,7 +40,8 @@ flowchart LR
 ~~~
 
 PostgreSQL is the only authoritative **application** store for tasks, idempotency, replies,
-events, results, publications, and registry content. Files contain research materials/reports;
+events, results, publications, registry content, maintenance watches, source revisions, UTC daily budgets,
+review decisions, and managed public-version history. Files contain research materials/reports;
 there is no application SQLite branch or file-database fallback. Native Harness sessions remain
 JSONL. The project overlay prevents its optional derived SQLite query index from opening;
 this is not a claim that every third-party dependency is SQLite-free.
@@ -49,6 +51,8 @@ by observation, then listens. One active research slot prevents duplicate execut
 The shared research root is **not** a per-task security sandbox.
 
 [Diagram index](<docs/diagrams/README.md>): explorable architecture, editable draw.io, and skills views.
+Those artifacts are pinned to an earlier source baseline; they do not yet depict the maintenance worker.
+The Mermaid overview above is a manual high-level view, not a generated completeness guarantee.
 [Roadmap](<docs/roadmap.md>): estimates start on **2026-12-03**, not delivery commitments.
 
 ## Quick start
@@ -159,6 +163,26 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## Continuous maintenance: seven explicit stages
+
+1. **Authorize and configure.** Maintenance is disabled by default: `enabled:false`, `auto_research:false`, 120 source checks/day and at most 2 research admissions/day. Installation/import does not enable it. Configure an existing admin owner and approved scope/budgets before enabling the same-process application worker.
+2. **Register a topic.** At `#/admin`, enter that owner's API Key, then add a region, bounded objective, official `gov.cn` seed URLs, check interval, and review period. Enable source checks and, separately, incremental research only for authorized topics.
+3. **Check sources.** The worker uses ETag/Last-Modified, raw/content hashes and source revisions; DNS/redirect/public-address validation and bounded fetches apply. Failed or missing checks remain gaps, not proof of no policy.
+4. **Research incrementally.** Approved changes/refreshes use the existing official Harness and the same single native research slot. Daily admission budgets persist in PostgreSQL across restarts; they are not token/fee caps.
+5. **Review privately.** A completed usable maintenance result enters the owner review inbox, not the public catalogue. Inspect original text, citations, dates, conditions, exceptions, windows, all gaps, and privacy before deciding.
+6. **Confirm publication.** Explicit privacy/publication confirmation plus applicable gap/source-change acknowledgements creates a managed version. Replacements retain public-only history; ordinary private MCP tasks never auto-publish.
+7. **Observe or pause.** `#/maintenance` is public read-only status; `#/admin` can request a budgeted check, edit/pause a topic, and approve/reject a review without a terminal each time. Global config changes require an orderly restart; stopping checks does not hard-cancel submitted research.
+
+The console keeps the Key in page memory only, clearing it on refresh/exit; no new username/password,
+OAuth, cookies, URL credentials or browser-storage login is introduced. Private console content is not a
+public publication. Public search/detail exposes maintenance state when available: `current_review`,
+`review_due`, `source_changed`, or `sources_unavailable`. **Freshness is not legal validity**:
+`current_review` still means validity is unassessed, not officially certified. A configured deployment can
+run an explicitly authorized bounded daily service; this is not a persistent Harness goal or schedule-tool job.
+Each task receives a pure result-format validator; an invalid format is not silently accepted. An owner-only
+confirmed recovery can revalidate a format-failed result only with persisted native completion/wait evidence,
+without retrying the research prompt. See [operations](<docs/operations.md>) and [API](<docs/api.md>).
+
 ## Guangdong data: coverage is layered
 
 | Layer | Public-release statement |
@@ -189,7 +213,8 @@ Registered context is attached as leads for a matching region path. Same-name am
 never silently resolved to the first candidate. Not all originally collected raw pages ship here.
 
 This package does **not** claim nationwide coverage, 2026 legal completeness, independent-town
-policy completeness, OCR, or an administrative login. See [coverage](<docs/data-coverage.md>).
+policy completeness, OCR, or a username/password administrative account. The owner-key maintenance
+console is intentionally not a full RBAC platform. See [coverage](<docs/data-coverage.md>).
 
 ## Operational limits
 
@@ -199,15 +224,21 @@ policy completeness, OCR, or an administrative login. See [coverage](<docs/data-
 - Shutdown/unknown outcomes are not proof of cancellation; prompts are not automatically resubmitted.
 - Native question requests are process-local; old request IDs are not replayed after restart.
 - PostgreSQL lock loss stops acceptance/scheduling; it does not prove native work had no effects.
-- The project overlay disables future goal/schedule wakeups in this independent instance.
+- The project overlay disables future Harness goal/schedule wakeups in this independent instance;
+  the explicitly configured application maintenance worker is separate and stops with the service.
 
 ## Verification and navigation
 
-The clean staged-checkout run has **71 passing checks: 70 unit tests plus 1 pure PG-fixture check**; no live database was used. Prior deployment actually verified
-15 PostgreSQL tests, 12 geography checks (11 DB-backed + 1 pure), and 7 content integration checks.
-These are historical deployment evidence, not a fresh-install guarantee. The optional PDF tool
-previously passed 11 tests. This publication reruns local checks; **CI is not claimed green before
-it executes**. Commands and evidence levels: [testing](<docs/testing.md>).
+The integration owner reports **97 DB-free checks passed** and **9 isolated maintenance PostgreSQL
+cases passed**, including ETag rollback coverage; this documentation pass did not rerun them. Actual
+desktop/mobile console checks covered Key/no-storage behavior, edit/save/pause, disabled new themes,
+logout and explicit approval. The first Nansha incremental result had **67/67 quotations matched** to
+its sources and became managed version 1 only after owner review; it remains **partial**, with legal
+effectiveness unknown. These bounded observations do not establish universal readiness. Historical
+15 PG/12 geography/7 content/PDF evidence stays separate. A separate non-admin MCP client
+verified all seven tools, public reads, admin/private-owner denial and one completed unpublished
+research with the staged validator. **CI is not green until its execution is observed**.
+Details: [testing](<docs/testing.md>).
 
 | Guide | Read for |
 | --- | --- |

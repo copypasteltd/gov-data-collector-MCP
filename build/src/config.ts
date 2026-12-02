@@ -8,11 +8,12 @@ import { integer, object, string } from './domain/validation.js';
 import type { Limits } from './domain/types.js';
 import type { HarnessOptions } from './harness/index.js';
 import type { DatabaseOptions } from './storage/repository.js';
+import { DEFAULT_MAINTENANCE, type MaintenanceConfig } from './maintenance/types.js';
 export interface ApiKeyConfig { user_id: string; digest: string; admin: boolean }
 export interface AppConfig {
   root: string; host: string; port: number; publicBaseUrl: string | null; database: DatabaseOptions; researchDir: string; webDir: string;
   anonymousPublicRead: boolean; apiKeys: ApiKeyConfig[]; defaults: Limits; ceilings: Limits;
-  pollIntervalMs: number; harness: HarnessOptions;
+  pollIntervalMs: number; harness: HarnessOptions; maintenance: MaintenanceConfig; admission?: {max_pending_per_user:number;max_research_per_day:number};
 }
 export const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 function configObject(value: unknown, name: string, allowed: readonly string[]): Record<string, unknown> {
@@ -44,13 +45,13 @@ export async function loadConfig(): Promise<AppConfig> {
   const root = projectRoot;
   const configFile = resolve(root, process.env.POLICY_CONFIG ?? 'config/local.json');
   let data: Record<string, unknown>;
-  try { data = configObject(JSON.parse(await readFile(configFile, 'utf8')), 'config', ['server', 'database', 'paths', 'api_keys', 'defaults', 'ceilings', 'harness']); }
+  try { data = configObject(JSON.parse(await readFile(configFile, 'utf8')), 'config', ['server', 'database', 'paths', 'api_keys', 'defaults', 'ceilings', 'harness', 'maintenance']); }
   catch (error) {
     if (error instanceof AppError) throw error;
     if (error instanceof SyntaxError) throw new AppError('invalid_input', '配置必须是有效JSON；未输出可能包含凭据的原文。');
     throw new AppError('runtime_unavailable', '未能读取配置。请先根据config/example.json建立本地配置，未自动读取其他DSH凭据。', 503);
   }
-  const server = configObject(data.server === undefined ? {} : data.server, 'server', ['host', 'port', 'public_base_url', 'anonymous_public_read', 'poll_interval_ms']);
+  const server = configObject(data.server === undefined ? {} : data.server, 'server', ['host', 'port', 'public_base_url', 'anonymous_public_read', 'poll_interval_ms', 'max_pending_per_user', 'max_research_per_day']);
   const paths = object(data.paths === undefined ? {} : data.paths, 'paths');
   if ('database' in paths) throw new AppError('invalid_input', 'paths.database文件数据库配置已移除，请配置database.connection_env。');
   configObject(paths, 'paths', ['research_dir']);
@@ -137,10 +138,21 @@ export async function loadConfig(): Promise<AppConfig> {
     try { const url = new URL(publicBaseUrl); if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password || url.search || url.hash) throw new Error(); }
     catch { throw new AppError('invalid_input', 'public_base_url必须是有效HTTP(S)入口基址，不能含凭据、查询或片段。'); }
   }
+  const m = configObject(data.maintenance === undefined ? {} : data.maintenance, 'maintenance', Object.keys(DEFAULT_MAINTENANCE));
+  const maintenance: MaintenanceConfig = {
+    enabled: finiteBoolean(m.enabled,false), owner_user_id: string(m.owner_user_id,'maintenance.owner_user_id',100)||'owner',
+    auto_research:finiteBoolean(m.auto_research,false), poll_interval_ms:integer(m.poll_interval_ms,'maintenance.poll_interval_ms',60000,10000,3600000),
+    max_checks_per_cycle:integer(m.max_checks_per_cycle,'maintenance.max_checks_per_cycle',4,1,20),max_checks_per_day:integer(m.max_checks_per_day,'maintenance.max_checks_per_day',120,1,2000),
+    max_research_per_day:integer(m.max_research_per_day,'maintenance.max_research_per_day',2,0,20),max_pending_reviews:integer(m.max_pending_reviews,'maintenance.max_pending_reviews',10,1,100),
+    max_discovered_per_watch:integer(m.max_discovered_per_watch,'maintenance.max_discovered_per_watch',30,0,200),research_max_runtime_seconds:integer(m.research_max_runtime_seconds,'maintenance.research_max_runtime_seconds',300,30,upper.max_runtime_seconds),
+    refresh_days:integer(m.refresh_days,'maintenance.refresh_days',7,1,365)
+  };
+  if (maintenance.enabled && !keys.some(key=>key.user_id===maintenance.owner_user_id&&key.admin)) throw new AppError('invalid_input','持续维护须指定已有admin拥有者，不能借用普通用户归属。');
   const config: AppConfig = {
     root, host: string(server.host, 'host', 200) || '127.0.0.1', port: integer(server.port, 'port', 8790, 1024, 65535), publicBaseUrl,
     database, researchDir: localPath(root, paths.research_dir, 'research'), webDir: resolve(root, 'web'),
-    anonymousPublicRead: finiteBoolean(server.anonymous_public_read, true), apiKeys: keys, defaults: normal, ceilings: upper,
+    anonymousPublicRead: finiteBoolean(server.anonymous_public_read, true), apiKeys: keys, defaults: normal, ceilings: upper, maintenance,
+    admission:{max_pending_per_user:integer(server.max_pending_per_user,'server.max_pending_per_user',10,1,100),max_research_per_day:integer(server.max_research_per_day,'server.max_research_per_day',20,1,1000)},
     pollIntervalMs: integer(server.poll_interval_ms, 'poll_interval_ms', 2500, 1000, 60000),
     harness: { workspaceRoot: localPath(root, paths.research_dir, 'research'), kind: 'jsonrpc-stdio', command: harnessCommand, args: harnessArgs, cwd: harnessCwd, profileDir, sessionDir, env: envValues, requestTimeoutMs: integer(h.requestTimeoutMs, 'requestTimeoutMs', 30000, 1000, 300000), startTimeoutMs: integer(h.startTimeoutMs, 'startTimeoutMs', 30000, 1000, 300000), initialize: init }
   };

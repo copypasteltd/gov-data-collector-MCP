@@ -537,6 +537,63 @@ summary { min-height: 44px; padding: 9px 0; cursor: pointer; color: var(--teal-s
   .method-record > summary .area-status { display: flex; width: fit-content; margin-left: 0; }
 }
 
+/* Maintenance extends the existing teal / navy reading surface, not a new platform. */
+.maintenance-page { overflow-wrap: anywhere; }
+.maintenance-page h2 { margin-bottom: 16px; font-size: 25px; }
+.maintenance-page h3 { font-size: 19px; }
+.maintenance-toolbar { margin: 0 0 12px; }
+.maintenance-status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0; gap: 16px; }
+.maintenance-status > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.maintenance-status dt { color: var(--muted); font-size: 12px; }
+.maintenance-status dd { margin: 5px 0 0; color: var(--ink-strong); font-weight: 700; font-size: 15px; }
+.maintenance-badge { display: inline-flex; align-items: center; padding: 4px 9px; margin: 4px 5px 4px 0; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--teal-strong); background: var(--teal-soft); font-size: 12px; line-height: 1.5; }
+.maintenance-record { margin-bottom: 20px; border-left: 3px solid var(--teal); }
+.maintenance-record h2 { margin-bottom: 6px; font-size: 23px; }
+.maintenance-record .metadata-list { grid-template-columns: minmax(110px, auto) minmax(0, 1fr); }
+.maintenance-change { padding: 18px 0; border-top: 1px solid var(--line); }
+.maintenance-change p { margin: 6px 0 0; }
+.owner-login { max-width: 680px; border-top: 3px solid var(--teal); }
+.owner-login input { width: 100%; }
+.maintenance-editor { margin-top: 22px; }
+.maintenance-editor > summary { min-height: 44px; display: list-item; font-weight: 750; color: var(--teal-strong); cursor: pointer; }
+.maintenance-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+.maintenance-wide { grid-column: 1 / -1; }
+.maintenance-page input:not([type="checkbox"]), .maintenance-page textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--ink-strong); font: inherit; }
+.maintenance-page textarea { resize: vertical; line-height: 1.7; }
+.maintenance-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 14px; }
+.maintenance-check input { flex: 0 0 20px; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal); }
+.maintenance-watch { margin: 14px 0; }
+.maintenance-watch .section-head { align-items: flex-start; margin-bottom: 10px; }
+.maintenance-watch .section-head p { margin-top: 7px; }
+.maintenance-review-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 17px 0; border-top: 1px solid var(--line); }
+.maintenance-review-row > div { min-width: 0; }
+.maintenance-review-row button { flex: 0 0 auto; }
+.maintenance-review-row p { margin: 6px 0 0; }
+.maintenance-review-policy { border-top: 2px solid var(--line); margin-top: 28px; padding-top: 24px; }
+.maintenance-review-policy h4 { margin-bottom: 8px; }
+.maintenance-review form { margin-top: 24px; padding-top: 20px; border-top: 2px solid var(--teal); }
+.maintenance-review form .button-row { margin-top: 16px; }
+.maintenance-review .metadata-list dd { overflow-wrap: anywhere; }
+.form-error { padding: 12px; color: var(--danger); border-left: 3px solid var(--danger); background: var(--surface-soft); }
+#review-detail { scroll-margin-top: 96px; }
+#admin-feedback:not(:empty) { padding: 12px 16px; border-left: 3px solid var(--teal); background: var(--teal-soft); }
+@media (max-width: 900px) {
+  .maintenance-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .header-inner { gap: 16px; }
+  .main-nav a { padding-left: 12px; padding-right: 12px; }
+}
+@media (max-width: 620px) {
+  .maintenance-form { grid-template-columns: minmax(0, 1fr); }
+  .maintenance-review-row { flex-direction: column; gap: 12px; }
+  .maintenance-review-row button { width: 100%; }
+  .maintenance-page > .section-head { align-items: flex-start; flex-direction: column; }
+  .maintenance-page .panel-pad { padding: 18px; }
+  .maintenance-watch .section-head { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .maintenance-toolbar .button, .maintenance-form .button-row .button { flex: 1 1 auto; }
+  .maintenance-record .metadata-list { grid-template-columns: minmax(0, 1fr); }
+  #review-detail { scroll-margin-top: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }

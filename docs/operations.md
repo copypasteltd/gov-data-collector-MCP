@@ -5,79 +5,208 @@
 ## Run a dedicated instance
 
 Use Node ≥24.15.0, PostgreSQL ≥14, a dedicated database/role, and a project-owned official Harness
-profile. Keep application config, service keys, provider/search credentials, sessions, and research
-materials outside version-control staging. No personal home or desktop ASAR is a runtime dependency.
-The default listener is `127.0.0.1:8790`. This application supplies internal HTTP only; restrict it to
-a trusted network. Do not expose bearer traffic over an untrusted plain-HTTP connection.
-TLS/Cloudflare/external ingress are separate operator decisions, not an automatic deployment step.
+profile. Keep config, service keys, provider/search credentials, sessions and materials out of version
+control. Do not borrow a personal home or desktop ASAR. The default listener is loopback port 8790;
+the application supplies **internal HTTP only**. Do not transmit bearer traffic across an untrusted
+plain-HTTP connection. TLS/Cloudflare/external ingress remain separate operator decisions.
 
-A service manager must supply the process environment explicitly. Dotenv is not auto-loaded.
-Avoid putting secrets into command history, logs, issue reports, screenshots, or public examples.
-Keys are mapped to user IDs by digest; using a new key with the same user ID preserves that ownership.
-There is no username/password admin login, permission-management dashboard, or client compatibility promise.
+A service manager must supply the environment explicitly; dotenv is not auto-loaded. Avoid secrets
+in history, logs, screenshots and public examples. Keys map to user IDs by digest; rotating a key
+while preserving its user ID preserves ownership. The small owner-key maintenance console exists;
+there is **no new username/password account system, OAuth or organization/RBAC platform**.
 
-## Startup, storage, and execution ownership
+## Startup, storage and ownership
 
-[Startup](<../build/src/main.ts>) loads config, initializes migrations, acquires a runtime advisory lock,
-recovers tasks by observation, then listens. The dedicated lock connection consumes one pool slot;
-the default pool size is 8 (minimum 2). Other connections serve queries and transactions.
-Migrations have a separate transaction lock and version ledger. No SQLite/file-state fallback exists.
+[Startup](<../build/src/main.ts>) loads config, migrates schema, takes the PostgreSQL runtime advisory
+lock, recovers research by observation, starts the application maintenance worker, then listens.
+The lock connection uses one pool slot (default pool 8, minimum 2). Migrations have a separate
+transaction lock/version ledger; maintenance tables are part of schema migration 4.
 
-Application PostgreSQL holds tasks, idempotency, events, replies, runtime cursors, results, publications,
-and versioned geography/methods. Research files hold source materials/reports. Native sessions remain
-JSONL in the separate profile. Back up these layers coherently without confusing a file copy with
-a transactionally consistent PostgreSQL backup. Test restore with independent credentials/database.
-Do not publish backup archives or use synthetic test fixtures as official policy evidence.
+PostgreSQL is authoritative for research, replies, events, cursors, results/publications, geography,
+maintenance watches/sources/revisions, run reservations, UTC daily budgets, reviews, audit records
+and public-version snapshots. No SQLite/file-state fallback exists. Research files hold materials;
+native sessions remain JSONL in the separate profile. Back these layers up coherently; a file copy
+is not a transactionally consistent PG backup. Test restores with an independent database/credentials.
+Synthetic fixtures and backup archives are not official policy evidence and must not be published.
+
+## Enable an authorized bounded maintenance service
+
+Maintenance is an **in-process application worker**, not a persistent Harness goal, a schedule-tool
+job, or a separate platform. The project overlay still disables future native goal/schedule wakeups.
+The worker runs only while the application runs; downtime is not continuous observation. Configuration
+and a human-approved scope are required; a clean installation or release-data import never opts in.
+
+The following is the reusable safe configuration fragment, **not a production configuration**.
+Merge it into your own [local configuration](<../build/config/example.json>); do not copy deployment
+keys, private URLs, research IDs or a site's live settings into the public package.
+
+~~~json
+{
+  "maintenance": {
+    "enabled": false,
+    "owner_user_id": "owner",
+    "auto_research": false,
+    "poll_interval_ms": 60000,
+    "max_checks_per_cycle": 4,
+    "max_checks_per_day": 120,
+    "max_research_per_day": 2,
+    "max_pending_reviews": 10,
+    "max_discovered_per_watch": 30,
+    "research_max_runtime_seconds": 300,
+    "refresh_days": 7
+  }
+}
+~~~
+
+1. Configure an existing service key with `admin:true` and matching `owner_user_id`. Enabling maintenance
+   with no matching configured admin owner is rejected. Approve official sources, topics, access and
+   model/request budgets first; set `enabled:true` only after that decision, then restart normally.
+2. Open `#/admin` and enter that owner's API Key. This is a bearer credential, not a username/password.
+   It stays in page memory only and is cleared on refresh, logout or page exit; it is not written into
+   browser storage, cookies or URLs. Private requests are same-origin, omit cookies, refuse redirects,
+   and do not attach the Key to public reads or external source links. Use a trusted device/connection.
+3. Add/edit a theme with a full region, bounded objective, 1–12 official `gov.cn` HTTP(S) seeds, check
+   interval (1–168 hours), and public review period (1–90 days). Optional area binding needs the actual
+   dataset/area pair. New themes default off. Enable source maintenance separately from auto research.
+4. Keep global `auto_research:false` for source-only operation. Incremental model research needs both
+   global and theme-level permission. A configured deployment can enable bounded daily work; its live
+   limits are an operator choice, not the package default or a guarantee of daily completed output.
+5. Use **排队检查来源** to make a theme due, **停用维护** to pause it, or edit its switches. A requested check
+   still uses the persisted daily budget; it neither bypasses the cap nor directly starts another model
+   task. Global switches/budgets require config change and restart; per-theme edits do not require a
+   terminal. To stop the worker entirely set `enabled:false` and restart, or shut the service down normally.
+
+The day counters use **UTC dates** and persist across restarts. Claims consume check budget; run
+reservations consume research-admission budget. Failed attempts still count. The pending-review cap
+includes unresolved reserved/submitted/awaiting-review runs. The worker does not queue maintenance
+behind a queued or unsettled native task; it shares the original **single native execution slot**.
+Unknown/interrupted/cancel-pending native work can therefore hold back maintenance safely. Failed or
+empty output is recorded with a refresh cooldown, not spun into unbounded automatic retries. A same-theme
+new admission also waits at least min(interval_hours,24) hours after its last research; dirty source pages
+do not bypass that cooldown. Reported live UTC 240-check/2-admission day limits remained consumed after
+restart; these observed deployment limits are not the safe 120-check/auto=false package defaults.
+These admission limits are **not token quotas, fee caps or proof of confirmed native termination**.
+
+## Source checks, versions and honest status
+
+[The checker](<../build/src/maintenance/fetcher.ts>) issues bounded GETs with ETag/Last-Modified
+validators. It retains raw and normalized-content SHA-256 plus source revisions; 304 keeps the prior
+baseline, and 304 without a baseline is a gap. Text hashing reduces navigation/whitespace noise but
+is not a semantic or legal-change detector. PDFs are signature/byte-hash checks only; extracted text,
+Poppler and OCR are not performed by this worker. PDF-text gaps remain explicit.
+
+The maintenance service accepts standard-port, credential-free official `gov.cn` sources. Every
+redirect is revalidated and DNS resolved; all returned addresses must be allowed public unicast and
+the selected address is pinned to the request. Private/loopback/special hosts, unsafe URLs, excessive
+redirects, body/time/type/encoding limits and TLS failures are refused. HTML is parsed inertly, not
+executed. Challenge pages are recorded, not bypassed. Discovery is bounded, not a site-wide crawl.
+Failures back off and retain safe error codes; no credentials, login,申报 or external writes are used.
+
+`#/maintenance` is public **read-only** state, watch list and changes. Reading it creates no check or research.
+The owner console includes source failure metadata and source URLs so failed checks can be reconciled.
+Last-cycle time is not every-source success; aggregate latest-check time is not full-scope coverage.
+Initial/pending/missing timestamps are normal until a due source is actually inspected; inspect the
+runtime switches, budgets and recorded errors before concluding there is a fault. No changes listed
+is not proof that no policy changed. Public metadata excludes private research objectives/events.
+
+Public search/detail carries nullable maintenance metadata for managed copies: version, review time,
+last source check/change, `freshness` and `validity`. The states are `current_review`, `review_due`,
+`source_changed` and `sources_unavailable`. Unmanaged copies need not have a maintenance status.
+**Freshness ≠ legal validity**: current_review remains `unassessed`; other states request review, not a
+repeal determination. An inaccessible source is not absence of policy; a changed page is not repeal.
+
+## Format validation and confirmed result recovery
+
+Every task stages a pure result-format validator before native launch. After writing the result, the
+native prompt instructs a run of the following when a Bash tool is available:
+
+~~~bash
+node validate-result.mjs
+~~~
+
+It validates the current task result schema, dates and windows locally; it does not fetch sources,
+write the database or certify policy truth. A reported actual launch verified the staged validator.
+Format correction must not fabricate dates, remove real quotations or rewrite evidence to get a pass.
+If execution cannot run it, preserve that gap; final application validation remains authoritative.
+
+For a native-completed result rejected as result_format_error, only the owning admin may explicitly
+call the [recover-result API](<api.md>) with confirm_recover:true. Persisted real completed-turn and
+subsequent wait evidence are required; the existing raw result is revalidated and original material is
+retained. Recovery never retries the prompt, starts a replacement research, or bypasses ordinary review.
+An invalid date/window result remains failed while invalid; recovered is not automatically published.
+Unknown/interrupted work is not eligible merely because a file exists.
+
+## Review, explicit publication and privacy
+
+Usable completed maintenance results enter **待审核结果** at `#/admin`. Running tasks, needs_input,
+interrupted or uncertain runs are not public findings. Empty completed runs do not create policies.
+The console can display owner research state; answering a native question still follows the existing
+MCP reply contract. Review does not require running terminal commands each time.
+
+Open **核对结果与来源** and inspect the stored result against official originals: all package/item
+quotes, document links, dates, conditions, exceptions, windows, scope, partial flags and gaps. This is
+not an automatic live re-fetch during approval. Review summaries, quotes and all text for private
+objectives, personal/identity data or secrets. Private console HTML is **not** a published public copy.
+The review detail may offer bounded exact-title or source-URL duplicate candidates, not automatic fuzzy
+merge. Check distinct versions/regional contexts manually. Explicit geography context does not mark
+children as researched or spread one review across the whole administrative hierarchy.
+
+For approval, explicitly check privacy, gaps, later source changes and public release; fill a review
+note and choose **确认审核并公开**. The UI never preselects the confirmations. The API requires
+`confirm_public:true`, `privacy_checked:true` and a boolean `acknowledge_gaps`; actual result/source
+gaps require true. A changed source generation separately requires `acknowledge_source_change:true`.
+The server rechecks ownership, completed state and result digest inside the transaction. Approving
+stale evidence is a recorded human decision, not a statement that current legal effect was verified.
+**驳回（不公开）** records the decision without publishing. Network uncertainty means refresh/reconcile
+before retrying, not assume the decision failed or resend blindly.
+
+Approved replacement versions update the managed current public copy atomically and preserve
+immutable public-only history; old publication IDs need not remain active catalogue items. History
+is publicly available only while that watch has a current real public copy; withdrawal removes that
+public history exposure, not the retained audit/version records. Check the [routes](<api.md>) for
+actual payloads. The ordinary publication route rejects maintenance-run publication to prevent
+bypassing review. Ordinary MCP-client private tasks remain private and **never auto-publish**; their
+owner can still explicitly publish/withdraw via the original route after reviewing privacy.
 
 ## Observe without accidentally creating work
 
-- `GET /api/health`: accepting state, worker error, storage, and native runtime metadata.
-- `GET /api/service`: transport, tool names, and native configured/handshake state.
-- `research_list`: find the owner's existing task across chats.
-- `research_get`: inspect status; request events after the last sequence; read a saved result separately.
-- A client disconnect ends only that response, never the durable task.
-- One logical start/reply uses one unique idempotency key. Retry the same payload with that key.
-- Never repeat start to poll, invent a replacement task for an uncertain response, or replay old prompts.
+- `GET /api/health`: research acceptance/error/runtime state plus maintenance runtime.
+- `GET /api/service`: transport, seven tool names and native configured/handshake state.
+- `GET /api/maintenance/public` and `/changes`: recorded public state, not a complete policy census.
+- Owner `GET /api/admin/maintenance`: actual switches, budgets/counters, themes, runs and failures.
+- `research_list` and `research_get`: find existing private work and poll status/events/result separately.
+- A disconnect ends only that response. One logical start/reply uses one unique idempotency key;
+  retry only the same payload with that key. Do not repeat start to poll or invent replacement work.
 
-## Cancellation and uncertainty
+## Cancellation, shutdown and lock loss
 
-The scheduler admits one active research interval. A queued task not yet submitted can be cancelled.
-After native submission, the protocol has **no proven per-session hard cancel**: the task can remain
-`cancel_pending`. Duration expiry requests cancellation, not guaranteed termination. `max_turns` is
-research metadata, not native hard enforcement. No hard cost cap is implemented.
+Queued work not yet submitted can be cancelled. After native submission there is **no proven
+per-session hard cancel**, hard turn limit or hard fee cap. Duration expiry requests cancellation;
+submitted work may remain `cancel_pending`. Stopping/pause of maintenance affects future checks/
+admissions, not confirmed cancellation of existing research. Preserve useful partial results and gaps.
 
-An uncertain create/submit/observe outcome becomes interrupted/unknown, retaining the execution slot
-to prevent double execution. Recovery resumes observation of the mapped native session; it does not
-resend the research objective or recreate pending question requests. A live question may be answered
-while cancellation remains pending; that does not erase cancellation intent. Natural completion is
-reported as completion, not forged cancellation. Preserve useful partial results and their gaps.
+Uncertain create/submit/observe outcomes retain the execution slot to prevent double execution.
+Recovery observes the mapped native session; it does not replay the objective or old process-local
+question requests. A live reply does not erase cancellation intent; natural completion is not forged
+cancellation. No unresolved runtime is bypassed with fake results or automatic resubmission.
 
-## Graceful shutdown and lock loss
+SIGINT/SIGTERM stops acceptance, drains admitted HTTP handlers, stops/settles the maintenance cycle,
+settles research, sends native shutdown/EOF and confirms child close before releasing the PG lock.
+If native close remains unknown, HTTP stops but the process retains any still-held runtime lock and
+reports failure. Do not start a second instance blindly. Lock loss stops acceptance/scheduling but
+cannot prove already-issued native work stopped or had no effects. Investigate actual session state.
 
-SIGINT/SIGTERM stops accepting work, drains admitted HTTP handlers, settles research operations,
-sends native shutdown/EOF, and waits for actual child close before releasing the PG lock/pool.
-If native close is unconfirmed, HTTP stops but the process retains any still-held runtime lock and
-reports failure; do not start a second instance blindly. A later orderly shutdown can confirm closure.
-No per-task hard kill is promised. PostgreSQL lock loss stops acceptance/scheduling but does not prove
-that already-issued native work stopped or had no effects. Investigate the actual process/session state.
-The project overlay disables future goal/schedule wakeups for this independent instance, not unrelated homes.
+## Registry imports and safe diagnostics
 
-## Explicit public copies and privacy review
+Stop and settle the service before [topology/method import](<data-coverage.md>); importers take the same
+runtime lock. Publish immutable dataset/content versions; never reuse an ID for changed bytes. Check
+real API counts afterward; clean release import still has zero policy items. Maintenance watch import
+and live checking are separate from these offline data imports.
 
-Research stays private by default. The owner publishes using the [HTTP publication route](<api.md>)
-with `confirm_public:true`, and withdraws with DELETE. There is no automatic publication on completion.
-Public copies omit private objectives and session events, but result summaries, quoted evidence,
-conditions, exceptions, and gaps may still contain sensitive data. Review them before confirmation.
-Withdrawal removes the public copy, not the owner's private research. Partial/review notices remain public.
+For failures report bounded error code, status/stage, switches/budgets and redacted timing; omit
+connection strings, bearer keys, private objectives, personal paths, sessions and raw secrets.
+The [diagram artifacts](<diagrams/README.md>) remain pinned to the earlier source baseline and have
+not yet been regenerated for maintenance; manual Mermaid summaries are not a complete implementation map.
 
-## Registry maintenance and safe diagnostics
-
-Stop the service before [topology/method import](<data-coverage.md>); importers take the same runtime lock.
-Publish new immutable dataset/content versions when evidence changes; do not reuse an ID for new bytes.
-Check real API counts afterward. Clean release import has zero policy items despite historical method prose.
-When reporting failures include bounded error codes, status/stage, runtime state, and redacted timing;
-exclude connection strings, bearer keys, private objectives, personal paths, session contents, and raw secrets.
-Never bypass an unresolved runtime with fake results or automatic resubmission.
-
-中文简注：运维核心是 PG 权威存储、专用锁和原生状态真实确认。cancel_pending 不等于已停，
-shutdown 未确认不能盲目开第二实例；发布前另做隐私审阅。内部 HTTP、外部入口和费用限制分开处理。
+中文简注：先授权范围再启用worker；默认关闭，UTC日预算在PG留存。运营Key仅在页面内存，来源/主题、
+复核/公开可在控制台完成，不新增密码账户。来源新鲜度不是法定效力，待审不等于已公开，数量预算不等于硬费用帽。

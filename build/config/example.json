@@ -4,7 +4,9 @@
     "port": 8790,
     "public_base_url": null,
     "anonymous_public_read": true,
-    "poll_interval_ms": 2500
+    "poll_interval_ms": 2500,
+    "max_pending_per_user": 10,
+    "max_research_per_day": 20
   },
   "database": {
     "connection_env": "POLICY_DATABASE_URL",
@@ -48,5 +50,18 @@
       "userQuestions": true,
       "approvalRequests": false
     }
+  },
+  "maintenance": {
+    "enabled": false,
+    "owner_user_id": "owner",
+    "auto_research": false,
+    "poll_interval_ms": 60000,
+    "max_checks_per_cycle": 4,
+    "max_checks_per_day": 120,
+    "max_research_per_day": 2,
+    "max_pending_reviews": 10,
+    "max_discovered_per_watch": 30,
+    "research_max_runtime_seconds": 300,
+    "refresh_days": 7
   }
 }

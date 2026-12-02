@@ -6,6 +6,32 @@
 >
 > Prepared with **/ai-software-gantt-roadmap**: dated phases, dependencies, point milestones, critical path, acceptance evidence, risks and calendar export. The implemented baseline is one completed observation milestone on 2026-12-02; no historical development durations are invented.
 
+## Current implementation update — 2026-12-02
+
+This supersedes obsolete mechanism-status wording below, **not the historical planning dates**.
+Implemented this round: same-process bounded official-source checks; ETag/Last-Modified and hash/revision
+tracking; gov.cn/DNS/redirect safety; PostgreSQL UTC daily admission budgets and durable runs/reviews;
+shared single native slot; explicit owner privacy/gap/source-change approval; managed public versions/
+history; public `#/maintenance` and memory-only owner-Key `#/admin`. Seven MCP tools stay unchanged.
+Public search/detail carries freshness, **not legal-validity certification**. See [operations](<operations.md>),
+[API](<api.md>) and [test evidence](<testing.md>).
+
+Mechanisms are implemented; full-scope source checks, county/town policy coverage and current legal
+completeness are **not implied complete**. The integration owner reports actual bounded desktop/mobile
+console checks passed, including Key/no-storage behavior, edit/save/pause, new theme disabled and logout.
+The first Nansha incremental result had 67/67 quotations matched to sources and became managed version 1
+only after four explicit owner confirmations; it remains partial with legal effect unknown. The later
+invalid date/window study remains failed, not a new public finding. Per-task format validation and
+owner-confirmed recovery require real completed/wait evidence and never retry the research prompt.
+The reported deployment imported 104 maintenance-scope records and selected two auto-research themes;
+its UTC 240-check/2-admission usage persisted after restart, with same-theme cooldown. Package defaults
+remain disabled/auto=false with 120 checks/day. New non-admin MCP-client end-to-end verification is not
+yet claimed. This is internal HTTP, not a verified public-internet/TLS/Cloudflare launch.
+Existing Gantt/calendar dates stay historical
+estimates; no future gate is arbitrarily marked done or rescheduled. Other diagrams remain pinned to
+the earlier source baseline; new maintenance diagrams are not yet synchronized. Manual Mermaid is
+an overview, not a complete map.
+
 ## 1. Evidence before promises
 
 The baseline below comes from the public documentation, frozen method content and source contracts, read without connecting to a deployment. These are **recorded/reported results, not tests rerun by this roadmap author**. Current local release verification and prior deployment checks are separate evidence levels. The public package omits production research/publication results and deployment-specific artifacts.
@@ -17,7 +43,7 @@ The baseline below comes from the public documentation, frozen method content an
 | Administrative register | 21 cities / 122 county-level units; complete **2024 historical** register of 1,613 township-level units; **2026 observed** register of 1,608, explicitly partial | The 2025 official annual aggregate is 1,609, not a current complete name list. As-of dates differ: do not invent a missing town or backdate a 2026 change. See [register method](<data-provenance.md>) and [dataset report](<../build/data/guangdong/public-release/manifest.json>). |
 | Sources | 2,423 registered rows **per integrated dataset**; 110 rows recorded as HTTP-checked; 139 unmatched ownership rows; 2 county + 20 township nodes without a unique source binding | Registration is not reachability, publisher identity, a policy corpus or research coverage. Intermediate discovery inventories have different denominators and must not be added to final totals. See [integrated topology](<data-coverage.md>) and [source method](<data-provenance.md>). |
 | Policy research and clean import | The method text records two **historical** Guangzhou-context copies of the **same national benefit**, both partial. Those results are **not distributed**. A fresh public-data import has **0 public policies / policy mappings** and no private business results. | Historical copies are not two unique local policies or seeded sample results. National applicability must not mark descendants as researched. See [coverage boundaries](<data-coverage.md>), [public-release manifest](<../build/data/guangdong/public-release/manifest.json>) and [policy/evidence contract](<../build/src/domain/types.ts>). |
-| Regression evidence | Current local release verification reports **71 passes: 70 unit checks + 1 pure PG-fixture check** (not a database execution). Prior deployment evidence separately records **15 PG cases**, **12 geography checks (11 DB-backed + 1 pure)** and **7 real system-content checks**. | The three guarded DB suites skip without explicit test database variables; skips are **not DB passes**. This roadmap author did not rerun remote DB tests. PDF native registration and new coverage-page visual acceptance have separate resource/evidence requirements. See [testing evidence and limits](<testing.md>). |
+| Regression evidence | Final reported DB-free run has **97 passes**; **9 isolated maintenance PG cases**, including ETag rollback, passed separately. Prior deployment evidence separately records **15 PG cases**, **12 geography checks (11 DB-backed + 1 pure)** and **7 real system-content checks**. | The four guarded DB suites skip without explicit test database variables; skips are **not DB passes**. This roadmap author did not rerun remote DB tests. PDF native registration and new coverage-page visual acceptance have separate resource/evidence requirements. See [testing evidence and limits](<testing.md>). |
 
 The backlog is grounded in the [frozen method and remaining-issue ledger](<../build/data/guangdong/system-content/gd-methods-20261202-v1.json>): **9 principles, 7 workflow steps, 6 workstreams, 5 recorded changes and 35 issues**. Use [public coverage boundaries](<data-coverage.md>), [provenance and source rights](<data-provenance.md>), [operational consistency](<operations.md>) and [geography contracts](<../build/src/domain/geography-types.ts>) together. Legal parentage, service-management parentage, source ownership and policy applicability remain separate; archived source content is untrusted evidence, not instructions.
 
@@ -26,7 +52,7 @@ The backlog is grounded in the [frozen method and remaining-issue ledger](<../bu
 - **Dates and capacity.** Bars are calendar-day windows, not person-day estimates. No weekends or public holidays are excluded. Year-end availability is an explicit risk. Assume an engineering/source-operations stream and a domain-research/review stream, with a named human approver. Parallel work is conditional on capacity; otherwise replan rather than compress review.
 - **Four-to-six-week expectation.** Four weeks is only a possible narrower pilot checkpoint. The displayed six weeks allow two small batches, evidence review, interface checks and buffer; there is no four-week delivery guarantee.
 - **Approval before effects.** G1 approves counties, topics, as-of date, request/model budgets, people, allowed official sources, isolated test resources and the later browser window. This plan itself authorizes no collection, research submission, database migration, deployment or publication.
-- **Single native execution slot.** Preserve the application constraint. Parallel lanes mean evidence analysis, HTTP/source work and UI work—not concurrent native model research jobs. Do not queue thousands of county/town tasks or create a scheduler.
+- **Single native execution slot.** Preserve the application constraint. Parallel lanes mean evidence analysis, HTTP/source work and UI work—not concurrent native model research jobs. Do not queue thousands of county/town tasks or create native goal/schedule jobs. The explicitly authorized bounded application worker is implemented; this dated pilot does not expand its scope.
 - **Proposed pilot ceiling, subject to G1 and b0.** At most **3 named county-level units × 2 named topics**; batches A and B together at most **12 new source documents and 6 new research submissions**. A/B are disjoint slices of one manifest, not a doubling of the ceiling. These are workload caps, not promised output counts or evidence of universal coverage. Fix an as-of date and retain zero-result and unreachable-source cases. A direct-city-to-township case may replace one county slice only by explicit approval.
 - **Budgets are decisions, not invented controls.** Approve HTTP concurrency, per-host rate, retry/body-size limits, observation time and model spend allowance before running. Check usage between submissions and pause new work at the allowance. These operational rules **cannot guarantee termination or a hard bill cap for an already-running native task**.
 - **Publication and safety.** Results remain private until the owner explicitly publishes an accepted copy. Exports exclude private targets, identity data and credentials. Isolated test databases need separate authorization; this schedule is not permission to use production. Local Docker/WSL is not required or permitted by this plan.
@@ -155,8 +181,8 @@ These items are **not on the dated critical path and not in the calendar**.
 | Item | Why no delivery date is promised | Entry / acceptance gate |
 | --- | --- | --- |
 | Native per-task **hard cancellation**, hard turn/token limit and **hard fee cap** | The recorded upstream protocol does not provide these guarantees. Application timers and cancel requests cannot create them. | Wait for upstream capability plus explicit budget/upgrade approval. Prove task-specific confirmed stopping and billing semantics in isolated contract tests before changing guarantees. Until then preserve cancel_pending/interrupted and soft operational stop rules. See [integration limits](<operations.md>) and [runtime limits](<../README.md>). |
-| Full admin console, organization/RBAC, approval inbox or operations platform | The current contract deliberately keeps a small owner-key/publication boundary; u2 is discovery and negative testing only. | Human product/security review, threat model, migration/access plan and a separate implementation estimate; no silent scope expansion. |
-| All Guangdong counties/towns, other provinces, Hong Kong, all topics/years, OCR, continuous monitoring or external ingress | Sample throughput/source access is not a census; Hong Kong is separate, scanned attachments/OCR require separate validation. | Independently approve scope, resources, lawful access and quality evidence. No nationwide-exhaustiveness or real-time guarantee; no new scheduled jobs. |
+| Full organization/RBAC or broad operations platform beyond the owner-key maintenance/review console | A small owner-key theme/review console is now implemented; full organization/roles remain out of scope. Original u2 is historical discovery/negative-test planning. | Human product/security review, threat model, migration/access plan and a separate implementation estimate; no silent scope expansion. |
+| All Guangdong counties/towns, other provinces, Hong Kong, all topics/years, OCR, full-scope/real-time monitoring or external ingress | Sample throughput/source access is not a census; Hong Kong is separate, scanned attachments/OCR require separate validation. | Independently approve scope, resources, lawful access and quality evidence. No nationwide-exhaustiveness or real-time guarantee. Authorized bounded application maintenance is implemented, not native goal/schedule jobs. |
 
 ## 7. Artifacts, calendar semantics and verification limits
 

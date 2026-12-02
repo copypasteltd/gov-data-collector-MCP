@@ -335,13 +335,18 @@ export class Repository {
     finally { this.acquiringLock = null; }
   }
 
-  async createResearch(userId: string, input: ResearchInput, idempotencyKey: string, workdirFactory: (id: string) => string): Promise<{ record: ResearchRecord; reused: boolean }> {
+  async createResearch(userId: string, input: ResearchInput, idempotencyKey: string, workdirFactory: (id: string) => string, admission?: {max_pending_per_user:number;max_research_per_day:number}): Promise<{ record: ResearchRecord; reused: boolean }> {
     // Capture before a factory can mutate input. Conflict resolution compares canonical input hashes.
     const encodedInput = json(canonicalize(input));
     const hash = digest(encodedInput);
     return this.transaction(async client => {
+      if (admission) await client.query('SELECT pg_advisory_xact_lock(hashtext($1)::int,$2::int)',[userId,514]);
       const previous = await this.one('SELECT * FROM research WHERE user_id = $1 AND idempotency_key = $2', [userId, idempotencyKey], client);
       if (previous) return this.reusedResearch(previous, hash);
+      if (admission) {
+        const limits = await this.one("SELECT count(*) FILTER (WHERE status IN ('queued','starting','running','needs_input','cancel_pending','interrupted')) pending,count(*) FILTER (WHERE created_at >= date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') today FROM research WHERE user_id=$1",[userId],client);
+        if (Number(limits?.pending??0)>=admission.max_pending_per_user || Number(limits?.today??0)>=admission.max_research_per_day) throw new AppError('runtime_unavailable','研究受理数量已达到当前用户待处理或UTC日上限；同幂等键仍可取回，稍后再试。',429);
+      }
       const researchId = 'research-' + randomUUID();
       const workdir = workdirFactory(researchId);
       if (typeof workdir !== 'string' || !workdir) throw new AppError('invalid_state', 'workdirFactory未返回有效目录。');
@@ -376,6 +381,11 @@ export class Repository {
     const row = await this.one('SELECT * FROM research WHERE research_id = $1 AND user_id = $2', [id, userId]);
     if (!row) throw new AppError('not_found', '研究不存在。');
     return this.researchValue(row);
+  }
+
+  async getResearchByKey(userId:string,idempotencyKey:string):Promise<ResearchRecord|null> {
+    const row=await this.one('SELECT * FROM research WHERE user_id=$1 AND idempotency_key=$2',[userId,idempotencyKey]);
+    return row?this.researchValue(row):null;
   }
 
   async getInternal(id: string): Promise<ResearchRecord | null> {
@@ -545,7 +555,11 @@ export class Repository {
   }
 
   async publishResearch(userId: string, id: string, title?: string): Promise<Publication> {
-    return this.transaction(async client => {
+    return this.transaction(client => this.publishResearchInTransaction(client, userId, id, title));
+  }
+
+  /** Called only within an already lock-gated write transaction, including managed review approval. */
+  public async publishResearchInTransaction(client: PoolClient, userId: string, id: string, title?: string): Promise<Publication> {
       const row = await this.one('SELECT * FROM research WHERE research_id = $1 AND user_id = $2 FOR UPDATE', [id, userId], client);
       if (!row) throw new AppError('not_found', '研究不存在。');
       const result = parsedNullable<ResearchResult>(row.result_json, 'result_json');
@@ -569,7 +583,6 @@ export class Repository {
       );
       if (!publication) throw new AppError('invalid_state', '发布后无法读取公共副本。');
       return this.publicationValue(publication);
-    });
   }
 
   async unpublishResearch(userId: string, id: string): Promise<boolean> {

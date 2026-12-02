@@ -9,8 +9,9 @@ import type { PolicyService } from './domain/policy-service.js';
 import type { ResearchService } from './domain/research-service.js';
 import type { AreaService } from './domain/area-service.js';
 import type { Repository } from './storage/repository.js';
+import type { MaintenanceService } from './maintenance/service.js';
 import { handleMcp, toolDefinitions } from './mcp.js';
-export interface ApplicationServices { config: AppConfig; repository: Repository; research: ResearchService; policies: PolicyService; areas?: AreaService }
+export interface ApplicationServices { config: AppConfig; repository: Repository; research: ResearchService; policies: PolicyService; areas?: AreaService; maintenance?: MaintenanceService }
 function json(res: ServerResponse, status: number, value: unknown): void {
   if (res.destroyed || res.writableEnded) return;
   if (res.headersSent) { res.destroy(); return; }
@@ -70,14 +71,19 @@ function pathId(value: string, name: string): string {
   return id(decoded, name);
 }
 function externalBase(config: AppConfig): string { const base = config.publicBaseUrl ?? ('http://' + (config.host.includes(':') ? '[' + config.host + ']' : config.host) + ':' + config.port); return base.endsWith('/') ? base.slice(0, -1) : base; }
+function urlOrigin(req:IncomingMessage,config:AppConfig):string {
+  if (config.publicBaseUrl) return new URL(config.publicBaseUrl).origin;
+  return 'http://'+(req.headers.host??(config.host+':'+config.port));
+}
 const assets: Record<string, string> = { '/': 'index.html', '/index.html': 'index.html', '/styles.css': 'styles.css', '/app.js': 'app.js', '/favicon.svg': 'favicon.svg' };
 const contentTypes: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 export type ApplicationServer = Server & { beginShutdown(): void; waitForHandlers(): Promise<void> };
 export function createHttpServer(services: ApplicationServices): ApplicationServer {
-  const { config, research, policies, repository, areas } = services;
+  const { config, research, policies, repository, areas, maintenance } = services;
   let closing = false;
   let activeHandlers = 0;
   const waiters: (() => void)[] = [];
+  const traffic = new Map<string,{window:number;reads:number;writes:number}>();
   const server = createServer((req, res) => {
     // A client reset is local to this response, never a request to cancel durable research.
     req.on('error', () => undefined);
@@ -91,6 +97,13 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
       res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
       const url = new URL(req.url ?? '/', 'http://application.local');
       const path = url.pathname;
+      if (path.startsWith('/api/') || path==='/mcp') {
+        const now=Date.now(), ip=req.socket.remoteAddress??'unknown'; let bucket=traffic.get(ip);
+        if (!bucket || now-bucket.window>=60000) { bucket={window:now,reads:0,writes:0};traffic.set(ip,bucket); }
+        const write=!['GET','HEAD'].includes(req.method??''); if (write) bucket.writes++; else bucket.reads++;
+        if (traffic.size>10000) for(const [key,value] of traffic) if(now-value.window>=60000)traffic.delete(key);
+        if(bucket.reads>300||bucket.writes>120||activeHandlers>80){res.setHeader('Retry-After','60');throw new AppError('runtime_unavailable','请求过于频繁，请稍后重试。',429);}
+      }
       if (path === '/mcp') {
         method(req, res, ['GET', 'POST', 'DELETE']);
         const principal = principalFromRequest(req, config);
@@ -103,7 +116,7 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         method(req, res, ['GET']);
         json(res, 200, success({ name: '策源 · Policy Harness', version: '0.1.0', mcp_path: '/mcp', mcp_url: externalBase(config) + '/mcp', transport: 'streamable-http', runtime: research.runtimeInfo(), tools: toolDefinitions, origin: 'real', notes: ['当前服务已启动；运行时state区分未启动与原生SDK握手完成。真实研究结果仍需逐条核对原文与缺口。', '研究由独立DeepSeek Harness原生会话执行，不自建Agent。', '无公开内容时显示空库，不自动注入演示政策。', '应用提供内部HTTP，CF外部接入由运营者自行安排。'] })); return;
       }
-      if (path === '/api/health') { method(req, res, ['GET']); json(res, 200, success(research.health())); return; }
+      if (path === '/api/health') { method(req, res, ['GET']); json(res, 200, success({...research.health(),maintenance:maintenance?.runtime()??null})); return; }
       if (path === '/api/areas/summary' || path === '/api/areas' || path.startsWith('/api/areas/')) {
         method(req, res, ['GET']);
         const principal = principalFromRequest(req, config); if (!config.anonymousPublicRead) requirePrincipal(principal);
@@ -118,6 +131,59 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         const match = new RegExp('^/api/areas/([^/]+)$').exec(path);
         if (!match) throw new AppError('not_found', '行政区划路径不存在。', 404);
         json(res, 200, success(await areas.detail(pathId(match[1]!, 'area_id'), dataset))); return;
+      }
+      if (path === '/api/maintenance/public' || path === '/api/maintenance/changes') {
+        method(req,res,['GET']); if (!config.anonymousPublicRead) requirePrincipal(principalFromRequest(req,config));
+        if (!maintenance) throw new AppError('not_ready','持续维护尚未配置。',503);
+        json(res,200,success(path.endsWith('/changes') ? {items:await maintenance.store.listChanges(queryInt(url.searchParams.get('limit'),'limit',30,1,100))} : await maintenance.status()));return;
+      }
+      const historyPath = new RegExp('^/api/publications/([^/]+)/history$').exec(path);
+      if (historyPath) {
+        method(req,res,['GET']); if (!config.anonymousPublicRead) requirePrincipal(principalFromRequest(req,config));
+        if (!maintenance) throw new AppError('not_ready','版本记录不可用。',503);
+        json(res,200,success({items:await maintenance.store.publicationHistory(pathId(historyPath[1]!,'public_id'))}));return;
+      }
+      if (path.startsWith('/api/admin/maintenance')) {
+        if (!maintenance) throw new AppError('not_ready','持续维护尚未配置。',503);
+        const principal=maintenance.requireAdmin(principalFromRequest(req,config));
+        if (!['GET','HEAD'].includes(req.method??'')) {
+          const origin=req.headers.origin; if (origin && origin!==urlOrigin(req,config)) throw new AppError('not_found','管理写操作不接受跨来源请求。',403);
+        }
+        if (path==='/api/admin/maintenance') {method(req,res,['GET']);json(res,200,success(await maintenance.adminStatus(principal)));return;}
+        if (path==='/api/admin/maintenance/watches') {
+          method(req,res,['GET','POST']);json(res,200,success(req.method==='GET'?{items:await maintenance.store.listWatches()}:await maintenance.saveWatch(principal,await body(req))));return;
+        }
+        const watchPath=new RegExp('^/api/admin/maintenance/watches/([^/]+)(/check)?$').exec(path);
+        if (watchPath) {
+          const watchId=pathId(watchPath[1]!,'watch_id');
+          if (watchPath[2]) {method(req,res,['POST']);await body(req);json(res,200,success(await maintenance.requestCheck(principal,watchId)));return;}
+          method(req,res,['PUT']);json(res,200,success(await maintenance.saveWatch(principal,await body(req),watchId)));return;
+        }
+        const recoverPath=new RegExp('^/api/admin/maintenance/runs/([^/]+)/recover-result$').exec(path);
+        if(recoverPath){
+          method(req,res,['POST']);const input=object(await body(req));fields(input,['confirm_recover']);if(input.confirm_recover!==true)throw new AppError('invalid_input','重收录需明确confirm_recover=true；不会再次运行模型。');
+          const run=await repository.readGeography(async client=>(await client.query('SELECT run_id,research_id FROM maintenance_runs WHERE run_id=$1 AND owner_user_id=$2',[pathId(recoverPath[1]!,'run_id'),principal.user_id])).rows[0]);
+          if(!run?.research_id)throw new AppError('not_found','维护研究不存在。',404);
+          await research.recoverCompletedResult(principal,run.research_id);const record=await repository.getResearch(principal.user_id,run.research_id);
+          json(res,200,success(await maintenance.store.completeRun(run.run_id,record)));return;
+        }
+        if (path==='/api/admin/maintenance/reviews') {
+          method(req,res,['GET']); const state=url.searchParams.get('status')??'pending';
+          if (!['pending','approved','rejected'].includes(state)) throw new AppError('invalid_input','审核状态不正确。');
+          json(res,200,success({items:await maintenance.store.listReviews(state,queryInt(url.searchParams.get('limit'),'limit',50,1,100))}));return;
+        }
+        const reviewPath=new RegExp('^/api/admin/maintenance/reviews/([^/]+)(/(approve|reject))?$').exec(path);
+        if (reviewPath) {
+          const reviewId=pathId(reviewPath[1]!,'review_id');
+          if (!reviewPath[3]) {method(req,res,['GET']);json(res,200,success(await maintenance.store.getReview(reviewId)));return;}
+          method(req,res,['POST']);const input=object(await body(req));
+          if (reviewPath[3]==='reject') {fields(input,['note']);json(res,200,success(await maintenance.store.rejectReview(reviewId,string(input.note,'note',2000,true),principal)));return;}
+          fields(input,['confirm_public','privacy_checked','acknowledge_gaps','acknowledge_source_change','note']);
+          if (input.confirm_public!==true || input.privacy_checked!==true || typeof input.acknowledge_gaps!=='boolean' || (input.acknowledge_source_change!==undefined&&typeof input.acknowledge_source_change!=='boolean')) throw new AppError('invalid_input','发布必须明确确认公开、隐私检查和缺口；来源变化确认必须为boolean。');
+          const approved=await maintenance.store.approveReview(reviewId,{confirm_public:true,privacy_checked:true,acknowledge_gaps:input.acknowledge_gaps,acknowledge_source_change:input.acknowledge_source_change===true,note:string(input.note,'note',2000,true)},principal);
+          json(res,200,success({public_id:approved.publication.public_id,version:approved.version,partial:approved.publication.partial,policy_count:approved.publication.policies.length}));return;
+        }
+        throw new AppError('not_found','管理路径不存在。',404);
       }
       if (path === '/api/catalog') {
         method(req, res, ['GET']); const p = principalFromRequest(req, config); if (!config.anonymousPublicRead) requirePrincipal(p);
@@ -135,6 +201,10 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
       if (publication) {
         method(req, res, ['POST', 'DELETE']); const principal = requirePrincipal(principalFromRequest(req, config));
         const researchId = pathId(publication[1]!, 'research_id');
+        if (req.method==='POST' && maintenance) {
+          const managed=await repository.readGeography(client=>client.query('SELECT 1 FROM maintenance_runs WHERE research_id=$1 LIMIT 1',[researchId]));
+          if (managed.rows.length) throw new AppError('invalid_state','持续维护成果须从审核待办确认后发布，不能绕过版本审核。',409);
+        }
         if (req.method === 'DELETE') { json(res, 200, success(await policies.unpublish(principal, researchId))); return; }
         const input = object(await body(req)); fields(input, ['confirm_public', 'title']);
         if (input.confirm_public !== true) throw new AppError('invalid_input', '公开研究须明确confirm_public=true。');

@@ -143,7 +143,8 @@ function policy(value: unknown, topEvidence: Map<string, Evidence>): Policy {
     if (order !== null && order > 0) throw new AppError('invalid_input', 'window.start不能晚于window.end；仅比较相同精度日期或明确带区时间。');
     if (order === null) addGap(gaps, '窗口起止时间精度不同或时区口径不明，无法直接判定先后；未补造日期或时区，需回原文确认。');
   }
-  return { policy_id: id(v.policy_id, 'policy_id'), title: string(v.title, 'title', 1000, true), region: string(v.region, 'region', 200) || null, topics: [...new Set(textList(v.topics, 'topics', 30, 200))], summary: string(v.summary, 'summary', 20000, true), conditions: textList(v.conditions, 'conditions'), exceptions: textList(v.exceptions, 'exceptions'), window: { status: status as PolicyWindow['status'], start, end, note: string(w.note, 'window.note', 4000) || null }, next_step: string(v.next_step, 'next_step', 8000) || null, documents, evidence: citations, gaps, as_of: dateValue(v.as_of, 'as_of'), checked_at: dateValue(v.checked_at, 'checked_at') };
+  const nextStepValue = Array.isArray(v.next_step) ? textList(v.next_step, 'next_step', 30, 8000).join('\n') : v.next_step;
+  return { policy_id: id(v.policy_id, 'policy_id'), title: string(v.title, 'title', 1000, true), region: string(v.region, 'region', 200) || null, topics: [...new Set(textList(v.topics, 'topics', 30, 200))], summary: string(v.summary, 'summary', 20000, true), conditions: textList(v.conditions, 'conditions'), exceptions: textList(v.exceptions, 'exceptions'), window: { status: status as PolicyWindow['status'], start, end, note: string(w.note, 'window.note', 4000) || null }, next_step: string(nextStepValue, 'next_step', 8000) || null, documents, evidence: citations, gaps, as_of: dateValue(v.as_of, 'as_of'), checked_at: dateValue(v.checked_at, 'checked_at') };
 }
 export function researchResult(value: unknown, researchId: string): ResearchResult {
   const v = object(value, 'result');

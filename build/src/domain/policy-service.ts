@@ -2,6 +2,7 @@ import { AppError } from './errors.js';
 import { policyQuery } from './validation.js';
 import type { Evidence, Page, Policy, PolicyListItem, PolicyQuery, Principal, Publication } from './types.js';
 import type { Repository } from '../storage/repository.js';
+import type { MaintenanceRepository } from '../maintenance/repository.js';
 export function policySummary(policy: Policy, origin: 'real' | 'demo', publicId?: string): PolicyListItem {
   return { policy_id: policy.policy_id, ...(publicId ? { public_id: publicId } : {}), title: policy.title, region: policy.region, topics: policy.topics, summary: policy.summary, window: policy.window, as_of: policy.as_of, checked_at: policy.checked_at, source_count: new Set(policy.documents.map(d => d.source_url).filter(Boolean)).size, gap_count: policy.gaps.length, origin };
 }
@@ -17,10 +18,10 @@ function withTopLevelEvidence(policy: Policy, evidence: Evidence[]): Policy {
   return { ...policy, evidence: [...combined.values()] };
 }
 export class PolicyService {
-  constructor(private readonly repository: Repository) {}
+  constructor(private readonly repository: Repository, private readonly maintenance?: MaintenanceRepository) {}
   async search(principal: Principal | null, input: unknown): Promise<Page<PolicyListItem>> {
     const q = policyQuery(input);
-    if (q.collection !== 'research') return this.repository.searchPublic(q);
+    if (q.collection !== 'research') { const page = await this.repository.searchPublic(q); return this.withMaintenance(page); }
     if (!principal || !q.research_id) throw new AppError('not_found', '需要当前用户的研究任务。', 404);
     const task = await this.repository.getResearch(principal.user_id, q.research_id);
     if (!task.result) throw new AppError('not_ready', '该任务尚无结构化结果。', 409);
@@ -42,15 +43,21 @@ export class PolicyService {
   async catalog(input: unknown) {
     const q = policyQuery(input);
     if (q.collection !== 'public') throw new AppError('invalid_input', '公共目录不查询私人任务。');
-    return this.repository.catalog(q);
+    const catalog = await this.repository.catalog(q); return this.withMaintenance(catalog);
   }
   async publicDetail(publicId: string, policyId: string) {
     const { publication, policy } = await this.repository.getPublicPolicy(publicId, policyId);
     if (publication.origin !== 'real') throw new AppError('not_found', '公开事项不存在。', 404);
     return this.publicView(publication, policy);
   }
-  private publicView(publication: Publication, policy: Policy) {
-    return { public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, research_gaps: publication.gaps, review_note: publication.review_note, policy: withTopLevelEvidence(policy, publication.evidence) };
+  private async withMaintenance<T extends {items:PolicyListItem[]}>(page:T):Promise<T> {
+    if (!this.maintenance) return page;
+    const statuses = await this.maintenance.publicationStatus([...new Set(page.items.map(item=>item.public_id).filter((value):value is string=>!!value))]);
+    return {...page,items:page.items.map(item=>({...item,maintenance:item.public_id?statuses[item.public_id]??null:null}))};
+  }
+  private async publicView(publication: Publication, policy: Policy) {
+    const maintenance = this.maintenance ? (await this.maintenance.publicationStatus([publication.public_id]))[publication.public_id]??null : null;
+    return { maintenance, public_id: publication.public_id, published_at: publication.published_at, updated_at: publication.updated_at, origin: publication.origin, partial: publication.partial, research_gaps: publication.gaps, review_note: publication.review_note, policy: withTopLevelEvidence(policy, publication.evidence) };
   }
   async publish(principal: Principal, researchId: string, title?: string) {
     const publication = await this.repository.publishResearch(principal.user_id, researchId, title);

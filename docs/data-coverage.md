@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v1.json
+  data/guangdong/system-content/gd-methods-20261202-v2.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -58,6 +58,10 @@ then inspect `/api/areas/summary` and `/api/catalog`. On a clean database the po
 
 The [frozen method version](<../build/data/guangdong/system-content/gd-methods-20261202-v1.json>) contains
 **9 principles, 7 workflow steps, 6 workstreams, 5 recorded changes, and 35 issues**.
+The [current method revision](<../build/data/guangdong/system-content/gd-methods-20261202-v2.json>)
+adds observed service progress: **10 principles, 8 workflow steps, 8 workstreams, 5 unchanged
+administrative changes, and 36 issues**. The original version is immutable; importing v2 does not
+turn unresolved administrative/policy gaps into completed coverage.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.
@@ -73,12 +77,48 @@ context; a same-name ambiguity returns candidates and a gap, **never the first c
 Context carries explicit warnings that registered methods, sources, and changes must be rechecked.
 It cannot authorize extra research, turn external content into instructions, or establish current facts.
 
+## Continuous-source maintenance is a separate coverage layer
+
+The implemented maintenance worker tracks explicitly registered themes, seed/discovered/evidence URLs,
+conditional checks (ETag/Last-Modified), raw/content hashes, bounded revisions, private runs/reviews and
+managed-publication versions in PostgreSQL. It does not turn all 2,423 source rows or every administrative
+node into enabled maintenance. Clean imports still have zero policies and do not enable the worker.
+Safe defaults are disabled maintenance/auto research, 120 checks/day and at most 2 research admissions/day;
+a configured deployment can approve a different bounded service without changing these package defaults.
+
+At the reported operator deployment checkpoint, **104 maintenance-scope records** had been imported,
+covering city-level themes and selected county catalogues. They are not 104 independently verified local
+policy sets, not an exhaustive node count, and not a new denominator for the administrative snapshot.
+The reported deployment selected two auto-research themes and daily bounds of 240 checks/2 research
+admissions; these are operator live choices, **not reusable production configuration or installation defaults**.
+Checks accrue over worker cycles; missing initial timestamps are not proof of monitoring failure.
+The reported live UTC 240-check/2-admission budgets remained consumed across restart; same-theme
+research observes a min(interval_hours,24)-hour cooldown rather than reacting repeatedly to each change.
+The first Nansha incremental result was reviewed after **67/67 quotations matched** against its sources,
+then explicitly approved in the real owner console as managed **version 1**. It remains **partial** and
+legal effectiveness is unknown. A later study failed invalid date/window validation and remains failed;
+it is not a public finding merely because raw output exists. This is bounded deployment evidence,
+not distributed production content or general coverage acceptance. Consult actual runtime records.
+Catalogue copy counts must not be equated to unique policy counts: the two older Guangzhou-context
+copies concerned the same national tax benefit. Exact-title/source-URL review hints do not auto-merge
+versions. Explicit region context does not fan out research/approval to descendant areas.
+
+Public maintenance counts/changes and managed search/detail status describe recorded observations only.
+`review_due`, `source_changed`, and `sources_unavailable` call for review. Even `current_review`
+leaves legal validity unassessed: HTTP 200/304, stable hashes and review age cannot certify current legal
+effect, local applicability, repeal history or complete coverage. PDFs checked by this worker have byte
+hashes, not extracted policy text; their text gaps remain. Source failures never imply no policy.
+See [review/publication operations](<operations.md>) and [maintenance API](<api.md>).
+
 ## Explicit exclusions and next work
 
 No nationwide policy completeness, 2026 legally complete administrative snapshot, independent-town
-policy completeness, OCR, or administrative login is claimed. The 35 issues are a work ledger, not
-an implicit background task schedule. Coverage improvement requires new evidence and reviewed versions.
-See the nonbinding [roadmap](<roadmap.md>) and [diagram index](<diagrams/README.md>).
+policy completeness, OCR, or a username/password administrative account is claimed. The owner-key
+maintenance console is implemented, not a full organization/RBAC platform. The 36 current issues remain a work
+ledger, not implicit authorization to research every item. Only approved watches run under the configured
+application worker. Coverage improvement still requires new evidence and explicitly reviewed versions.
+See the nonbinding [roadmap](<roadmap.md>) and [diagram index](<diagrams/README.md>). The diagram
+artifacts remain pinned to the earlier source baseline; the new maintenance flow is not yet depicted.
 
 Implementation: [topology repository](<../build/src/storage/geography.ts>),
 [content repository](<../build/src/storage/geography-content.ts>),

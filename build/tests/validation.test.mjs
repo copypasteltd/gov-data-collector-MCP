@@ -184,3 +184,13 @@ test('policy evidence IDs resolve only to explicit top-level objects without cha
   invalid(() => parse(result({ policies: [policy({ evidence: ['missing'] })], evidence: [citation] })));
   invalid(() => parse(result({ policies: [policy({ evidence: ['evidence_1'] })], evidence: [citation, citation] })));
 });
+
+test('bounded next-step text arrays normalize deterministically without changing source evidence', () => {
+  const original = result({policies:[policy({next_step:['先核对原文，不保证获批。','如附件缺失则保留未知。']})]});
+  const value = parse(original);
+  assert.equal(value.policies[0].next_step,'先核对原文，不保证获批。\n如附件缺失则保留未知。');
+  assert.deepEqual(value.policies[0].evidence,original.policies[0].evidence);
+  assert.deepEqual(parse(value),value);
+  invalid(()=>parse(result({policies:[policy({next_step:[{url:'https://example.invalid'}]})]})));
+  invalid(()=>parse(result({policies:[policy({next_step:Array(31).fill('x')})]})));
+});

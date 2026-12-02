@@ -157,7 +157,7 @@
     if (segments[0] === 'policies' && segments.length === 3 && !['.', '..'].includes(segments[1]) && !['.', '..'].includes(segments[2])) {
       return { name: 'detail', query, publicId: segments[1], policyId: segments[2] };
     }
-    if (segments[0] === 'connect' && segments.length === 1) return { name: 'connect', query };
+    if (segments.length === 1 && ['admin', 'maintenance', 'connect'].includes(segments[0])) return { name: segments[0], query };
     return { name: 'not-found', query };
   };
   const routeHref = (path, query = new URLSearchParams()) => '#' + path + (query.toString() ? '?' + query.toString() : '');
@@ -246,10 +246,10 @@
   const policyCardMarkup = (item, query) => '<a class="policy-card" href="' + policyHref(item, query) + '"><div class="card-top"><div><h3>'
     + text(item.title, '未命名事项') + '</h3><div class="origin-line">' + originBadge(item.origin) + '<span>' + text(item.region, '地区未标注') + '</span></div></div>' + windowBadge(item.window)
     + '</div><p class="card-summary">' + text(item.summary, '暂无摘要。') + '</p><div class="card-meta"><span>标注时间：' + dateMarkup(item.checked_at, '未标注时间')
-    + '</span><span>来源 ' + count(item.source_count) + ' 份</span><span>事项缺口 ' + count(item.gap_count) + ' 项</span></div><div class="card-topics">' + chipsMarkup(item.topics) + '</div></a>';
+    + '</span>' + maintenanceBadge(item.maintenance) + '<span>来源 ' + count(item.source_count) + ' 份</span><span>事项缺口 ' + count(item.gap_count) + ' 项</span></div><div class="card-topics">' + chipsMarkup(item.topics) + '</div></a>';
   const policyTableMarkup = (items, query, caption) => '<div class="policy-table-wrap panel" tabindex="0" role="region" aria-label="' + escapeHtml(caption) + '"><table class="policy-table"><caption>' + escapeHtml(caption)
     + '</caption><thead><tr><th scope="col">公开事项</th><th scope="col">地区 / 主题</th><th scope="col">窗口</th><th scope="col">最近标注时间</th><th scope="col">来源 / 缺口</th></tr></thead><tbody>'
-    + items.map((item) => '<tr><th scope="row"><a class="table-title" href="' + policyHref(item, query) + '">' + text(item.title) + '</a><div class="table-summary">' + text(item.summary, '暂无摘要') + '</div>' + originBadge(item.origin)
+    + items.map((item) => '<tr><th scope="row"><a class="table-title" href="' + policyHref(item, query) + '">' + text(item.title) + '</a><div class="table-summary">' + text(item.summary, '暂无摘要') + '</div>' + originBadge(item.origin) + maintenanceBadge(item.maintenance)
       + '</th><td><div class="table-region">' + text(item.region, '地区未标注') + '</div>' + chipsMarkup(item.topics) + '</td><td>' + windowBadge(item.window) + '</td><td>' + dateMarkup(item.checked_at, '未标注时间')
       + '</td><td><span class="table-count">来源 ' + count(item.source_count) + ' 份</span><span class="table-count">事项缺口 ' + count(item.gap_count) + ' 项</span></td></tr>').join('')
     + '</tbody></table></div><div class="policy-mobile-list policy-list">' + items.map((item) => policyCardMarkup(item, query)).join('') + '</div>';
@@ -801,7 +801,7 @@
     query.set('document', documentId);
     return escapeHtml(routeHref(detailPath(route.publicId, route.policyId), query));
   };
-  const documentsMarkup = (policy, route) => {
+  const documentsMarkup = (policy, route, evidenceLinks = true) => {
     const docs = array(policy.documents);
     if (!docs.length) return '<p class="muted">尚未公开主文、细则、通知或附件。没有文档不代表不存在相关文件。</p>';
     const byId = new Map(docs.map((doc) => [doc.document_id, doc]));
@@ -814,7 +814,7 @@
         + '<div class="relation-meta">' + (doc.parent_document_id ? '上级文档：' + text(parent ? parent.title : doc.parent_document_id) + (parent ? '' : '（未公开于此事项）') : '没有声明上级文档')
         + (doc.relation ? ' · 关系：' + text(doc.relation) : '') + '</div><div class="relation-actions">'
         + (href ? '<a class="relation-link" href="' + href + '" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a>' : '<span class="relation-meta">没有可打开的原文链接</span>')
-        + '<a class="relation-link" href="' + documentEvidenceHref(route, doc.document_id) + '" data-document-link="' + escapeHtml(doc.document_id) + '">查看引用 ' + count(evidenceCount) + ' 条 ↓</a></div>'
+        + (evidenceLinks ? '<a class="relation-link" href="' + documentEvidenceHref(route, doc.document_id) + '" data-document-link="' + escapeHtml(doc.document_id) + '">查看引用 ' + count(evidenceCount) + ' 条 ↓</a>' : '') + '</div>'
         + '<details class="document-metadata"><summary>原始文档字段</summary><dl><dt>document_id</dt><dd>' + text(doc.document_id) + '</dd><dt>parent_document_id</dt><dd>' + text(doc.parent_document_id, 'null')
         + '</dd><dt>relation</dt><dd>' + text(doc.relation, 'null') + '</dd><dt>read_at</dt><dd>' + text(doc.read_at, 'null') + '</dd><dt>source_url</dt><dd>' + text(doc.source_url, 'null') + '</dd></dl></details></div></li>';
     }).join('') + '</ol>';
@@ -1007,7 +1007,7 @@
         + '<header class="detail-header"><div><p class="eyebrow">' + text(policy.region, '地区未标注') + '</p><h1>' + text(policy.title) + '</h1><p class="lead preserve-lines">' + text(policy.summary, '尚未提供摘要。') + '</p>' + chipsMarkup(policy.topics)
         + '</div><dl class="detail-aside"><dt>最近标注时间</dt><dd>' + dateMarkup(policy.checked_at, '未标注时间') + '</dd><dt>适用时点 as_of</dt><dd>' + dateMarkup(policy.as_of, '未标注适用时点')
         + '</dd><dt>发布于</dt><dd>' + dateMarkup(data.published_at) + '</dd><dt>更新于</dt><dd>' + dateMarkup(data.updated_at) + '</dd></dl></header>'
-        + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
+        + maintenanceMetadata(data.maintenance || policy.maintenance) + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
         + '<h3>例外情况</h3>' + bulletMarkup(policy.exceptions, '未提供例外说明；不代表不存在例外。') + '<h3>办理与下一步</h3><div class="callout preserve-lines">' + nextStepMarkup + '</div></section>'
         + '<section class="content-block panel"><h2>主文、细则、通知与附件</h2><p class="muted small">只连接文档中实际声明的父子关系。缩进表示关系层级；未提供的文件与关系不会被补造。</p>' + documentsMarkup(policy, route) + '</section>'
         + '<section class="content-block panel"><h2>回到引用证据</h2><p class="muted small">以下片段保留 Policy.evidence 的原始文字。定位信息缺失时明确标注，不由页面补写。</p>' + evidenceMarkup(policy) + '</section></div>'
@@ -1038,6 +1038,105 @@
       if (error.status === 404 || error.code === 'not_found') setError(new ApiError('没有找到此公开事项。它可能尚未公开、已撤下，或 public_id / policy_id 不匹配。', 404), '公开事项不存在（404）');
       else setError(error, '政策详情暂时不可用');
     }
+  };
+
+  // Owner credentials live only in this closure. Public reads never use this helper.
+  let ownerKey = '';
+  let ownerEpoch = 0;
+  const clearOwner = () => { ownerKey = ''; ownerEpoch += 1; };
+  const privateApi = async (path, controller, method = 'GET', body) => {
+    if (!ownerKey || !(path === '/api/research' || path.startsWith('/api/research?') || path === '/api/admin/maintenance' || path.startsWith('/api/admin/maintenance/'))) throw new ApiError('请使用拥有者 API Key 进入运营。', 401);
+    const epoch = ownerEpoch;
+    let response;
+    try { response = await fetch(path, { method, mode: 'same-origin', credentials: 'omit', redirect: 'error', cache: 'no-store', signal: controller.signal,
+      headers: { Accept: 'application/json', Authorization: 'Bearer ' + ownerKey, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
+    catch (error) { if (error.name === 'AbortError') throw error; throw new ApiError('运营请求连接失败；操作结果未知，请刷新核对后再决定是否重试。'); }
+    if (epoch !== ownerEpoch) throw new DOMException('Owner session ended', 'AbortError');
+    if ([401, 403].includes(response.status)) { clearOwner(); throw new ApiError('Key 无效或没有拥有者权限，已清空本页凭据。请重新输入拥有者 API Key。', response.status); }
+    let payload; try { payload = await response.json(); } catch (_error) { throw new ApiError('运营响应无法解析；请刷新核对操作状态。', response.status); }
+    if (!response.ok || payload?.ok === false) { const message = String(payload?.error?.message || '运营操作未成功（HTTP ' + response.status + '）。'); throw new ApiError(ownerKey ? message.split(ownerKey).join('[已隐藏凭据]') : message, response.status, payload?.error?.code); }
+    if (epoch !== ownerEpoch) throw new DOMException('Owner session ended', 'AbortError');
+    if (payload?.ok !== true || !payload.data || typeof payload.data !== 'object') throw new ApiError('运营 API 响应契约不完整，不能确认操作结果。');
+    return Object.assign({}, payload.data, { _warnings: array(payload.warnings) });
+  };
+  const maintenanceLabel = (value) => ({ current_review: '最近复核', review_due: '到期复核', source_changed: '来源变化待复核', sources_unavailable: '来源异常' }[value] || '维护状态未标注');
+  const maintenanceBadge = (info) => info && typeof info === 'object' ? '<span class="maintenance-badge">' + text(maintenanceLabel(info.freshness)) + '</span>' : '';
+  const maintenanceMetadata = (info) => !info || typeof info !== 'object' ? '' : '<section class="panel panel-pad maintenance-record"><h2>公开副本维护记录</h2>' + maintenanceBadge(info)
+    + '<dl class="metadata-list"><dt>最近复核</dt><dd>' + dateMarkup(info.reviewed_at) + '</dd><dt>最近来源检查</dt><dd>' + dateMarkup(info.last_source_check_at) + '</dd><dt>最近来源变化</dt><dd>' + dateMarkup(info.last_source_change_at)
+    + '</dd><dt>公开版本</dt><dd>' + text(info.version) + '</dd><dt>效力核验</dt><dd>' + (info.validity === 'needs_review' ? '需要复核，未作法定效力结论' : '未评估法定有效性') + '</dd></dl><p class="small preserve-lines">' + text(info.note, '来源状态不是政策效力结论。')
+    + '</p><p class="muted small">来源不可用不代表没有政策；页面内容变化不代表政策废止。复核仅对应已记录的结果与来源，不保证此刻法律适用性。</p></section>';
+  const maintenanceShell = (admin, content) => '<div class="page"><div class="shell maintenance-page"><div class="section-head"><div><p class="eyebrow">来源 → 增量研究 → 人工复核</p><h1 class="catalog-title">' + (admin ? '运营控制台' : '来源维护状态') + '</h1></div><a class="button button-secondary" href="#/' + (admin ? 'maintenance' : 'admin') + '">' + (admin ? '查看公共状态' : '拥有者运营入口') + '</a></div>'
+    + '<p class="lead">' + (admin ? '维护来源、检查增量与审核公开。登录不创建新账户，私有研究不会因进入此页而公开。' : '只读展示服务提供的维护记录，不触发来源抓取或模型研究。不把无法读取当作无政策。') + '</p>' + content + '</div></div>';
+  const maintenanceRuntime = (data) => {
+    const runtime = data.runtime || {}, budgets = runtime.budgets || {};
+    const flag = (value) => value === true ? '已启用' : value === false ? '未启用' : '未提供';
+    const totals = data.counts || {};
+    const labels = { sources: '来源记录', source_count: '来源记录', watches: '维护主题', watch_count: '维护主题', pending_reviews: '待审核', pending_review_count: '待审核', researches: '研究记录', research_count: '研究记录', checks_today: '今日检查', research_today: '今日研究', published: '已公开版本', active_watches: '启用主题', unavailable_sources: '异常来源', publications: '已公开版本' };
+    return '<section class="panel panel-pad"><h2>本次服务状态</h2>' + warningsMarkup(data._warnings) + '<dl class="maintenance-status"><div><dt>持续维护</dt><dd>' + flag(runtime.enabled) + '</dd></div><div><dt>受控增量研究</dt><dd>' + flag(runtime.auto_research)
+      + '</dd></div><div><dt>维护周期</dt><dd>' + (runtime.cycle_running === true ? '执行中' : runtime.cycle_running === false ? '当前未运行' : '未提供') + '</dd></div><div><dt>最近周期</dt><dd>' + dateMarkup(runtime.last_cycle_at) + '</dd></div><div><dt>日检查预算</dt><dd>' + count(budgets.checks_per_day)
+      + '</dd></div><div><dt>日研究预算</dt><dd>' + count(budgets.researches_per_day) + '</dd></div><div><dt>待审核上限</dt><dd>' + count(budgets.pending_review_limit) + '</dd></div>' + Object.entries(labels).filter(([key]) => typeof totals[key] === 'number').map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + count(totals[key]) + '</dd></div>').join('')
+      + '</dl><p class="small muted">来源最近检查 ' + dateMarkup(data.freshness?.last_checked_at) + ' · 最近变化 ' + dateMarkup(data.freshness?.last_changed_at) + '</p><p class="small">最近错误：' + text(runtime.last_error, '未报告错误（不等于已验证正常）') + '</p><p class="callout">' + text(runtime.notice || data.note, '数量预算不等于实际 token 费用硬上限；来源巡检和任务完成不等于政策核实。') + '</p></section>';
+  };
+  const renderMaintenance = async () => {
+    const request = startRequest(); main.innerHTML = maintenanceShell(false, loadingMarkup('正在读取公共维护记录…'));
+    try {
+      const data = await apiGet('/api/maintenance/public', request.controller);
+      let changes, changeError; try { changes = await apiGet('/api/maintenance/changes?limit=30', request.controller); } catch (error) { changeError = error; }
+      if (!isCurrent(request)) return;
+      main.innerHTML = maintenanceShell(false, maintenanceRuntime(data) + '<section class="section panel panel-pad"><h2>最近来源检查 / 变化</h2><p class="muted small">仅列出服务已记录的来源；HTTP 可达、内容变化与法定效力是不同事实。</p>' + (changeError ? '<p role="alert">来源记录暂不可读，不能推断为没有变化。</p>' : warningsMarkup(changes?._warnings) + (methodRows(changes?.items || changes?.changes).map((item) => '<article class="maintenance-change">' + externalAreaLink(item.source_url || item.url, item.title || item.source_url || item.url) + '<p class="small">维护主题：' + text(item.watch_name || item.watchname) + ' · 检查状态：' + text(item.status) + '</p><p class="muted small">检查于 ' + dateMarkup(item.checked_at || item.last_checked_at) + ' · 最近变化 ' + dateMarkup(item.last_changed_at) + '</p></article>').join('') || '<p class="muted">没有返回可展示的来源记录；不代表不存在政策或变化。</p>')) + '</section>' + '<details class="section panel panel-pad"><summary>实际维护范围（' + count(methodRows(data.watches).length) + '条）</summary><p class="muted small">巡检主题不是行政覆盖数；只有明确允许的主题才受预算约束发起增量研究，其余只检查来源。</p>' + methodRows(data.watches).map(watch=>'<article class="maintenance-change"><h3>' + text(watch.name) + '</h3><p>' + text(watch.region) + ' · ' + (watch.enabled?'巡检启用':'已暂停') + ' · ' + (watch.auto_research?'允许增量研究':'仅来源巡检') + '</p><p class="small">检查间隔 ' + count(watch.interval_hours) + '小时 · 最近检查 ' + dateMarkup(watch.last_checked_at) + ' · 异常来源 ' + count(watch.unavailable_sources) + '</p></article>').join('') + '</details>'); finishRender('来源维护状态');
+    } catch (error) { if (error.name !== 'AbortError' && isCurrent(request)) setError(error, '公共维护状态暂不可读'); }
+  };
+  const ownerLogin = (message = '') => {
+    main.innerHTML = maintenanceShell(true, '<section class="panel panel-pad owner-login"><h2>拥有者 API Key</h2><p>仅用于本站拥有者 API 的 Authorization 请求头。刷新或退出即清空；不写入浏览器存储、Cookie 或 URL。</p>'
+      + (message ? '<p class="form-error" role="alert">' + escapeHtml(message) + '</p>' : '') + '<form data-owner-login autocomplete="off"><div class="field"><label for="owner-key">API Key</label><input id="owner-key" type="password" autocomplete="off" spellcheck="false" required aria-describedby="owner-key-help"></div><p class="muted small" id="owner-key-help">不需要用户名或密码账户；不要在共用设备保留此页面。</p><button class="button button-primary" type="submit">进入运营</button></form></section>');
+    main.querySelector('[data-owner-login]').addEventListener('submit', (event) => { event.preventDefault(); const input = main.querySelector('#owner-key'); ownerKey = input.value.trim(); input.value = ''; ownerEpoch += 1; if (ownerKey) renderAdmin(); }); finishRender('运营登录');
+  };
+  const watchFormMarkup = () => '<details class="panel panel-pad maintenance-editor" id="watch-editor"><summary>新增 / 编辑维护主题</summary><form data-watch-form class="maintenance-form"><div class="field"><label for="watch-name">主题名称</label><input id="watch-name" name="name" maxlength="200" required></div><div class="field"><label for="watch-region">地区</label><input id="watch-region" name="region" maxlength="200" required></div><div class="field maintenance-wide"><label for="watch-objective">增量研究目标</label><textarea id="watch-objective" name="objective" maxlength="4000" rows="3" required></textarea></div><div class="field maintenance-wide"><label for="watch-urls">官方来源 URL（每行一条，1–12 条）</label><textarea id="watch-urls" name="seed_urls" rows="3" required></textarea><span class="muted small">仅标准端口的 gov.cn HTTP(S) URL；不输入含凭据的链接。</span></div>'
+    + '<div class="field"><label for="watch-interval">来源检查间隔（小时）</label><input id="watch-interval" name="interval_hours" type="number" min="1" max="168" step="1" value="24" required></div><div class="field"><label for="watch-freshness">公开复核周期（天）</label><input id="watch-freshness" name="freshness_days" type="number" min="1" max="90" step="1" value="7" required></div><div class="field"><label for="watch-dataset">数据集标识（可选）</label><input id="watch-dataset" name="dataset_id"></div><div class="field"><label for="watch-area">地区节点标识（可选）</label><input id="watch-area" name="area_id"></div><label class="maintenance-check"><input name="enabled" type="checkbox">启用来源维护</label><label class="maintenance-check"><input name="auto_research" type="checkbox">允许受预算约束的增量研究（仍需人工审核）</label><div class="button-row maintenance-wide"><button class="button button-primary" type="submit">保存维护主题</button><button class="button button-secondary" type="reset">清空 / 新建</button><span data-watch-edit-label class="small muted">新建主题；默认未启用</span></div></form></details>';
+  const watchListMarkup = (watches) => '<section class="section"><h2>维护主题</h2>' + (watches.map((watch, index) => '<article class="panel panel-pad maintenance-watch"><div class="section-head"><div><h3>' + text(watch.name) + '</h3><p class="small">' + text(watch.region) + ' · ' + (watch.enabled === true ? '维护已启用' : '维护未启用') + ' · 增量研究' + (watch.auto_research === true ? '已允许' : '未允许') + '</p></div><span class="maintenance-badge">' + (watch.dirty === true ? '来源变化待复核' : '以已记录结果为准') + '</span></div><p class="preserve-lines">' + text(watch.objective) + '</p>'
+    + '<p class="small">检查间隔 ' + count(watch.interval_hours) + ' 小时 · 复核周期 ' + count(watch.freshness_days) + ' 天 · 来源代次 ' + count(watch.source_generation) + '</p><p class="muted small">最近研究 ' + dateMarkup(watch.last_research_at) + ' · 研究标识 ' + text(watch.last_research_id) + ' · 当前公开标识 ' + text(watch.current_public_id) + '</p><ul class="method-source-links">' + stringArray(watch.seed_urls).map(url => '<li>' + externalAreaLink(url, url) + '</li>').join('') + '</ul><div class="button-row"><button class="button button-secondary" data-watch-edit="' + index + '">编辑</button><button class="button button-secondary" data-watch-check="' + index + '">排队检查来源</button><button class="button button-secondary" data-watch-stop="' + index + '"' + (watch.enabled === false ? ' disabled' : '') + '>停用维护</button></div></article>').join('') || '<p class="panel panel-pad muted">尚无维护主题；请登记地区、目标和官方来源。没有主题不代表没有政策。</p>') + '</section>';
+  const reviewListMarkup = (reviews) => '<section class="section panel panel-pad"><h2>待审核结果</h2><p class="muted small">最多读取 50 条待审核记录，不将此列表当作全部历史。批准只公开该结果快照，绝不自动勾选确认。</p>' + (reviews.map(review => '<div class="maintenance-review-row"><div><strong>' + text(review.result?.summary || review.research_id || review.review_id) + '</strong><p class="small muted">' + text(review.review_id) + ' · ' + dateMarkup(review.created_at) + ' · ' + text(review.status) + '</p></div><button class="button button-secondary" data-review-id="' + escapeHtml(review.review_id) + '">核对结果与来源</button></div>').join('') || '<p class="muted">本次没有返回待审核记录；不代表所有来源或政策都已核实。</p>') + '</section><section id="review-detail" class="section" tabindex="-1"></section>';
+  const reviewEvidenceMarkup = (policy) => '<div class="evidence-list">' + (methodRows(policy.evidence).map(item => '<article class="evidence-item"><blockquote>' + text(item.quote, '未提供引用原文') + '</blockquote><p class="small muted">evidence_id：' + text(item.evidence_id) + ' · document_id：' + text(item.document_id) + ' · 定位：' + text(item.locator, '未提供，不补造') + '</p></article>').join('') || '<p class="muted">没有返回引用片段；不能视为内容已核实。</p>') + '</div>';
+  const reviewDetailMarkup = (review, watches) => {
+    const result = review.result || {}, watch = watches.find(item => item.watch_id === review.watch_id);
+    return '<article class="panel panel-pad maintenance-review"><h2>核对留存结果后再决定公开</h2><p class="callout">当前审核的是已记录结果，不是此刻重新读取的原文。' + (watch?.dirty === true ? '此主题有来源变化，需重新核对变化。' : '仍需核对结果产生后是否有来源变化。') + ' 来源异常不是无政策；内容变化不是废止结论。</p>' + warningsMarkup(review._warnings)
+      + '<dl class="metadata-list"><dt>审核标识</dt><dd>' + text(review.review_id) + '</dd><dt>研究标识</dt><dd>' + text(review.research_id) + '</dd><dt>状态</dt><dd>' + text(review.status) + '</dd><dt>留存摘要 SHA-256</dt><dd>' + text(review.result_sha256) + '</dd><dt>研究范围</dt><dd>' + text(result.scope) + '</dd><dt>适用时点</dt><dd>' + dateMarkup(result.as_of) + '</dd></dl><p>' + originBadge(result.origin) + ' ' + (result.partial === true ? '部分结果，存在覆盖边界' : result.partial === false ? '未声明部分结果，不等于已核实' : '部分结果状态未提供，按缺口待核') + '</p><p class="preserve-lines">' + text(result.summary, '没有摘要') + '</p>'
+      + (methodRows(review.duplicate_candidates).length ? '<section class="callout"><h3>可能重复的公开事项（需对照，不自动合并）</h3><p>' + text(review.duplicate_notice) + '</p>' + methodRows(review.duplicate_candidates).map(item=>'<p><a href="' + policyHref(item,new URLSearchParams()) + '">' + text(item.title) + ' →</a></p>').join('') + '</section>' : '')
+      + methodRows(result.policies).map(policy => '<section class="maintenance-review-policy"><h3>' + text(policy.title) + '</h3><p>' + text(policy.region) + '</p><p class="preserve-lines">' + text(policy.summary) + '</p><h4>适用条件</h4>' + bulletMarkup(policy.conditions, '未提供条件，不代表没有限制。') + '<h4>例外情况</h4>' + bulletMarkup(policy.exceptions, '未提供例外，不代表不存在例外。') + '<h4>办理窗口</h4>' + windowBadge(policy.window) + '<p>开始 ' + dateMarkup(policy.window?.start) + ' · 结束 ' + dateMarkup(policy.window?.end) + '</p><p>' + text(policy.window?.note) + '</p><h4>主文 / 通知 / 细则 / 附件与全部来源</h4>' + documentsMarkup(policy, { publicId: review.public_id || '', policyId: policy.policy_id || '', query: new URLSearchParams() }, false) + '<h4>全部原文引用</h4>' + reviewEvidenceMarkup(policy) + '<h4>事项缺口</h4>' + bulletMarkup(policy.gaps, '未列出缺口，不代表已经核实。') + '</section>').join('')
+      + '<h3>研究包证据（含未关联项）</h3>' + reviewEvidenceMarkup(result) + '<h3>研究包缺口</h3>' + bulletMarkup(result.gaps, '未列出缺口，不代表穷尽。') + '<h3>整理说明</h3><p class="preserve-lines">' + text(result.review_note || review.review_note) + '</p>' + (review.status !== 'pending' ? '<p class="callout">此记录已不是待审核状态。请刷新列表，不重复提交。</p>' : '<form data-review-form><div class="field"><label for="review-note">本次复核 / 驳回说明</label><textarea id="review-note" name="note" rows="3" maxlength="2000" required></textarea></div><label class="maintenance-check"><input name="privacy_checked" type="checkbox">已核对全部内容不含私有目标、身份或敏感信息</label><label class="maintenance-check"><input name="acknowledge_gaps" type="checkbox">已核对部分结果、适用条件、窗口和全部缺口，接受明确保留的边界</label><label class="maintenance-check"><input name="acknowledge_source_change" type="checkbox">已核对留存结果后的来源变化；知悉批准不代表当前法定有效</label><label class="maintenance-check"><input name="confirm_public" type="checkbox">明确同意将此结果快照对外公开</label><div class="button-row"><button class="button button-primary" type="submit" name="decision" value="approve">确认审核并公开</button><button class="button button-secondary" type="submit" name="decision" value="reject">驳回（不公开）</button></div></form>') + '</article>';
+  };
+  const renderAdmin = async () => {
+    const request = startRequest(); if (!ownerKey) { ownerLogin(); return; }
+    main.innerHTML = maintenanceShell(true, '<div class="button-row"><button class="button button-secondary" data-owner-logout>退出并清空 Key</button></div>' + loadingMarkup('正在验证拥有者权限并读取维护记录…'));
+    const logout = () => { clearOwner(); renderAdmin(); };
+    main.querySelector('[data-owner-logout]').addEventListener('click', logout);
+    try {
+      const data = await privateApi('/api/admin/maintenance', request.controller);
+      const watchData = Array.isArray(data.watches) ? { items: data.watches } : await privateApi('/api/admin/maintenance/watches', request.controller);
+      const reviewData = await privateApi('/api/admin/maintenance/reviews?status=pending&limit=50', request.controller);
+      if (!isCurrent(request) || !ownerKey) return;
+      const watches = methodRows(watchData.items);
+      main.innerHTML = maintenanceShell(true, '<div class="button-row maintenance-toolbar"><button class="button button-secondary" data-owner-refresh>刷新运营记录</button><button class="button button-secondary" data-owner-research>查看拥有者研究状态</button><button class="button button-secondary" data-owner-logout>退出并清空 Key</button></div><p id="admin-feedback" role="status" aria-live="polite" class="small"></p>' + maintenanceRuntime(data) + (methodRows(data.recent_failures).length ? '<details class="panel panel-pad maintenance-editor"><summary>最近失败记录（不自动重试）</summary>' + methodRows(data.recent_failures).map(item => '<p>' + text(item.watch_name, '来源检查') + ' · HTTP ' + text(item.last_http_status, '未取得状态') + ' · ' + text(item.error_code || item.error?.code || item.error?.message) + '<br>' + externalAreaLink(item.url, item.url || item.source_id) + ' · ' + dateMarkup(item.last_checked_at) + '</p>').join('') + '</details>' : '')  + (methodRows(data.runs).length ? '<details class="panel panel-pad maintenance-editor" open><summary>维护研究运行与格式收录</summary><p class="muted small">不会自动重发不明研究。仅格式失败且已有真实原生 completed/wait 终结证据时可重新校验原结果；不执行新模型研究。</p>' + methodRows(data.runs).map(item => '<p>' + text(item.research_id || item.run_id) + ' · ' + text(item.status) + ' · ' + text(item.error_code, '未报告错误') + (item.status === 'failed' ? ' <button class="button button-secondary" type="button" data-run-recover="' + escapeHtml(item.run_id) + '">按终结证据重收录</button>' : '') + '</p>').join('') + '</details>' : '') + watchFormMarkup() + watchListMarkup(watches) + warningsMarkup(reviewData._warnings) + reviewListMarkup(methodRows(reviewData.items)) + '<div id="owner-research" class="section"></div>');
+      main.querySelector('[data-owner-logout]').addEventListener('click', logout); main.querySelector('[data-owner-refresh]').addEventListener('click', renderAdmin);
+      const feedback = (message) => { if (isCurrent(request)) main.querySelector('#admin-feedback').textContent = message; };
+      const failure = (error) => { if (error.name === 'AbortError' || !isCurrent(request)) return; if (!ownerKey) ownerLogin(error.message); else feedback(error.message); };
+      const perform = async (button, path, method, body) => { if (mutationPending) { feedback('已有操作处理中，请等待并核对状态。'); return; } mutationPending = true; button.disabled = true; feedback('请求处理中，请勿重复提交…'); try { const result = await privateApi(path, request.controller, method, body); if (!isCurrent(request)) return; showToast(['服务已受理；请核对刷新后的状态。', typeof result.notice === 'string' ? result.notice : '', ...stringArray(result._warnings)].filter(Boolean).join(' ')); await renderAdmin(); } catch (error) { failure(error); } finally { mutationPending = false; if (button.isConnected) button.disabled = false; } };
+      let editWatch = null, mutationPending = false;
+      const form = main.querySelector('[data-watch-form]');
+      form.addEventListener('reset', () => { editWatch = null; form.querySelector('[data-watch-edit-label]').textContent = '新建主题；默认未启用'; });
+      main.querySelectorAll('[data-watch-edit]').forEach(button => button.addEventListener('click', () => { editWatch = watches[Number(button.dataset.watchEdit)]; for (const key of ['name','region','objective','interval_hours','freshness_days','dataset_id','area_id']) form.elements.namedItem(key).value = editWatch[key] == null ? '' : editWatch[key]; form.elements.seed_urls.value = stringArray(editWatch.seed_urls).join('\n'); for (const key of ['enabled','auto_research']) form.elements.namedItem(key).checked = editWatch[key] === true; form.querySelector('[data-watch-edit-label]').textContent = '编辑 ' + editWatch.watch_id; main.querySelector('#watch-editor').open = true; form.elements.namedItem('name').focus(); }));
+      form.addEventListener('submit', event => { event.preventDefault(); const values = new FormData(form); const seedUrls = String(values.get('seed_urls')).split(/\r?\n/).map(value => value.trim()).filter(Boolean); if (seedUrls.length < 1 || seedUrls.length > 12 || seedUrls.some(value => { const url = safeUrl(value); return !url || !/(^|\.)gov\.cn$/i.test(url.hostname) || (url.port && !['80','443'].includes(url.port)); })) { feedback('请输入 1–12 条无凭据、标准端口的官方 gov.cn 来源 URL。'); return; } const body = { name: String(values.get('name')).trim(), region: String(values.get('region')).trim(), objective: String(values.get('objective')).trim(), seed_urls: seedUrls, enabled: values.has('enabled'), auto_research: values.has('auto_research'), interval_hours: Number(values.get('interval_hours')), freshness_days: Number(values.get('freshness_days')), dataset_id: String(values.get('dataset_id') || '').trim() || null, area_id: String(values.get('area_id') || '').trim() || null }; perform(event.submitter, '/api/admin/maintenance/watches' + (editWatch ? '/' + encodePart(editWatch.watch_id) : ''), editWatch ? 'PUT' : 'POST', body); });
+      main.querySelectorAll('[data-watch-check]').forEach(button => button.addEventListener('click', () => perform(button, '/api/admin/maintenance/watches/' + encodePart(watches[Number(button.dataset.watchCheck)].watch_id) + '/check', 'POST', {})));
+      main.querySelectorAll('[data-watch-stop]').forEach(button => button.addEventListener('click', () => { const watch = watches[Number(button.dataset.watchStop)]; const body = {}; for (const key of ['name','region','objective','seed_urls','auto_research','interval_hours','freshness_days','dataset_id','area_id']) if (watch[key] !== undefined) body[key] = watch[key]; body.enabled = false; perform(button, '/api/admin/maintenance/watches/' + encodePart(watch.watch_id), 'PUT', body); }));
+      main.querySelector('[data-owner-research]').addEventListener('click', async event => { const button = event.currentTarget; button.disabled = true; try { const tasks = await privateApi('/api/research', request.controller); if (isCurrent(request)) main.querySelector('#owner-research').innerHTML = '<section class="panel panel-pad"><h2>拥有者研究状态</h2>' + warningsMarkup(tasks._warnings) + (methodRows(tasks.items || tasks.researches).map(item => '<p>' + text(item.research_id) + ' · ' + text(item.status) + ' · ' + text(item.stage) + '</p>').join('') || '<p>没有返回可展示任务；不代表已穷尽研究。</p>') + '</section>'; } catch (error) { failure(error); } finally { if (button.isConnected) button.disabled = false; } });
+      main.querySelectorAll('[data-run-recover]').forEach(button=>button.addEventListener('click',()=>perform(button,'/api/admin/maintenance/runs/'+encodePart(button.dataset.runRecover)+'/recover-result','POST',{confirm_recover:true})));
+      let reviewSelection = 0;
+      main.querySelectorAll('[data-review-id]').forEach(button => button.addEventListener('click', async () => {
+        const selected = ++reviewSelection; button.disabled = true; try { const review = await privateApi('/api/admin/maintenance/reviews/' + encodePart(button.dataset.reviewId), request.controller); if (!isCurrent(request) || selected !== reviewSelection) return; if (review.review_id !== button.dataset.reviewId || !review.result || !Array.isArray(review.result.policies)) throw new ApiError('审核详情标识或留存结果不完整，不能提交批准。'); const target = main.querySelector('#review-detail'); target.innerHTML = reviewDetailMarkup(review, watches); const quotes = methodRows(review.result.policies).flatMap(policy => methodRows(policy.evidence)).concat(methodRows(review.result.evidence)); target.querySelectorAll('.evidence-item blockquote').forEach((node, index) => { node.textContent = typeof quotes[index]?.quote === 'string' ? quotes[index].quote : '未提供引用原文'; }); target.focus();
+          const reviewForm = target.querySelector('[data-review-form]'); if (reviewForm) reviewForm.addEventListener('submit', event => { event.preventDefault(); const values = new FormData(reviewForm), approve = event.submitter?.value === 'approve'; if (approve && ['privacy_checked','acknowledge_gaps','acknowledge_source_change','confirm_public'].some(key => !values.has(key))) { feedback('公开前必须由审核者逐项勾选隐私、缺口、来源变化与对外公开确认；未发送批准。'); return; } const note = String(values.get('note') || '').trim(); if (!note) { feedback('请填写复核或驳回说明，未发送决定。'); return; } perform(event.submitter, '/api/admin/maintenance/reviews/' + encodePart(review.review_id) + (approve ? '/approve' : '/reject'), 'POST', approve ? { confirm_public: true, privacy_checked: true, acknowledge_gaps: true, acknowledge_source_change: true, note } : { note }); });
+        } catch (error) { failure(error); } finally { if (button.isConnected) button.disabled = false; }
+      })); finishRender('运营控制台');
+    } catch (error) { if (error.name === 'AbortError' || !isCurrent(request)) return; if (!ownerKey) ownerLogin(error.message); else { main.innerHTML = maintenanceShell(true, '<div class="button-row"><button class="button button-secondary" data-owner-logout>退出并清空 Key</button></div>' + errorMarkup(error, '运营记录暂不可读')); main.querySelector('[data-owner-logout]').addEventListener('click', logout); bindRetry(); finishRender('运营控制台'); } }
   };
 
   const toolListMarkup = (service) => {
@@ -1088,8 +1187,8 @@
       + toolListMarkup(service) + '</section>' + connectExamplesMarkup(endpoint) + '</div><aside class="detail-side"><section class="content-block panel"><h2>异步使用路径</h2><ol class="workflow-list"><li><strong>research_start</strong><span>在自己的客户端发起研究，保留返回的标识。</span></li>'
       + '<li><strong>research_get</strong><span>以 status / result / events 读取进度与结果。</span></li><li><strong>research_reply</strong><span>若状态为 needs_input，回答服务返回的问题。</span></li><li><strong>research_cancel</strong><span>需要停止时请求取消，再查询确认最终状态。</span></li></ol>'
       + '<div class="callout">取消请求可被受理，但底层停止可能尚未确认并停留在 cancel_pending。不要把“请求已提交”当作“运行已停止”。</div></section>'
-      + '<section class="content-block panel"><h2>使用边界</h2><ul class="note-list"><li>应用提供普通 HTTP 内部监听。外部 CF 连接由用户自行负责，本页不设计外部接入层。</li><li>不声称所有 Chat 已兼容，客户端能力需要逐一核实。</li><li>API Key 只放在自己的客户端配置中，不提交给此网页，不放入 URL。</li><li>研究默认私有。拥有者明确公开后，官网只展示政策及引用，不带私有目标、备注、Key 或会话事件。</li></ul></section>'
-      + '<section class="content-block panel"><h2>公开 API</h2><p class="muted small">官网只读取本站公开 API，不会从浏览器调用研究工具。</p><pre class="code-block"><code>GET /api/service\nGET /api/catalog?q=&amp;region=&amp;topic=&amp;window=&amp;limit=20&amp;offset=0\nGET /api/catalog/&lt;public_id&gt;/&lt;policy_id&gt;</code></pre><p class="muted small">两个 ID 分别进行 URL 编码。列表总数与分布来自同一查询的 summary，详情保留原始 documents 与 evidence。</p></section></aside></div></div></div>';
+      + '<section class="content-block panel"><h2>使用边界</h2><ul class="note-list"><li>应用提供普通 HTTP 内部监听。外部 CF 连接由用户自行负责，本页不设计外部接入层。</li><li>不声称所有 Chat 已兼容，客户端能力需要逐一核实。</li><li>研究客户端的 API Key 只放在客户端请求头，不放入 URL；拥有者也可在运营入口临时输入，凭据仅留在页面内存。</li><li>研究默认私有。拥有者明确公开后，官网只展示政策及引用，不带私有目标、备注、Key 或会话事件。</li></ul></section>'
+      + '<section class="content-block panel"><h2>公开 API</h2><p class="muted small">公共页面只读取本站公开 API，不会从浏览器调用研究工具；运营入口需拥有者 Key，并独立确认每次操作。</p><pre class="code-block"><code>GET /api/service\nGET /api/catalog?q=&amp;region=&amp;topic=&amp;window=&amp;limit=20&amp;offset=0\nGET /api/catalog/&lt;public_id&gt;/&lt;policy_id&gt;</code></pre><p class="muted small">两个 ID 分别进行 URL 编码。列表总数与分布来自同一查询的 summary，详情保留原始 documents 与 evidence。</p></section></aside></div></div></div>';
   };
   const bindConnect = (service) => {
     bindRetry();
@@ -1146,6 +1245,8 @@
     if (route.name === 'policies') return renderPolicies(route);
     if (route.name === 'coverage') return renderCoverage(route);
     if (route.name === 'detail') return renderDetail(route);
+    if (route.name === 'admin') return renderAdmin();
+    if (route.name === 'maintenance') return renderMaintenance();
     if (route.name === 'connect') return renderConnect();
     return renderNotFound();
   };
@@ -1156,7 +1257,7 @@
     main.scrollIntoView({ block: 'start', behavior: 'auto' });
   });
   window.addEventListener('hashchange', () => { routeHasChanged = true; renderCurrentRoute(); });
-  window.addEventListener('pagehide', () => { if (activeController) activeController.abort(); });
+  window.addEventListener('pagehide', () => { if (activeController) activeController.abort(); clearOwner(); if (parseRoute().name === 'admin') main.replaceChildren(); });
   window.addEventListener('pageshow', (event) => { if (event.persisted) renderCurrentRoute(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderCurrentRoute, { once: true });
   else renderCurrentRoute();

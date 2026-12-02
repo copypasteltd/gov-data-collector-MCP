@@ -62,7 +62,7 @@ export class ResearchService {
   async startResearch(principal: Principal, value: unknown) {
     this.requireAccepting();
     const { input, idempotencyKey } = startInput(value, this.config.defaults, this.config.ceilings);
-    const { record, reused } = await this.repository.createResearch(principal.user_id, input, idempotencyKey, researchId => join(this.config.researchDir, researchId));
+    const { record, reused } = await this.repository.createResearch(principal.user_id, input, idempotencyKey, researchId => join(this.config.researchDir, researchId), this.config.admission);
     const info = this.harness.info();
     const warnings = [...(!info.configured ? ['Harness未配置，任务将明确失败，不执行合成研究。'] : []), ...(!info.supports_max_turns ? ['当前Harness接口未提供max_turns硬限制，此值只作为研究说明。'] : []), ...(!info.supports_cancel ? ['当前Harness没有已证实的单会话取消；提交后的取消保留cancel_pending直至真实终结。'] : [])];
     return { research: researchView(record), reused, warnings };
@@ -75,6 +75,26 @@ export class ResearchService {
       return { research: researchView(record), result: record.result };
     }
     return { research: researchView(record), next_poll_seconds: Math.ceil(this.config.pollIntervalMs / 1000) };
+  }
+  async recoverCompletedResult(principal:Principal,researchId:string) {
+    this.requireAccepting();
+    if(!principal.admin) throw new AppError('not_found','结果重收录需要拥有者管理权限。',403);
+    return this.serial(researchId,async()=>{
+      const record=await this.repository.getResearch(principal.user_id,researchId);
+      if(record.status==='completed')return{research:researchView(record),reused:true};
+      if(record.status!=='failed'||record.stage!=='result_format_error'||!record.harness_session_id)throw new AppError('invalid_state','仅原生已结束后的格式失败可重新校验，不重发研究。',409);
+      let cursor=0,completed=false,quiescent=false;
+      for(let page=0;page<200;page++){
+        const events=await this.repository.events(principal.user_id,researchId,cursor,100);
+        for(const event of events.items){if(event.kind==='turn/end'){completed=event.message==='turn ended: completed';quiescent=false;}if(event.kind==='wait_completed'&&completed&&event.message.includes('last turn=completed'))quiescent=true;}
+        cursor=events.next_seq;if(!events.has_more)break;if(page===199)throw new AppError('invalid_state','终结证据超过校核范围，未据结果文件推断完成。',409);
+      }
+      if(!completed||!quiescent)throw new AppError('invalid_state','缺少真实原生completed及wait终结证据，不重新判定完成。',409);
+      const result=researchResult(await this.rawResult(record,{state:'completed',events:[],next_sequence:cursor}),record.research_id);
+      const file=await this.persistResultFile(record,result);
+      const saved=await this.repository.updateResearch(researchId,{status:'completed',stage:'completed',result,result_path:file,error:null,question:null},['failed'],{kind:'result_recovered',message:'依据已持久化的原生completed与wait终结证据，重新校验原始结果；保留原文件，不重发模型、不补造政策或引用。'});
+      return{research:researchView(saved??record),reused:false};
+    });
   }
   async reply(principal: Principal, researchId: string, questionId: string, answer: string, key: string) {
     this.requireAccepting();
@@ -172,6 +192,12 @@ export class ResearchService {
         await writeFile(join(starting.workdir, 'research-context.json'), encoded, {encoding:'utf8',flag:'wx'});
         await this.repository.addEvent(id, 'system_context', '已加载系统登记的地区方法与待核线索；它们不是本次新核实的政策结论。');
       }
+      const validator = [
+        "import { readFile } from 'node:fs/promises';",
+        'import { researchResult } from ' + JSON.stringify(new URL('./validation.js', import.meta.url).href) + ';',
+        'try { const file = new URL(\'./policy-result.json\', import.meta.url); const value = researchResult(JSON.parse(await readFile(file,\'utf8\')), ' + JSON.stringify(starting.research_id) + '); console.log(JSON.stringify({ok:true,policies:value.policies.length,partial:value.partial,notice:\'Format validation only, not source or policy verification.\'})); } catch(error) { console.error(JSON.stringify({ok:false,code:error.code??\'invalid_json\',message:error.message})); process.exitCode=1; }'
+      ].join('\n');
+      await writeFile(join(starting.workdir,'validate-result.mjs'),validator,{encoding:'utf8',flag:'wx'});
       this.requireAccepting();
       const session = await this.harness.createSession({ researchId: id, workdir: starting.workdir });
       const mapped = await this.repository.updateResearch(id, { harness_session_id: session.sessionId, stage: 'submitting', submit_started: true }, ['starting']);
