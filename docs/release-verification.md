@@ -1,12 +1,13 @@
 # Repository publication verification / 仓库发布验证
 
-## Same-site Skill delivery — verified source, production deployment pending
+## Same-site Skill delivery — deployed and verified
 
 - Application regression: **288 passed**, 0 failed; ordinary 313 cases include 25 explicit PostgreSQL skips.
 - Nine new real IPv4-loopback HTTP cases passed: all 19 resource bytes and HEAD responses, fixed short-link redirects, exact ZIP members/CRC, GET/HEAD-only behavior, malicious raw paths, internal/external symlink refusal, missing-resource errors and anonymous documentation separate from private authentication.
 - Nineteen local browser checks passed on desktop and 390px mobile, including actual ZIP downloads matching the build; all test browsers were closed. No database/model work was used.
 - Independent Python ZIP validation confirmed all 19 members match source bytes and the extracted client passes its 9 tests.
-- The current application endpoint was read at port **38970**; the existing production `/skill.md` was **404** before deployment. The credential vault is locked, so production activation and live skill verification remain pending. This local evidence does not establish public HTTPS reachability.
+- Production is deployed and healthy on the existing application listener, port **38970**. **64 live read-only checks** passed: both aliases, exact GET/HEAD bytes for all 19 resources, ZIP identity, relative links, service metadata and real MCP initialization with seven tools. **16 production browser checks** passed on desktop/mobile, including actual ZIP downloads.
+- All 25 release files match the verified source manifest. Before/after comparison preserved **5 public copies / 149 quotations**, declaration/version histories, candidate decisions and research accounting. No new model work or publication was performed. A domain and certificate were not supplied, so public HTTPS ingress remains operator configuration rather than an asserted test result.
 - Hosted CI is checked on the exact delivered commit. [Ingress and URL guide](<reverse-proxy.md>) explains the application port, canonical relative-link path, download URL and explicit public base setting.
 
 ## R13 — exact public-version archives and selected historical delivery

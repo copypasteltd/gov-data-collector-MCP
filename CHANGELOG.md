@@ -4,7 +4,7 @@
 
 - Host the complete 19-file skill and deterministic ZIP on the existing Web listener. `/skill.md` and `/SKILL.md` redirect to a canonical entry that preserves relative reference links; all public resources allow GET/HEAD only.
 - Build only the curated resource list, reject unknown paths and symlinks, and serve scripts as inert text. Add explicit skill URLs to service metadata; private research authorization remains unchanged.
-- Use same-site Skill/quickstart/download links in the connection page. Document application port 38970, PostgreSQL port separation and explicit HTTPS public base configuration. Local real-HTTP tests passed; production deployment is separately verified and is not implied by local success.
+- Use same-site Skill/quickstart/download links in the connection page. Document application port 38970, PostgreSQL port separation and explicit HTTPS public base configuration. Production is deployed and verified: 64 live resource/MCP checks and 16 desktop/mobile browser checks passed, with exact ZIP downloads. All 25 release files matched the source manifest; five public copies, 149 quotations, declaration/version history, candidates and research accounting stayed unchanged. No domain or TLS setting was changed.
 
 ## Complete policy-research MCP usage skill
 

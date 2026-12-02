@@ -10,8 +10,11 @@ Nineteen local browser checks passed, including actual matching ZIP downloads on
 mobile. An independent Python ZIP reader verified every member against source and reran the 9 extracted
 client tests. No database, model or production mutations were performed by these checks.
 
-Production activation is pending the locked deployment credential vault; a production `/skill.md` 404
-was recorded before deployment. Public HTTPS/domain behavior is not inferred from local success.
+Production activation completed after credentials became available. **64 live read-only resource/MCP
+checks** and **16 production browser checks** passed, including matching ZIP downloads on desktop and
+390px mobile. All 25 release files match the source manifest. Before/after checks preserved five public
+copies, 149 quotations, declaration/version histories, candidate decisions and research accounting.
+These internal HTTP checks do not establish public HTTPS/domain behavior; no domain or TLS was changed.
 
 ## R13 — public version archive, exact history and selected report evidence
 
