@@ -1,0 +1,19 @@
+{
+  "url": "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/jys/index.html",
+  "final_url": "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/jys/index.html",
+  "http_status": 404,
+  "headers": {
+    "Server": "nginx",
+    "Date": "Tue, 01 Dec 2026 20:49:04 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Vary": "Accept-Encoding"
+  },
+  "fetched_at": "2026-12-01T20:49:02.886001+00:00",
+  "bytes": 146,
+  "sha256": "55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
+  "body_path": "probe-smzt-2025-jys.html",
+  "coverage": "probe_only; guessed annual child route, not evidence of absent publication everywhere",
+  "max_attempts": 1
+}

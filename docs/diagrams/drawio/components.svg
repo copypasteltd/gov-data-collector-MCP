@@ -1,0 +1,141 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2770 1511" width="2770" height="1511" role="img" aria-label="01 System components / 系统组件">
+  <title>01 System components / 系统组件</title>
+  <desc>Local source-backed XML-subset preview; NOT native draw.io export. Individual objects are in the editable .drawio.</desc>
+  <rect width="2770" height="1511" fill="white" />
+  <text x="60" y="45" font-family="Microsoft YaHei, sans-serif" font-size="25" fill="#172033" font-weight="bold">01 System components / 系统组件</text>
+  <text x="60" y="74" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">SOURCE-BACKED / 源码追溯 · XML-subset preview / 非原生 draw.io 导出</text>
+  <text x="60" y="101" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#172033">SOURCE MODEL / 源码模型（不是部署实测） | REST + MCP share domain services. No invented broker, Agent loop or extra cache.</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#4b5563" />
+    </marker>
+  </defs>
+  <path d="M 380,635 L 530,635" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="clients--http--1" />
+  <path d="M 840,590 L 875,590 L 875,375 L 990,375" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="http--auth--2" />
+  <path d="M 840,620 L 875,620 L 875,635 L 990,635" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="http--mcp--3" />
+  <path d="M 1300,610 L 1335,610 L 1335,375 L 1450,375" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="mcp--research-service--4" />
+  <path d="M 1300,660 L 1335,660 L 1335,610 L 1450,610" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="mcp--policy-service--5" />
+  <path d="M 840,650 L 875,650 L 875,745 L 1415,745 L 1415,660 L 1450,660" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="http--policy-service--6" />
+  <path d="M 840,680 L 955,680 L 955,875 L 990,875" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="http--area-service--7" />
+  <path d="M 1300,875 L 1450,875" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="area-service--geography-repository--8" />
+  <path d="M 1760,330 L 1795,330 L 1795,717.5 L 1910,717.5" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--repository--9" />
+  <path d="M 1760,635 L 1875,635 L 1875,755 L 1910,755" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="policy-service--repository--10" />
+  <path d="M 1760,875 L 1795,875 L 1795,792.5 L 1910,792.5" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="geography-repository--repository--11" />
+  <path d="M 2220,755 L 2255,755 L 2255,635 L 2370,635" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="repository--postgres--12" />
+  <path d="M 1605,450 L 1605,485 L 1415,485 L 1415,765 L 1605,765 L 1605,800" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--geography-repository--13" />
+  <path d="M 1760,360 L 1875,360 L 1875,255 L 1910,255" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--prompt--14" />
+  <path d="M 1760,390 L 1875,390 L 1875,505 L 1910,505" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--adapter--15" />
+  <path d="M 1760,420 L 2335,420 L 2335,895 L 1875,895 L 1875,1005 L 1910,1005" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--workspace--16" />
+  <rect x="70" y="560" width="310" height="150" rx="12" fill="#f5f5f5" stroke="#666666" stroke-width="1.5" data-model-id="clients" />
+  <text x="84" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Web / MCP clients</text>
+  <text x="84" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">公开浏览与持 Key 请求</text>
+  <text x="84" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/http.ts:94</text>
+  <rect x="530" y="560" width="310" height="150" rx="12" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5" data-model-id="http" />
+  <text x="544" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">HTTP server</text>
+  <text x="544" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">静态资源 · REST · /mcp</text>
+  <text x="544" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/http.ts:76</text>
+  <rect x="990" y="300" width="310" height="150" rx="12" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5" data-model-id="auth" />
+  <text x="1004" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">API-key principal</text>
+  <text x="1004" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">Bearer 或 X-API-Key</text>
+  <text x="1004" y="371" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">SHA-256 / timingSafeEqual</text>
+  <text x="1004" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/auth.ts:6</text>
+  <rect x="990" y="560" width="310" height="150" rx="12" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5" data-model-id="mcp" />
+  <text x="1004" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Stateless MCP transport</text>
+  <text x="1004" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">7 tools · 每 HTTP 请求实例</text>
+  <text x="1004" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/mcp.ts:12</text>
+  <rect x="990" y="800" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="area-service" />
+  <text x="1004" y="825" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">AreaService</text>
+  <text x="1004" y="848" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">summary / list / detail</text>
+  <text x="1004" y="871" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">只读 HTTP 地区目录</text>
+  <text x="1004" y="938" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/area-service.ts:5</text>
+  <rect x="1450" y="300" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="research-service" />
+  <text x="1464" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">ResearchService</text>
+  <text x="1464" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">持久受理 · 定时观察 · 单执行槽</text>
+  <text x="1464" y="371" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">业务层不自建 Agent loop</text>
+  <text x="1464" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/research-service.ts:49</text>
+  <rect x="1450" y="560" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="policy-service" />
+  <text x="1464" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">PolicyService</text>
+  <text x="1464" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">公开目录 / 私有结果</text>
+  <text x="1464" y="631" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">显式发布与撤回</text>
+  <text x="1464" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/policy-service.ts:19</text>
+  <rect x="1450" y="800" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="geography-repository" />
+  <text x="1464" y="825" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">GeographyRepository</text>
+  <text x="1464" y="848" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照 / 血缘 / 公开关联</text>
+  <text x="1464" y="871" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">受限研究上下文</text>
+  <text x="1464" y="938" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:254</text>
+  <rect x="1910" y="180" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="prompt" />
+  <text x="1924" y="205" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Research prompt</text>
+  <text x="1924" y="228" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">目标 / 参数 / 系统线索</text>
+  <text x="1924" y="251" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">结果字段与缺口约定</text>
+  <text x="1924" y="318" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/prompt.ts:2</text>
+  <rect x="1910" y="430" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="adapter" />
+  <text x="1924" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">DeepSeekHarnessAdapter</text>
+  <text x="1924" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">原生 session / prompt / wait</text>
+  <text x="1924" y="501" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">不自建检索或 LLM 循环</text>
+  <text x="1924" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/harness/adapter.ts:339</text>
+  <rect x="1910" y="680" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="repository" />
+  <text x="1924" y="705" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Repository / pg Pool</text>
+  <text x="1924" y="728" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">参数化 SQL · 事务</text>
+  <text x="1924" y="751" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">运行锁专用连接</text>
+  <text x="1924" y="818" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/repository.ts:299</text>
+  <rect x="1910" y="930" width="310" height="150" rx="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" data-model-id="workspace" />
+  <text x="1924" y="955" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Research workspace</text>
+  <text x="1924" y="978" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">input / context / result / report</text>
+  <text x="1924" y="1001" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">材料副本；PG 结果为权威</text>
+  <text x="1924" y="1068" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/research-service.ts:166</text>
+  <rect x="2370" y="560" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="postgres" />
+  <text x="2384" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">PostgreSQL</text>
+  <text x="2384" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">9 business + 1 internal table</text>
+  <text x="2384" y="631" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">权威任务 / 结果 / 公开库</text>
+  <text x="2384" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/schema.ts:10</text>
+  <rect x="429.0" y="616.0" width="38" height="19" fill="white" />
+  <text x="432.0" y="630.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1</text>
+  <rect x="858.5" y="571.0" width="38" height="19" fill="white" />
+  <text x="861.5" y="585.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2</text>
+  <rect x="858.5" y="601.0" width="38" height="19" fill="white" />
+  <text x="861.5" y="615.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3</text>
+  <rect x="1318.5" y="591.0" width="38" height="19" fill="white" />
+  <text x="1321.5" y="605.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4</text>
+  <rect x="1318.5" y="641.0" width="38" height="19" fill="white" />
+  <text x="1321.5" y="655.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5</text>
+  <rect x="858.5" y="631.0" width="38" height="19" fill="white" />
+  <text x="861.5" y="645.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6</text>
+  <rect x="889.0" y="661.0" width="38" height="19" fill="white" />
+  <text x="892.0" y="675.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7</text>
+  <rect x="1349.0" y="856.0" width="38" height="19" fill="white" />
+  <text x="1352.0" y="870.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8</text>
+  <rect x="1778.5" y="311.0" width="38" height="19" fill="white" />
+  <text x="1781.5" y="325.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9</text>
+  <rect x="1809.0" y="616.0" width="38" height="19" fill="white" />
+  <text x="1812.0" y="630.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10</text>
+  <rect x="1778.5" y="856.0" width="38" height="19" fill="white" />
+  <text x="1781.5" y="870.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11</text>
+  <rect x="2238.5" y="736.0" width="38" height="19" fill="white" />
+  <text x="2241.5" y="750.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R12</text>
+  <rect x="1606.0" y="448.5" width="38" height="19" fill="white" />
+  <text x="1609.0" y="462.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R13</text>
+  <rect x="1809.0" y="341.0" width="38" height="19" fill="white" />
+  <text x="1812.0" y="355.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R14</text>
+  <rect x="1809.0" y="371.0" width="38" height="19" fill="white" />
+  <text x="1812.0" y="385.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R15</text>
+  <rect x="1809.0" y="401.0" width="38" height="19" fill="white" />
+  <text x="1812.0" y="415.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R16</text>
+  <text x="60" y="1143" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#4b5563">Legend: blue=module | orange=HTTP/MCP | purple=auth/config | green=database | yellow=artifact | gray=external</text>
+  <text x="60.0" y="1182" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1  clients → http | HTTP requests</text>
+  <text x="60.0" y="1228" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2  http → auth | request principal</text>
+  <text x="60.0" y="1274" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3  http → mcp | /mcp</text>
+  <text x="60.0" y="1320" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4  mcp → research-service | start / get / reply / cancel</text>
+  <text x="60.0" y="1366" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5  mcp → policy-service | policy_search / policy_get</text>
+  <text x="60.0" y="1412" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6  http → policy-service | catalog / publish / unpublish</text>
+  <text x="943.3333333333334" y="1182" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7  http → area-service | /api/areas GET</text>
+  <text x="943.3333333333334" y="1228" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8  area-service → geography-repository | summary / list / detail</text>
+  <text x="943.3333333333334" y="1274" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9  research-service → repository | idempotency / state / events</text>
+  <text x="943.3333333333334" y="1320" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10  policy-service → repository | public copy / owner scoped read</text>
+  <text x="943.3333333333334" y="1366" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11  geography-repository → repository | snapshot / write transaction</text>
+  <text x="943.3333333333334" y="1412" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R12  repository → postgres | SQL + advisory locks</text>
+  <text x="1826.6666666666667" y="1182" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R13  research-service → geography-repository | systemContext(region)</text>
+  <text x="1826.6666666666667" y="1228" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R14  research-service → prompt | buildResearchPrompt</text>
+  <text x="1826.6666666666667" y="1274" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R15  research-service → adapter | create / submit / observe</text>
+  <text x="1826.6666666666667" y="1320" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R16  research-service → workspace | write input/context; read result</text>
+</svg>

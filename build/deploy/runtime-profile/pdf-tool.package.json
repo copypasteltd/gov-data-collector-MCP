@@ -1,0 +1,9 @@
+{
+  "name": "policy-tool-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./pdf-tool.mjs",
+  "exports": "./pdf-tool.mjs",
+  "dsh": { "bundle": { "patch": "pdf.patch.yml" } }
+}

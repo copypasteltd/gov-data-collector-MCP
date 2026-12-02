@@ -1,0 +1,7 @@
+{
+  "rules": [
+    "no-direct-internet-to-database",
+    "trust-boundaries-use-protocol",
+    "accessible-contrast"
+  ]
+}

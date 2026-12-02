@@ -1,0 +1,23 @@
+{
+  "url": "https://www.heyuan.gov.cn/zjhy/hygk/ygqhyrk/content/post_693304.html",
+  "final_url": "https://www.heyuan.gov.cn/zjhy/hygk/ygqhyrk/content/post_693304.html",
+  "http_status": 200,
+  "fetched_at": "2026-12-01T20:48:49.419828+00:00",
+  "sha256": "a570e906579d7242f03b9105a33805171ef22cf8744e0ff84710c77505875f9f",
+  "bytes": 43382,
+  "content_type": "text/html; charset=utf-8",
+  "headers": {
+    "Server": "nginx",
+    "Date": "Tue, 01 Dec 2026 20:48:51 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "upgrade-insecure-requests"
+  },
+  "body_path": "heyuan-2026-division-overview.html",
+  "source_tier": "primary_official",
+  "coverage": "2026-03-07 official overview: 5 counties+1 district; 94 towns+1 ethnic township+6 streets; not a full 2026 list",
+  "attempts": []
+}

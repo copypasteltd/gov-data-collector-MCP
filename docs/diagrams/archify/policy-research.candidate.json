@@ -1,0 +1,506 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Policy Research — Persisted Lifecycle",
+    "locale": "en",
+    "output": ".archify/lifecycle-policy-research-20261202-070500/policy-research.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:copypasteltd/gov-data-collector-MCP.git",
+      "revision": "7ba6e551f82b2682fd5b1c1fee98d24275487ae8",
+      "link_mode": "local-only"
+    }
+  },
+  "mainPath": [
+    "queued",
+    "starting",
+    "running",
+    "completed"
+  ],
+  "states": [
+    {
+      "id": "queued",
+      "type": "start",
+      "label": "queued",
+      "sublabel": "Accepted in PG",
+      "sources": [
+        {
+          "path": "build/src/storage/repository.ts",
+          "line": 338,
+          "end_line": 354,
+          "label": "Insert queued"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 104,
+          "end_line": 113,
+          "label": "Cancel before dispatch"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 153,
+          "end_line": 187,
+          "label": "Claim or launch failure"
+        }
+      ]
+    },
+    {
+      "id": "starting",
+      "type": "active",
+      "label": "starting",
+      "sublabel": "Create / submit once",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 163,
+          "end_line": 187,
+          "label": "Actual startup writes"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 33,
+          "end_line": 43,
+          "label": "Restart reconciliation"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 190,
+          "end_line": 313,
+          "label": "Observed state writes"
+        }
+      ]
+    },
+    {
+      "id": "running",
+      "type": "active",
+      "label": "running",
+      "sublabel": "Original session",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 119,
+          "end_line": 138,
+          "label": "Cancellation intent write"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 190,
+          "end_line": 241,
+          "label": "Observe branches + writes"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 302,
+          "end_line": 313,
+          "label": "Validate + finish"
+        }
+      ]
+    },
+    {
+      "id": "needs_input",
+      "type": "waiting",
+      "label": "needs_input",
+      "sublabel": "Native question",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 79,
+          "end_line": 101,
+          "label": "Reply dispatch"
+        },
+        {
+          "path": "build/src/storage/repository.ts",
+          "line": 519,
+          "end_line": 542,
+          "label": "Reply state SQL"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 119,
+          "end_line": 313,
+          "label": "Observe / cancel retention"
+        }
+      ]
+    },
+    {
+      "id": "cancel_pending",
+      "type": "waiting",
+      "label": "cancel_pending",
+      "sublabel": "Stop unconfirmed",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 119,
+          "end_line": 138,
+          "label": "Request / confirm cancel"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 190,
+          "end_line": 313,
+          "label": "Natural outcome + pending question"
+        },
+        {
+          "path": "build/src/storage/repository.ts",
+          "line": 532,
+          "end_line": 542,
+          "label": "Preserve cancel intent"
+        }
+      ]
+    },
+    {
+      "id": "interrupted",
+      "type": "waiting",
+      "label": "interrupted",
+      "sublabel": "State uncertain",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 33,
+          "end_line": 43,
+          "label": "Restart no re-prompt"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 119,
+          "end_line": 313,
+          "label": "Submission + observation uncertainty"
+        },
+        {
+          "path": "build/src/harness/adapter.ts",
+          "line": 849,
+          "end_line": 875,
+          "label": "Resume never re-submits"
+        }
+      ]
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "completed",
+      "sublabel": "Ended, not approved",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 302,
+          "end_line": 313,
+          "label": "Valid result finish"
+        },
+        {
+          "path": "build/src/domain/prompt.ts",
+          "line": 9,
+          "end_line": 15,
+          "label": "Not policy adjudication"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "failed",
+      "sublabel": "Execution error",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 153,
+          "end_line": 187,
+          "label": "Launch failure writes"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 190,
+          "end_line": 224,
+          "label": "Runtime failure write"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 302,
+          "end_line": 313,
+          "label": "Invalid result failure"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "cancelled",
+      "sublabel": "Stop evidenced",
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 104,
+          "end_line": 138,
+          "label": "Queued / confirmed cancellation"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 190,
+          "end_line": 220,
+          "label": "No-submit or native cancelled"
+        },
+        {
+          "path": "build/src/harness/adapter.ts",
+          "line": 791,
+          "end_line": 832,
+          "label": "Native wait outcome"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "queued-starting",
+      "from": "queued",
+      "to": "starting",
+      "label": "claim slot",
+      "variant": "default"
+    },
+    {
+      "id": "starting-running",
+      "from": "starting",
+      "to": "running",
+      "label": "submitted",
+      "variant": "default"
+    },
+    {
+      "id": "running-completed",
+      "from": "running",
+      "to": "completed",
+      "label": "valid result",
+      "variant": "default"
+    },
+    {
+      "id": "queued-failed",
+      "from": "queued",
+      "to": "failed",
+      "label": "failure",
+      "variant": "default"
+    },
+    {
+      "id": "queued-cancelled",
+      "from": "queued",
+      "to": "cancelled",
+      "label": "before submit",
+      "variant": "security"
+    },
+    {
+      "id": "starting-failed",
+      "from": "starting",
+      "to": "failed",
+      "label": "failure",
+      "variant": "default"
+    },
+    {
+      "id": "starting-interrupted",
+      "from": "starting",
+      "to": "interrupted",
+      "label": "uncertain",
+      "variant": "default"
+    },
+    {
+      "id": "running-interrupted",
+      "from": "running",
+      "to": "interrupted",
+      "label": "uncertain",
+      "variant": "default"
+    },
+    {
+      "id": "needs_input-interrupted",
+      "from": "needs_input",
+      "to": "interrupted",
+      "label": "uncertain",
+      "variant": "default"
+    },
+    {
+      "id": "running-needs_input",
+      "from": "running",
+      "to": "needs_input",
+      "label": "question",
+      "variant": "default"
+    },
+    {
+      "id": "starting-needs_input",
+      "from": "starting",
+      "to": "needs_input",
+      "label": "question",
+      "variant": "default"
+    },
+    {
+      "id": "interrupted-needs_input",
+      "from": "interrupted",
+      "to": "needs_input",
+      "label": "question",
+      "variant": "default"
+    },
+    {
+      "id": "needs_input-running",
+      "from": "needs_input",
+      "to": "running",
+      "label": "reply",
+      "variant": "default"
+    },
+    {
+      "id": "interrupted-running",
+      "from": "interrupted",
+      "to": "running",
+      "label": "running",
+      "variant": "default"
+    },
+    {
+      "id": "starting-cancel_pending",
+      "from": "starting",
+      "to": "cancel_pending",
+      "label": "cancel / limit",
+      "variant": "security"
+    },
+    {
+      "id": "running-cancel_pending",
+      "from": "running",
+      "to": "cancel_pending",
+      "label": "cancel / limit",
+      "variant": "security"
+    },
+    {
+      "id": "needs_input-cancel_pending",
+      "from": "needs_input",
+      "to": "cancel_pending",
+      "label": "cancel / limit",
+      "variant": "security"
+    },
+    {
+      "id": "interrupted-cancel_pending",
+      "from": "interrupted",
+      "to": "cancel_pending",
+      "label": "cancel / limit",
+      "variant": "security"
+    },
+    {
+      "id": "cancel_pending-completed",
+      "from": "cancel_pending",
+      "to": "completed",
+      "label": "valid result",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cancel_pending-failed",
+      "from": "cancel_pending",
+      "to": "failed",
+      "label": "failure",
+      "variant": "default"
+    },
+    {
+      "id": "cancel_pending-cancelled",
+      "from": "cancel_pending",
+      "to": "cancelled",
+      "label": "stop proof",
+      "variant": "security"
+    },
+    {
+      "id": "needs_input-completed",
+      "from": "needs_input",
+      "to": "completed",
+      "label": "valid result",
+      "variant": "default"
+    },
+    {
+      "id": "interrupted-completed",
+      "from": "interrupted",
+      "to": "completed",
+      "label": "valid result",
+      "variant": "default"
+    },
+    {
+      "id": "starting-completed",
+      "from": "starting",
+      "to": "completed",
+      "label": "valid result",
+      "variant": "default"
+    },
+    {
+      "id": "running-failed",
+      "from": "running",
+      "to": "failed",
+      "label": "failure",
+      "variant": "default"
+    },
+    {
+      "id": "needs_input-failed",
+      "from": "needs_input",
+      "to": "failed",
+      "label": "failure",
+      "variant": "default"
+    },
+    {
+      "id": "interrupted-failed",
+      "from": "interrupted",
+      "to": "failed",
+      "label": "failure",
+      "variant": "default"
+    },
+    {
+      "id": "starting-cancelled",
+      "from": "starting",
+      "to": "cancelled",
+      "label": "stop proof",
+      "variant": "default"
+    },
+    {
+      "id": "running-cancelled",
+      "from": "running",
+      "to": "cancelled",
+      "label": "stop proof",
+      "variant": "default"
+    },
+    {
+      "id": "needs_input-cancelled",
+      "from": "needs_input",
+      "to": "cancelled",
+      "label": "stop proof",
+      "variant": "default"
+    },
+    {
+      "id": "interrupted-cancelled",
+      "from": "interrupted",
+      "to": "cancelled",
+      "label": "stop proof",
+      "variant": "default"
+    },
+    {
+      "id": "cancel_pending-interrupted",
+      "from": "cancel_pending",
+      "to": "interrupted",
+      "label": "uncertain",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "State authority + recovery",
+      "items": [
+        "These are persisted status values, not stage strings. ResearchService owns transitions; Repository performs expected-status SQL writes. Queued work is held in PostgreSQL, not a separate queue service.",
+        "Restart observes/resumes the original mapped session without a new prompt. Missing mapping + submit_started writes interrupted (including a previous cancel_pending); no dispatch writes failed. Interrupted remains an occupied slot, not a retry instruction.",
+        "Exit cases: failure = missing configuration, pre-dispatch launch failure, observed runtime failure, or invalid/missing final result. uncertain = submit, reply delivery, observation, or native state cannot be confirmed. Source citations are on the state being left."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cancellation is intent until proven",
+      "items": [
+        "Queued cancel before mapping/dispatch is confirmed. Every other nonterminal cancel or runtime limit records cancel_pending; this adapter has no per-session cancel API and does not kill the shared runtime.",
+        "Reply delivery marks the current question answered but never clears cancel_pending. During ordinary observation, pending native questions and unknown state only update stage/question, not cancellation status. Restart without a mapping is the separately shown uncertainty path.",
+        "Arrow cases: question = observed native current question; reply = confirmed answer write; running = observed native running. cancel / limit = owner cancellation or elapsed runtime metadata limit, not enforced process termination. valid result = native completed plus structured result validation, including natural completion after cancellation."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Natural endings + public scope",
+      "items": [
+        "Observed completed passes result validation before completed; invalid/missing structured result becomes failed. Natural completion may win after cancel intent; it is never relabeled cancelled.",
+        "Native stop proof can settle any observed unsettled task as cancelled. With no session and no dispatch, observation settles cancel_pending as cancelled and other unsettled states as failed. Self/status-preserving observations are omitted.",
+        "completed means this execution ended, not policy approval, human review or automatic publication. Publish is a separate owner-confirmed operation."
+      ]
+    }
+  ]
+}

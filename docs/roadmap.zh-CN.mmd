@@ -1,0 +1,37 @@
+gantt
+    title Gov Data Collector MCP - 六周规划估算
+    dateFormat YYYY-MM-DD
+    axisFormat %m-%d
+    todayMarker off
+    %% Calendar days; bars are estimates; milestones are approval gates.
+    %% Upstream hard cancellation and fee caps are intentionally undated.
+    section 已观察基线
+        已实现基线观察点 :done, milestone, m0, 2026-12-02, 0d
+    section 批准与资源
+        批准范围资源与证据规则 :crit, p0, 2026-12-03, 3d
+        G1 范围批准 :milestone, m1, after p0, 0d
+    section 区划与身份并行
+        核查2026区划变更与官方代码 :r1, after m1, 6d
+        核查来源身份与辖属 :crit, s1, after m1, 6d
+        区划版本与证据对账 :r2, after r1, 2d
+    section 来源就绪
+        有界来源HTTP检查 :crit, s2, after s1, 5d
+        绑定政策栏目与部门 :crit, s3, after s2 r2, 4d
+        G2 试点来源批准 :milestone, m2, after s3, 0d
+    section 县域与主题试点
+        批准县域与主题批次清单 :crit, b0, after m2, 2d
+        A批政策原文研究 :crit, b1, after b0, 4d
+        试点样本复核与纠偏 :crit, q1, after b1, 3d
+        G3 试点继续或暂停 :milestone, m3, after q1, 0d
+    section 样本质量与法规效力
+        B批经批准样本扩展 :crit, b2, after m3, 4d
+        质量与重复项对账 :crit, q2, after b2, 3d
+        法规效力日期与人工复核 :crit, q3, after q2, 3d
+    section 界面与权限边界
+        覆盖页与浏览器验收 :u1, after m3, 4d
+        权限边界与后台需求调查 :u2, after u1, 2d
+        G4 样本与界面验收 :milestone, m4, after q3 u2, 0d
+    section 缓冲与下一轮决策
+        复查与修复缓冲 :crit, w1, after m4, 3d
+        结项评估与下轮有界待办 :crit, d1, after w1, 2d
+        G5 复盘与重新排期 :milestone, m5, after d1, 0d

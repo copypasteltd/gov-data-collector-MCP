@@ -1,0 +1,11 @@
+# Minimal native Cordis tool; no agent or search replacement.
+- insert:
+    - id: policy-tool-pdf
+      name: policy-tool-pdf
+      config:
+        maxBytes: 20971520
+        maxPages: 10
+        maxDocumentPages: 500
+        maxChars: 40000
+        timeoutMs: 45000
+        maxRedirects: 5

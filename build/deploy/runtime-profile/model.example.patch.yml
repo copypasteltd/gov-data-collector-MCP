@@ -1,0 +1,20 @@
+# Example only. Copy to a private file and configure an authorized endpoint/model.
+# Never commit the private copy or a model credential.
+- id: llm-pi-ai
+  config:
+    providers:
+      policy-provider:
+        displayName: Policy Research Provider
+        api: openai-completions
+        baseURL: https://api.example.invalid/v1
+        apiKeyEnv: POLICY_MODEL_API_KEY
+        models:
+          - id: YOUR_MODEL_ID
+            name: Your authorized text model
+            contextWindow: 128000
+            maxTokens: 16384
+            input: [text]
+- id: agent-default-model
+  config:
+    provider: policy-provider
+    model: YOUR_MODEL_ID

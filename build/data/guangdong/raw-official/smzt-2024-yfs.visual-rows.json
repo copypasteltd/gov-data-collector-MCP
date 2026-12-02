@@ -1,0 +1,33 @@
+{
+  "city": "云浮市",
+  "rows": [
+    [
+      "云城区",
+      "街道：云城、高峰、河口、安塘镇：腰古、思劳、前锋、南盛",
+      "4个街道4个镇"
+    ],
+    [
+      "云安区",
+      "镇：六都、都杨、富林、镇安、白石、高村、石城",
+      "7个镇"
+    ],
+    [
+      "罗定市",
+      "街道：罗城、附城、双东、素龙镇：华石、苹塘、金鸡、围底、船步、罗平、太平、罗镜、生江、连州、分界、黎少、泗纶、加益、榃滨、龙湾、䓣塘",
+      "4个街道17个镇"
+    ],
+    [
+      "新兴县",
+      "镇：新城、水台、车岗、东成、稔村、大江、六祖、太平、河头、天堂、簕竹、里洞",
+      "12个镇"
+    ],
+    [
+      "郁南县",
+      "镇：都城、东坝、宋桂、连滩、河口、大湾、建城、千官、通门、桂圩、平台、宝珠、历洞、大方、南江口",
+      "15个镇"
+    ]
+  ],
+  "transcriptionMethod": "read_image visual transcription of original official PNG; subtype count checks performed by parser",
+  "sourceImageFile": "smzt-2024-yfs-table.png",
+  "sourcePageUrl": "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/yfs/index.html"
+}

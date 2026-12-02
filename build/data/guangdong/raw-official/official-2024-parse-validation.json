@@ -1,0 +1,211 @@
+{
+  "province": 1,
+  "city": 21,
+  "county": 122,
+  "township": 1613,
+  "townshipTypes": {
+    "street": 490,
+    "town": 1112,
+    "ethnic_township": 7,
+    "township": 4
+  },
+  "completeFor2024AnnualSnapshot": true,
+  "issues": [],
+  "cityCounts": [
+    {
+      "cityName": "广州市",
+      "countyCount": 11,
+      "townshipCounts": {
+        "street": 143,
+        "town": 34
+      },
+      "total": 177
+    },
+    {
+      "cityName": "深圳市",
+      "countyCount": 9,
+      "townshipCounts": {
+        "street": 74
+      },
+      "total": 74
+    },
+    {
+      "cityName": "珠海市",
+      "countyCount": 3,
+      "townshipCounts": {
+        "street": 10,
+        "town": 15
+      },
+      "total": 25
+    },
+    {
+      "cityName": "汕头市",
+      "countyCount": 7,
+      "townshipCounts": {
+        "street": 37,
+        "town": 30
+      },
+      "total": 67
+    },
+    {
+      "cityName": "佛山市",
+      "countyCount": 5,
+      "townshipCounts": {
+        "street": 11,
+        "town": 21
+      },
+      "total": 32
+    },
+    {
+      "cityName": "韶关市",
+      "countyCount": 10,
+      "townshipCounts": {
+        "street": 10,
+        "town": 94,
+        "ethnic_township": 1
+      },
+      "total": 105
+    },
+    {
+      "cityName": "河源市",
+      "countyCount": 6,
+      "townshipCounts": {
+        "street": 6,
+        "town": 94,
+        "ethnic_township": 1
+      },
+      "total": 101
+    },
+    {
+      "cityName": "梅州市",
+      "countyCount": 8,
+      "townshipCounts": {
+        "street": 6,
+        "town": 104
+      },
+      "total": 110
+    },
+    {
+      "cityName": "惠州市",
+      "countyCount": 5,
+      "townshipCounts": {
+        "street": 22,
+        "town": 48,
+        "ethnic_township": 1
+      },
+      "total": 71
+    },
+    {
+      "cityName": "汕尾市",
+      "countyCount": 4,
+      "townshipCounts": {
+        "street": 14,
+        "town": 40
+      },
+      "total": 54
+    },
+    {
+      "cityName": "东莞市",
+      "countyCount": 0,
+      "townshipCounts": {
+        "street": 4,
+        "town": 28
+      },
+      "total": 32
+    },
+    {
+      "cityName": "中山市",
+      "countyCount": 0,
+      "townshipCounts": {
+        "street": 8,
+        "town": 15
+      },
+      "total": 23
+    },
+    {
+      "cityName": "江门市",
+      "countyCount": 7,
+      "townshipCounts": {
+        "street": 12,
+        "town": 61
+      },
+      "total": 73
+    },
+    {
+      "cityName": "阳江市",
+      "countyCount": 4,
+      "townshipCounts": {
+        "street": 10,
+        "town": 38
+      },
+      "total": 48
+    },
+    {
+      "cityName": "湛江市",
+      "countyCount": 9,
+      "townshipCounts": {
+        "street": 38,
+        "town": 82,
+        "township": 2
+      },
+      "total": 122
+    },
+    {
+      "cityName": "茂名市",
+      "countyCount": 5,
+      "townshipCounts": {
+        "street": 26,
+        "town": 86
+      },
+      "total": 112
+    },
+    {
+      "cityName": "肇庆市",
+      "countyCount": 8,
+      "townshipCounts": {
+        "street": 17,
+        "town": 87,
+        "ethnic_township": 1
+      },
+      "total": 105
+    },
+    {
+      "cityName": "清远市",
+      "countyCount": 8,
+      "townshipCounts": {
+        "street": 5,
+        "town": 77,
+        "ethnic_township": 3
+      },
+      "total": 85
+    },
+    {
+      "cityName": "潮州市",
+      "countyCount": 3,
+      "townshipCounts": {
+        "street": 5,
+        "town": 41
+      },
+      "total": 46
+    },
+    {
+      "cityName": "揭阳市",
+      "countyCount": 5,
+      "townshipCounts": {
+        "street": 24,
+        "town": 62,
+        "township": 2
+      },
+      "total": 88
+    },
+    {
+      "cityName": "云浮市",
+      "countyCount": 5,
+      "townshipCounts": {
+        "street": 8,
+        "town": 55
+      },
+      "total": 63
+    }
+  ]
+}

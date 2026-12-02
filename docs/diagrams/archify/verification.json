@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "description": "Public summary of original artifact-bound receipts, not an Archify receipt",
+  "source_repository": {
+    "url": "git@github.com:copypasteltd/gov-data-collector-MCP.git",
+    "revision": "7ba6e551f82b2682fd5b1c1fee98d24275487ae8",
+    "link_mode": "local-only"
+  },
+  "diagrams": [
+    {
+      "diagram": "architecture",
+      "html": "policy-mcp.html",
+      "candidate": "policy-mcp.candidate.json",
+      "nodes": 10,
+      "relationships": 13,
+      "source_references": 23,
+      "quality": "showcase",
+      "validation": {
+        "checksPassed": 9,
+        "checkCount": 9,
+        "compositionProfile": "showcase",
+        "compositionStatus": "pass",
+        "errors": 0,
+        "warnings": 0
+      },
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "strict_check": "pass",
+        "browser_check": "fail"
+      },
+      "overall_finalize": "fail",
+      "provenance_original": "current",
+      "public_copy": "byte-identical; no new delivery receipt claimed",
+      "candidate_sha256": "263023d810c26da6bd97bca408135445e7bde1ebae914e6379fdfbb7d871257d",
+      "html_sha256": "143b531fef0b2b58eae6ded2c1d555855438aeecf3990b04f7e50e3f73cef9e2",
+      "html_bytes": 854727,
+      "browser_error": "viewer/browser-check-runtime",
+      "browser_measurements_completed": 0,
+      "visual_review": "not-requested",
+      "screenshots": 0
+    },
+    {
+      "diagram": "lifecycle",
+      "html": "policy-research.html",
+      "candidate": "policy-research.candidate.json",
+      "nodes": 9,
+      "relationships": 32,
+      "source_references": 26,
+      "quality": "showcase",
+      "validation": {
+        "checksPassed": 9,
+        "checkCount": 9,
+        "compositionProfile": "showcase",
+        "compositionStatus": "pass",
+        "errors": 0,
+        "warnings": 0
+      },
+      "gates": {
+        "validate": "pass",
+        "deliver": "pass",
+        "strict_check": "pass",
+        "browser_check": "fail"
+      },
+      "overall_finalize": "fail",
+      "provenance_original": "current",
+      "public_copy": "byte-identical; no new delivery receipt claimed",
+      "candidate_sha256": "18917eb2892834f43787bf2e8c511f4b946c013f81000fb371162dcd7b8744a7",
+      "html_sha256": "77aff888b473f0f3129acb2edfa59b1f8bf2c9d4675de91e1999dcf0c994ccf1",
+      "html_bytes": 874087,
+      "browser_error": "viewer/browser-check-runtime",
+      "browser_measurements_completed": 0,
+      "visual_review": "not-requested",
+      "screenshots": 0
+    }
+  ],
+  "limitation": "Both finalize commands returned non-zero at automated browser-check: Windows Edge DevTools pipe closed before a response. No browser layout/theme/readability or visual acceptance claim. Local receipts retain original machine paths and are intentionally not included.",
+  "open": "Download HTML and open locally; GitHub does not render repository HTML as an interactive page."
+}

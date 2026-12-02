@@ -1,0 +1,28 @@
+{
+  "city": "阳江市",
+  "rows": [
+    [
+      "江城区",
+      "街道：城北、南恩、城南、中洲、城东、白沙、岗列、城西镇：埠场、平冈、闸坡、双捷",
+      "8个街道4个镇"
+    ],
+    [
+      "阳东区",
+      "镇：东城、北惯、那龙、东平、雅韶、大沟、新洲、合山、塘坪、大八、红丰",
+      "11个镇"
+    ],
+    [
+      "阳春市",
+      "街道：春城、河西镇：河塱、松柏、陂面、合水、春湾、岗美、河口、潭水、八甲、双滘、永宁、圭岗、石望、马水、三甲",
+      "2个街道15个镇"
+    ],
+    [
+      "阳西县",
+      "镇：织篢、程村、塘口、上洋、溪头、儒洞、新墟、沙扒",
+      "8个镇"
+    ]
+  ],
+  "transcriptionMethod": "read_image visual transcription of original official PNG; subtype count checks performed by parser",
+  "sourceImageFile": "smzt-2024-yjs-table.png",
+  "sourcePageUrl": "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/yjs/index.html"
+}

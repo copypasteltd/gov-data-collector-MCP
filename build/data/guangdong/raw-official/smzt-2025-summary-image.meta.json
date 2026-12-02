@@ -1,0 +1,30 @@
+{
+  "url": "https://smzt.gd.gov.cn/img/1/1573/1573773/4849400.jpg",
+  "final_url": "https://smzt.gd.gov.cn/img/1/1573/1573773/4849400.jpg",
+  "http_status": 200,
+  "fetched_at": "2026-12-01T20:33:39.925268+00:00",
+  "sha256": "d6fcb2cf1f2b1310190f0958506c57f453156aa4b88a9cd8222ed4d54a791f3b",
+  "bytes": 289926,
+  "content_type": "image/jpeg",
+  "headers": {
+    "Server": "*****",
+    "Date": "Tue, 01 Dec 2026 20:33:41 GMT",
+    "Content-Type": "image/jpeg",
+    "Content-Length": "289926",
+    "Last-Modified": "Thu, 29 Jan 2026 07:32:00 GMT",
+    "Connection": "close",
+    "ETag": "\"697b0cf0-46c86\"",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "manifest-src 'self';",
+    "X-Xss-Protection": "1;mode=block",
+    "Set-Cookie": "Path=/; HttpOnly; Secure",
+    "Referrer-Policy": "origin",
+    "X-Download-Options": "noopen",
+    "X-Permitted-Cross-Domain-Policies": "none",
+    "Accept-Ranges": "bytes"
+  },
+  "body_path": "smzt-2025-summary-image.jpg",
+  "source_tier": "primary_official",
+  "coverage": "annual-summary",
+  "attempts": []
+}

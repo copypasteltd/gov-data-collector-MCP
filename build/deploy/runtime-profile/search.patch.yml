@@ -1,0 +1,42 @@
+# Community dsh-free-search@0.9.95 is not an official DeepSeek plugin.
+# Its selected bundle supplies the web-search-free insert. This overlay edits
+# that existing row by id; do not insert the same plugin a second time.
+# Native base row: web; native anonymous fetch provider id: http.
+- id: web
+  config:
+    searchProvider: ddg
+    fetchProvider: http
+
+- id: web-search-free
+  config:
+    provider: bing
+    allowedEngines: [bing, ddg, ddg-lite, searxng]
+    fallbackOrder: [bing, ddg, ddg-lite, searxng]
+    keylessFirst: true
+    fetchProviderTakeover: false
+    fetchProviderForce: false
+    browserFetch: false
+    slashCommands: false
+    sidebarEntry: false
+    legacyYamlMigrated: true
+    lang: zh
+    bingMarket: zh-CN
+    disabledTools: [free_search_test, video_search, weather, domain_search]
+
+- id: tool-web
+  config:
+    search: true
+    fetch: true
+    searchMaxResults: 10
+    searchMaxQueries: 10
+    searchSummaryMaxChars: 800
+    searchTimeoutMs: 60000
+    fetchTimeoutMs: 45000
+    fetchMaxOutputChars: 200000
+
+- id: web-fetch-http
+  config:
+    maxResponseBytes: 5000000
+    maxBodyChars: 100000
+    timeoutMs: 40000
+    maxRedirects: 5

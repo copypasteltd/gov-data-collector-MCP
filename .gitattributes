@@ -6,4 +6,8 @@
 *.pdf binary
 *.drawio text eol=lf
 *.svg text eol=lf
-*.ics text eol=crlf
+# Calendar export and evidence commit exact bytes; do not rewrite archived formatting.
+*.ics -text -whitespace
+build/data/** -text -whitespace
+# Generated standalone viewers retain their artifact-bound hashes.
+docs/diagrams/archify/*.html -text -whitespace

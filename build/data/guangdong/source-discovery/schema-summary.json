@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "stable": true,
+  "readOnlyNetworkStopped": true,
+  "generated_at": "2026-12-01T20:59:45.157Z",
+  "rows_file": "sources-rows.json",
+  "fields": {
+    "name": "来源归属名称（不是任意发布者标题）",
+    "city": "父级地市名称",
+    "url": "实际官方父页面所列链接，保留原始URL，不推断gov.cn根路径",
+    "kind": "home|policy_catalog|govinfo|county_directory|township_directory|township_home|department_home|navigation_reference",
+    "discovered_from": "实际已获取的官方父页面 URL，与 provenanceURL 同义",
+    "check_status": "unchecked|http_ok_title_present|http_ok_no_title|http_error|fetch_failed|challenge_or_error_page",
+    "http_status": "实际观察到的HTTP状态，未检查或请求失败时可为null",
+    "title": "实际响应首个页面标题；未获得时null或空串",
+    "checked_at": "UTC ISO实际请求时间，与 fetched_at 同义；未检查为null",
+    "parent_name": "父行政名称；乡级匹配必须加父县，东莞中山直接city",
+    "parent_county": "乡级父县，直辖city或尚未确认时null",
+    "belongsCode": "全部null，原来源未给权威行政代码",
+    "scope": "government_main|departmental|external_official_reference",
+    "slot_eligible": "false时不可作为本地政府主站来源槽",
+    "shared_source": "父级共享目录，不等于子乡镇独立页面已检查",
+    "policy_research_status": "全部not_researched",
+    "policy_coverage_verified": "全部false"
+  },
+  "counts": {
+    "rows": 653,
+    "levels": {
+      "city": 353,
+      "county": 201,
+      "township": 99
+    },
+    "kinds": {
+      "home": 173,
+      "govinfo": 65,
+      "policy_catalog": 62,
+      "department_home": 143,
+      "county_directory": 65,
+      "navigation_reference": 15,
+      "township_directory": 31,
+      "township_home": 99
+    },
+    "checks": {
+      "http_ok_title_present": 130,
+      "http_error": 3,
+      "unchecked": 514,
+      "fetch_failed": 3,
+      "http_ok_no_title": 3
+    },
+    "county_home_names_discovered": 81,
+    "county_home_names_http_title_checked": 7,
+    "slots": {
+      "http_title_checked": 64,
+      "discovered_unchecked_or_failed": 99,
+      "not_discovered": 409
+    },
+    "township_slots_2024": {
+      "count": 1613,
+      "statuses": {
+        "not_discovered": 1558,
+        "shared_directory_pending_localization": 55
+      },
+      "independent_verified": 0,
+      "administrative_as_of": "2024-12-31"
+    }
+  },
+  "constraints": [
+    "仅实际已抓官方页面链接发现，不推断域名或根路径。",
+    "HTTP200+title不等于目录完整、政策有效或研究完成。",
+    "department_home仅重点部门引用候选，辖属未核，不当作主站。",
+    "外部官方引用不因出现于本市页面就成为本市来源。",
+    "2024乡级slots是历史行政名称对接，不冒认2025/2026现状。",
+    "有网站/目录≠有政策研究/完整覆盖；真实政策仍只有Guangzhou两份既有副本。"
+  ],
+  "max_concurrency_used": 3
+}

@@ -1,0 +1,28 @@
+{
+  "url": "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/hys/index.html",
+  "final_url": "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/hys/index.html",
+  "http_status": 200,
+  "fetched_at": "2026-12-01T20:38:04.346419+00:00",
+  "sha256": "2a154d3f4a9c1635112ee22b140981e46c7386fe909899eb7b785abcbf94ee7e",
+  "bytes": 28140,
+  "content_type": "text/html; charset=utf-8",
+  "headers": {
+    "Server": "*****",
+    "Date": "Tue, 01 Dec 2026 20:38:05 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "manifest-src 'self';",
+    "X-Xss-Protection": "1;mode=block",
+    "Set-Cookie": "Path=/; HttpOnly; Secure",
+    "Referrer-Policy": "origin",
+    "X-Download-Options": "noopen",
+    "X-Permitted-Cross-Domain-Policies": "none"
+  },
+  "body_path": "smzt-2024-hys.html",
+  "source_tier": "primary_official",
+  "coverage": "city county/town names; legal annual snapshot as of 2024-12-31",
+  "attempts": []
+}

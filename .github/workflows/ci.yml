@@ -1,0 +1,33 @@
+name: Build and checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.23.0
+          cache: npm
+          cache-dependency-path: build/package-lock.json
+      - name: Install application dependencies
+        run: npm ci --prefix build --no-audit --no-fund
+      - name: Build
+        run: npm run build --prefix build
+      - name: Unit tests (DB suites skip without explicit test URLs)
+        run: npm test --prefix build
+      - name: PDF boundary tests (optional native registration is separate)
+        run: node --test build/deploy/runtime-profile/pdf-tool.test.mjs
+      - name: Public datasets
+        run: node scripts/release/validate_public_data.mjs
+      - name: Repository publication boundary
+        run: node scripts/release/check_repository.mjs
+      - name: Documentation links
+        run: node scripts/release/check_links.mjs

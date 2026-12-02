@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2770 1261" width="2770" height="1261" role="img" aria-label="04 Geography lineage / 地区治理血缘">
+  <title>04 Geography lineage / 地区治理血缘</title>
+  <desc>Local source-backed XML-subset preview; NOT native draw.io export. Individual objects are in the editable .drawio.</desc>
+  <rect width="2770" height="1261" fill="white" />
+  <text x="60" y="45" font-family="Microsoft YaHei, sans-serif" font-size="25" fill="#172033" font-weight="bold">04 Geography lineage / 地区治理血缘</text>
+  <text x="60" y="74" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">SOURCE-BACKED / 源码追溯 · XML-subset preview / 非原生 draw.io 导出</text>
+  <text x="60" y="101" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#172033">NO DOWNWARD PROPAGATION / national + research_context 不自动下传县镇。 Local count requires explicit_applicability + subnational. Sources ≠ policy coverage.</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#4b5563" />
+    </marker>
+  </defs>
+  <path d="M 380,255 L 530,255" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="dataset-input--dataset-validator--24" />
+  <path d="M 840,255 L 875,255 L 875,375 L 990,375" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="dataset-validator--table:geo_datasets--25" />
+  <path d="M 1300,350 L 1335,350 L 1335,375 L 1450,375" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_datasets--table:geo_areas--26" />
+  <path d="M 1300,400 L 1335,400 L 1335,635 L 1450,635" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_datasets--table:geo_sources--27" />
+  <path d="M 380,505 L 530,505" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="content-import--table:geo_system_content--28" />
+  <path d="M 380,730 L 415,730 L 415,755 L 530,755" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:publications--table:geo_policy_links--29" />
+  <path d="M 840,755 L 875,755 L 875,610 L 990,610" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_policy_links--public-whitelist--30" />
+  <path d="M 380,780 L 495,780 L 495,660 L 990,660" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:publications--public-whitelist--31" />
+  <path d="M 1760,337.5 L 1795,337.5 L 1795,230 L 1910,230" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_areas--coverage--32" />
+  <path d="M 1300,610 L 1415,610 L 1415,485 L 1875,485 L 1875,280 L 1910,280" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="public-whitelist--coverage--33" />
+  <path d="M 1760,635 L 1795,635 L 1795,467.5 L 1910,467.5" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_sources--area-detail--34" />
+  <path d="M 1760,375 L 1795,375 L 1795,395 L 1875,395 L 1875,505 L 1910,505" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_areas--area-detail--35" />
+  <path d="M 1300,660 L 1335,660 L 1335,745 L 1875,745 L 1875,542.5 L 1910,542.5" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="public-whitelist--area-detail--36" />
+  <path d="M 840,505 L 955,505 L 955,730 L 1910,730" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_system_content--context--37" />
+  <path d="M 1760,412.5 L 2255,412.5 L 2255,865 L 1875,865 L 1875,780 L 1910,780" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_areas--context--38" />
+  <path d="M 2220,755 L 2335,755 L 2335,505 L 2370,505" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="context--prompt--39" />
+  <rect x="70" y="180" width="310" height="150" rx="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" data-model-id="dataset-input" />
+  <text x="84" y="205" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">AreaDataset input</text>
+  <text x="84" y="228" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">annual / reconciled snapshot</text>
+  <text x="84" y="251" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">observed URLs + gaps</text>
+  <text x="84" y="318" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:19</text>
+  <rect x="70" y="430" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="content-import" />
+  <text x="84" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">System-content import</text>
+  <text x="84" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">content_id + datahash immutable</text>
+  <text x="84" y="501" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">issues / changes scoped by ancestry</text>
+  <text x="84" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography-content.ts:64</text>
+  <rect x="70" y="680" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:publications" />
+  <text x="84" y="705" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">publications</text>
+  <text x="84" y="728" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照内物理表</text>
+  <text x="84" y="818" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/schema.ts:67</text>
+  <rect x="530" y="180" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="dataset-validator" />
+  <text x="544" y="205" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">validateDataset</text>
+  <text x="544" y="228" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">identity / parent DAG / counts</text>
+  <text x="544" y="251" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">service provenance / canonical hash</text>
+  <text x="544" y="318" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:101</text>
+  <rect x="530" y="430" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_system_content" />
+  <text x="544" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">geo_system_content</text>
+  <text x="544" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照内物理表</text>
+  <text x="544" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography-content.ts:87</text>
+  <rect x="530" y="680" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_policy_links" />
+  <text x="544" y="705" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">geo_policy_links</text>
+  <text x="544" y="728" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照内物理表</text>
+  <text x="544" y="818" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography-schema.ts:56</text>
+  <rect x="990" y="300" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_datasets" />
+  <text x="1004" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">geo_datasets</text>
+  <text x="1004" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照内物理表</text>
+  <text x="1004" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography-schema.ts:3</text>
+  <rect x="990" y="560" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="public-whitelist" />
+  <text x="1004" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Current real-public whitelist</text>
+  <text x="1004" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">origin + positional public ID</text>
+  <text x="1004" y="631" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">full JSONB policy_snapshot equality</text>
+  <text x="1004" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:204</text>
+  <rect x="1450" y="300" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_areas" />
+  <text x="1464" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">geo_areas</text>
+  <text x="1464" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照内物理表</text>
+  <text x="1464" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography-schema.ts:11</text>
+  <rect x="1450" y="560" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_sources" />
+  <text x="1464" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">geo_sources</text>
+  <text x="1464" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">快照内物理表</text>
+  <text x="1464" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography-schema.ts:37</text>
+  <rect x="1910" y="180" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="coverage" />
+  <text x="1924" y="205" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Coverage summaries</text>
+  <text x="1924" y="228" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">registry ≠ source ≠ policy</text>
+  <text x="1924" y="251" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">national/context ≠ local applicability</text>
+  <text x="1924" y="318" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:275</text>
+  <rect x="1910" y="430" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="area-detail" />
+  <text x="1924" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Area detail projection</text>
+  <text x="1924" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">same-dataset breadcrumbs / sources</text>
+  <text x="1924" y="501" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">no private research / owner fields</text>
+  <text x="1924" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:349</text>
+  <rect x="1910" y="680" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="context" />
+  <text x="1924" y="705" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">researchContext(region)</text>
+  <text x="1924" y="728" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">unique path/name; ambiguity explicit</text>
+  <text x="1924" y="751" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">methods + ≤12 sources</text>
+  <text x="1924" y="774" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">not freshly verified policy facts</text>
+  <text x="1924" y="818" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/geography.ts:380</text>
+  <rect x="2370" y="430" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="prompt" />
+  <text x="2384" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Research prompt</text>
+  <text x="2384" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">目标 / 参数 / 系统线索</text>
+  <text x="2384" y="501" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">结果字段与缺口约定</text>
+  <text x="2384" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/prompt.ts:2</text>
+  <rect x="429.0" y="236.0" width="38" height="19" fill="white" />
+  <text x="432.0" y="250.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1</text>
+  <rect x="858.5" y="236.0" width="38" height="19" fill="white" />
+  <text x="861.5" y="250.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2</text>
+  <rect x="1318.5" y="331.0" width="38" height="19" fill="white" />
+  <text x="1321.5" y="345.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3</text>
+  <rect x="1318.5" y="381.0" width="38" height="19" fill="white" />
+  <text x="1321.5" y="395.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4</text>
+  <rect x="429.0" y="486.0" width="38" height="19" fill="white" />
+  <text x="432.0" y="500.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5</text>
+  <rect x="398.5" y="711.0" width="38" height="19" fill="white" />
+  <text x="401.5" y="725.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6</text>
+  <rect x="858.5" y="736.0" width="38" height="19" fill="white" />
+  <text x="861.5" y="750.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7</text>
+  <rect x="429.0" y="761.0" width="38" height="19" fill="white" />
+  <text x="432.0" y="775.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8</text>
+  <rect x="1778.5" y="318.5" width="38" height="19" fill="white" />
+  <text x="1781.5" y="332.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9</text>
+  <rect x="1349.0" y="591.0" width="38" height="19" fill="white" />
+  <text x="1352.0" y="605.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10</text>
+  <rect x="1778.5" y="616.0" width="38" height="19" fill="white" />
+  <text x="1781.5" y="630.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11</text>
+  <rect x="1778.5" y="356.0" width="38" height="19" fill="white" />
+  <text x="1781.5" y="370.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R12</text>
+  <rect x="1318.5" y="641.0" width="38" height="19" fill="white" />
+  <text x="1321.5" y="655.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R13</text>
+  <rect x="889.0" y="486.0" width="38" height="19" fill="white" />
+  <text x="892.0" y="500.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R14</text>
+  <rect x="1809.0" y="393.5" width="38" height="19" fill="white" />
+  <text x="1812.0" y="407.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R15</text>
+  <rect x="2269.0" y="736.0" width="38" height="19" fill="white" />
+  <text x="2272.0" y="750.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R16</text>
+  <text x="60" y="893" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#4b5563">Legend: blue=module | orange=HTTP/MCP | purple=auth/config | green=database | yellow=artifact | gray=external</text>
+  <text x="60.0" y="932" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1  dataset-input → dataset-validator | strict schema + canonical digest</text>
+  <text x="60.0" y="978" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2  dataset-validator → geo_datasets | immutable import / single active</text>
+  <text x="60.0" y="1024" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3  geo_datasets → geo_areas | same snapshot; ordered inserts</text>
+  <text x="60.0" y="1070" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4  geo_datasets → geo_sources | preserve observed URLs</text>
+  <text x="60.0" y="1116" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5  content-import → geo_system_content | validate dataset / activate</text>
+  <text x="60.0" y="1162" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6  publications → geo_policy_links | pin real-public policy JSONB</text>
+  <text x="943.3333333333334" y="932" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7  geo_policy_links → public-whitelist | recheck full snapshot</text>
+  <text x="943.3333333333334" y="978" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8  publications → public-whitelist | current real-public items</text>
+  <text x="943.3333333333334" y="1024" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9  geo_areas → coverage | administrative denominator only</text>
+  <text x="943.3333333333334" y="1070" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10  public-whitelist → coverage | distinct; explicit + subnational</text>
+  <text x="943.3333333333334" y="1116" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11  geo_sources → area-detail | registered / checked separately</text>
+  <text x="943.3333333333334" y="1162" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R12  geo_areas → area-detail | same-dataset ancestry</text>
+  <text x="1826.6666666666667" y="932" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R13  public-whitelist → area-detail | only selected-area valid links</text>
+  <text x="1826.6666666666667" y="978" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R14  geo_system_content → context | scoped issues / changes</text>
+  <text x="1826.6666666666667" y="1024" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R15  geo_areas → context | unique match or ambiguity</text>
+  <text x="1826.6666666666667" y="1070" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R16  context → prompt | methods + leads; reverify</text>
+</svg>

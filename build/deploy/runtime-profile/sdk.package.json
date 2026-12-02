@@ -1,0 +1,17 @@
+{
+  "name": "policy-native-sdk-profile",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "dsh-free-search": "0.9.95"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-sdk-app",
+        "dsh-free-search"
+      ]
+    }
+  }
+}

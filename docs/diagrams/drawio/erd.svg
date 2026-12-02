@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 2701" width="1800" height="2701" role="img" aria-label="03 PostgreSQL physical ERD / 全部物理表">
+  <title>03 PostgreSQL physical ERD / 全部物理表</title>
+  <desc>Local source-backed XML-subset preview; NOT native draw.io export. Individual objects are in the editable .drawio.</desc>
+  <rect width="1800" height="2701" fill="white" />
+  <text x="60" y="45" font-family="Microsoft YaHei, sans-serif" font-size="25" fill="#172033" font-weight="bold">03 PostgreSQL physical ERD / 全部物理表</text>
+  <text x="60" y="74" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">SOURCE-BACKED / 源码追溯 · XML-subset preview / 非原生 draw.io 导出</text>
+  <text x="60" y="101" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#172033">10 PHYSICAL TABLES = 9 business + schema_migrations internal. All physical columns. ! NOT NULL / ? nullable / UQ unique. Documents/evidence remain JSONB.</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#4b5563" />
+    </marker>
+  </defs>
+  <path d="M 510,512.5 L 545,512.5 L 545,275 L 730,275" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:research--table:events--40" />
+  <path d="M 510,655 L 545,655 L 545,595 L 730,595" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:research--table:replies--41" />
+  <path d="M 510,797.5 L 545,797.5 L 545,975 L 730,975" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:research--table:publications--42" />
+  <path d="M 470,1574 L 505,1574 L 505,1480 L 690,1480" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_datasets--table:geo_areas--43" />
+  <path d="M 1090,1360 L 1155,1360 L 1155,1440 L 1090,1440" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_areas--table:geo_areas--44" />
+  <path d="M 470,1608 L 505,1608 L 505,1715 L 1275,1715 L 1275,1390 L 1310,1390" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_datasets--table:geo_sources--45" />
+  <path d="M 1090,1520 L 1125,1520 L 1125,1510 L 1310,1510" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_areas--table:geo_sources--46" />
+  <path d="M 470,1642 L 655,1642 L 655,1745 L 1275,1745 L 1275,1777.5 L 1310,1777.5" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_datasets--table:geo_policy_links--47" />
+  <path d="M 1130,975 L 1165,975 L 1165,1845 L 1310,1845" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:publications--table:geo_policy_links--48" />
+  <path d="M 1090,1600 L 1125,1600 L 1125,1912.5 L 1310,1912.5" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_areas--table:geo_policy_links--49" />
+  <path d="M 470,1676 L 545,1676 L 545,1865 L 690,1865" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="table:geo_datasets--table:geo_system_content--50" />
+  <rect x="70" y="370" width="440" height="570" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:research" />
+  <text x="84" y="394" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">research</text>
+  <text x="84" y="415" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK research_id : TEXT !</text>
+  <text x="84" y="436" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">user_id : TEXT !</text>
+  <text x="84" y="457" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">idempotency_key : TEXT !</text>
+  <text x="84" y="478" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">input_hash : TEXT !</text>
+  <text x="84" y="499" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">input_json : JSONB !</text>
+  <text x="84" y="520" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">harness_session_id : TEXT ?</text>
+  <text x="84" y="541" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">status : TEXT !</text>
+  <text x="84" y="562" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">stage : TEXT !</text>
+  <text x="84" y="583" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">question_json : JSONB ?</text>
+  <text x="84" y="604" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">created_at : TIMESTAMPTZ !</text>
+  <text x="84" y="625" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">updated_at : TIMESTAMPTZ !</text>
+  <text x="84" y="646" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">started_at : TIMESTAMPTZ ?</text>
+  <text x="84" y="667" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">finished_at : TIMESTAMPTZ ?</text>
+  <text x="84" y="688" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">result_path : TEXT ?</text>
+  <text x="84" y="709" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">result_json : JSONB ?</text>
+  <text x="84" y="730" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">error_json : JSONB ?</text>
+  <text x="84" y="751" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">workdir : TEXT !</text>
+  <text x="84" y="772" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">submit_started : BOOL !</text>
+  <text x="84" y="793" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">cancel_reason : TEXT ?</text>
+  <text x="84" y="814" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">runtime_cursor : BIGINT !</text>
+  <text x="84" y="835" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">event_seq : BIGINT !</text>
+  <text x="84" y="856" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">UNIQUE (user_id, idempotency_key)</text>
+  <text x="84" y="877" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">UNIQUE (research_id, user_id)</text>
+  <text x="84" y="898" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">9 status values; queued is a row state</text>
+  <rect x="730" y="180" width="400" height="190" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:events" />
+  <text x="744" y="204" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">events</text>
+  <text x="744" y="225" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK research_id : TEXT !</text>
+  <text x="744" y="246" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK seq : BIGINT !</text>
+  <text x="744" y="267" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">time : TIMESTAMPTZ !</text>
+  <text x="744" y="288" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">kind : TEXT !</text>
+  <text x="744" y="309" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">message : TEXT !</text>
+  <text x="744" y="330" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PRIMARY KEY (research_id, seq)</text>
+  <rect x="730" y="450" width="400" height="290" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:replies" />
+  <text x="744" y="474" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">replies</text>
+  <text x="744" y="495" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK user_id : TEXT !</text>
+  <text x="744" y="516" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK research_id : TEXT !</text>
+  <text x="744" y="537" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK question_id : TEXT !</text>
+  <text x="744" y="558" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">idempotency_key : TEXT !</text>
+  <text x="744" y="579" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">answer : TEXT !</text>
+  <text x="744" y="600" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">state : TEXT !</text>
+  <text x="744" y="621" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">created_at : TIMESTAMPTZ !</text>
+  <text x="744" y="642" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">updated_at : TIMESTAMPTZ !</text>
+  <text x="744" y="663" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PRIMARY KEY (user_id, research_id, question_id)</text>
+  <text x="744" y="684" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">UNIQUE (user_id, research_id, question_id, idempotency</text>
+  <text x="744" y="705" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">_key)</text>
+  <rect x="730" y="820" width="400" height="310" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:publications" />
+  <text x="744" y="844" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">publications</text>
+  <text x="744" y="865" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK public_id : TEXT !</text>
+  <text x="744" y="886" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">research_id : TEXT ! UQ</text>
+  <text x="744" y="907" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">user_id : TEXT !</text>
+  <text x="744" y="928" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">title : TEXT !</text>
+  <text x="744" y="949" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">published_at : TIMESTAMPTZ !</text>
+  <text x="744" y="970" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">updated_at : TIMESTAMPTZ !</text>
+  <text x="744" y="991" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">origin : TEXT !</text>
+  <text x="744" y="1012" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">policies_json : JSONB !</text>
+  <text x="744" y="1033" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">evidence_json : JSONB !</text>
+  <text x="744" y="1054" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">review_note : TEXT !</text>
+  <text x="744" y="1075" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">partial : BOOL !</text>
+  <text x="744" y="1096" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">gaps_json : JSONB !</text>
+  <rect x="70" y="1540" width="400" height="170" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_datasets" />
+  <text x="84" y="1564" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">geo_datasets</text>
+  <text x="84" y="1585" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK dataset_id : TEXT !</text>
+  <text x="84" y="1606" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">datahash : TEXT !</text>
+  <text x="84" y="1627" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">metadata : JSONB !</text>
+  <text x="84" y="1648" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">active : BOOL !</text>
+  <text x="84" y="1669" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">partial UNIQUE active WHERE active</text>
+  <rect x="690" y="1280" width="400" height="400" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_areas" />
+  <text x="704" y="1304" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">geo_areas</text>
+  <text x="704" y="1325" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK dataset_id : TEXT !</text>
+  <text x="704" y="1346" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK area_id : TEXT !</text>
+  <text x="704" y="1367" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">parent_id : TEXT ?</text>
+  <text x="704" y="1388" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">name : TEXT !</text>
+  <text x="704" y="1409" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">level : SMALLINT !</text>
+  <text x="704" y="1430" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">kind : TEXT !</text>
+  <text x="704" y="1451" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">service_code : TEXT ?</text>
+  <text x="704" y="1472" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">is_administrative : BOOL !</text>
+  <text x="704" y="1493" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">city_name : TEXT ?</text>
+  <text x="704" y="1514" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">county_name : TEXT ?</text>
+  <text x="704" y="1535" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">verification : TEXT !</text>
+  <text x="704" y="1556" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">evidence : JSONB !</text>
+  <text x="704" y="1577" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">aliases : JSONB !</text>
+  <text x="704" y="1598" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">gaps : JSONB !</text>
+  <text x="704" y="1619" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PRIMARY KEY (dataset_id, area_id)</text>
+  <text x="704" y="1640" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">UNIQUE (dataset_id, service_code)</text>
+  <rect x="690" y="1760" width="400" height="210" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_system_content" />
+  <text x="704" y="1784" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">geo_system_content</text>
+  <text x="704" y="1805" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK content_id : TEXT !</text>
+  <text x="704" y="1826" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">dataset_id : TEXT !</text>
+  <text x="704" y="1847" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">datahash : TEXT !</text>
+  <text x="704" y="1868" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">payload : JSONB !</text>
+  <text x="704" y="1889" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">active : BOOLEAN !</text>
+  <text x="704" y="1910" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">created_at : TIMESTAMPTZ !</text>
+  <text x="704" y="1931" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">partial UNIQUE dataset_id WHERE active</text>
+  <rect x="1310" y="1270" width="400" height="360" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_sources" />
+  <text x="1324" y="1294" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">geo_sources</text>
+  <text x="1324" y="1315" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK dataset_id : TEXT !</text>
+  <text x="1324" y="1336" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK source_id : TEXT !</text>
+  <text x="1324" y="1357" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">area_id : TEXT ?</text>
+  <text x="1324" y="1378" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">name : TEXT !</text>
+  <text x="1324" y="1399" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">kind : TEXT !</text>
+  <text x="1324" y="1420" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">url : TEXT !</text>
+  <text x="1324" y="1441" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">discovered_from : TEXT !</text>
+  <text x="1324" y="1462" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">check_status : TEXT !</text>
+  <text x="1324" y="1483" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">http_status : SMALLINT ?</text>
+  <text x="1324" y="1504" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">title : TEXT ?</text>
+  <text x="1324" y="1525" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">checked_at : TEXT ?</text>
+  <text x="1324" y="1546" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">service_code : TEXT ?</text>
+  <text x="1324" y="1567" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">gaps : JSONB !</text>
+  <text x="1324" y="1588" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PRIMARY KEY (dataset_id, source_id)</text>
+  <rect x="1310" y="1710" width="400" height="270" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:geo_policy_links" />
+  <text x="1324" y="1734" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">geo_policy_links</text>
+  <text x="1324" y="1755" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK dataset_id : TEXT !</text>
+  <text x="1324" y="1776" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK public_id : TEXT !</text>
+  <text x="1324" y="1797" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK policy_id : TEXT !</text>
+  <text x="1324" y="1818" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK area_id : TEXT !</text>
+  <text x="1324" y="1839" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK relation : TEXT !</text>
+  <text x="1324" y="1860" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">applicability_kind : TEXT !</text>
+  <text x="1324" y="1881" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">evidence : TEXT !</text>
+  <text x="1324" y="1902" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">policy_snapshot : JSONB !</text>
+  <text x="1324" y="1923" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PRIMARY KEY (dataset_id, public_id, policy_id, area_id, r</text>
+  <text x="1324" y="1944" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">elation)</text>
+  <rect x="70" y="2120" width="400" height="150" rx="0" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="table:schema_migrations" />
+  <text x="84" y="2144" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033" font-weight="bold">schema_migrations</text>
+  <text x="84" y="2165" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">PK version : INTEGER !</text>
+  <text x="84" y="2186" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">name : TEXT !</text>
+  <text x="84" y="2207" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">checksum : TEXT !</text>
+  <text x="84" y="2228" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#172033">applied_at : TIMESTAMPTZ !</text>
+  <rect x="528.5" y="493.5" width="38" height="19" fill="white" />
+  <text x="531.5" y="507.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1</text>
+  <rect x="528.5" y="636.0" width="38" height="19" fill="white" />
+  <text x="531.5" y="650.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2</text>
+  <rect x="528.5" y="778.5" width="38" height="19" fill="white" />
+  <text x="531.5" y="792.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3</text>
+  <rect x="488.5" y="1555.0" width="38" height="19" fill="white" />
+  <text x="491.5" y="1569.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4</text>
+  <rect x="1123.5" y="1341.0" width="38" height="19" fill="white" />
+  <text x="1126.5" y="1355.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5</text>
+  <rect x="488.5" y="1589.0" width="38" height="19" fill="white" />
+  <text x="491.5" y="1603.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6</text>
+  <rect x="1108.5" y="1501.0" width="38" height="19" fill="white" />
+  <text x="1111.5" y="1515.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7</text>
+  <rect x="519.0" y="1623.0" width="38" height="19" fill="white" />
+  <text x="522.0" y="1637.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8</text>
+  <rect x="1148.5" y="956.0" width="38" height="19" fill="white" />
+  <text x="1151.5" y="970.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9</text>
+  <rect x="1108.5" y="1581.0" width="38" height="19" fill="white" />
+  <text x="1111.5" y="1595.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10</text>
+  <rect x="508.5" y="1657.0" width="38" height="19" fill="white" />
+  <text x="511.5" y="1671.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11</text>
+  <text x="60" y="2333" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#4b5563">Legend: blue=module | orange=HTTP/MCP | purple=auth/config | green=database | yellow=artifact | gray=external</text>
+  <text x="60.0" y="2372" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1  research → events | 1 : 0..N | research_id</text>
+  <text x="60.0" y="2418" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2  research → replies | 1 : 0..N | research_id, user_id</text>
+  <text x="60.0" y="2464" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3  research → publications | 1 : 0..1 | research_id, user_id</text>
+  <text x="60.0" y="2510" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4  geo_datasets → geo_areas | 1 : 0..N | dataset_id</text>
+  <text x="60.0" y="2556" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5  geo_areas → geo_areas | 0..1 : 0..N | dataset_id, parent_id</text>
+  <text x="60.0" y="2602" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6  geo_datasets → geo_sources | 1 : 0..N | dataset_id</text>
+  <text x="900.0" y="2372" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7  geo_areas → geo_sources | 0..1 : 0..N | dataset_id, area_id</text>
+  <text x="900.0" y="2418" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8  geo_datasets → geo_policy_links | 1 : 0..N | dataset_id</text>
+  <text x="900.0" y="2464" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9  publications → geo_policy_links | 1 : 0..N | public_id</text>
+  <text x="900.0" y="2510" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10  geo_areas → geo_policy_links | 1 : 0..N | dataset_id, area_id</text>
+  <text x="900.0" y="2556" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11  geo_datasets → geo_system_content | 1 : 0..N | dataset_id</text>
+</svg>

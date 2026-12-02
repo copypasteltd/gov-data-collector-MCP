@@ -1,0 +1,155 @@
+[
+  {
+    "cityName": "惠州市",
+    "parentName": "博罗县",
+    "kind": "merge_towns",
+    "remove": [
+      "长宁镇",
+      "福田镇"
+    ],
+    "add": [
+      "长宁镇"
+    ],
+    "retained": [],
+    "effective_on": null,
+    "announcement_on": "2025-02-11",
+    "enacted_by": "2025-02-11",
+    "source_url": "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+    "title": "博罗县人民政府关于博罗县部分行政区划变更的公告",
+    "published_on": "2025-02-11",
+    "quote": "经广东省人民政府同意，现将博罗县部分行政区划变更情况公告如下：　　撤销长宁镇、福田镇，合并设立新的长宁镇，以原长宁镇、福田镇的行政区域为新的长宁镇的行政区域，长宁镇人民政府驻博罗县长宁镇长宁大道1号（原长宁镇人民政府驻地）。",
+    "sha256": "34102e72ab63743143c886d712e4ed62e7414662313665174fc7fc97ffe326b0",
+    "fetched_at": "2026-12-01T20:48:48.361440+00:00",
+    "status": "enacted",
+    "gaps": [
+      "公告已正式发布且明确撤并，但未单列法律生效日期；effective_on不以落款日冒充。",
+      "新长宁镇与原长宁镇同名；remove两旧实体后add同名新实体。",
+      "未采集新设单位官方行政区划代码，不推算代码。"
+    ],
+    "evidence_file": "build/data/guangdong/change-evidence/boluo-official.html"
+  },
+  {
+    "cityName": "肇庆市",
+    "parentName": "封开县",
+    "kind": "merge_towns",
+    "remove": [
+      "平凤镇",
+      "江川镇"
+    ],
+    "add": [
+      "平凤镇"
+    ],
+    "retained": [],
+    "effective_on": null,
+    "announcement_on": "2026-03-09",
+    "enacted_by": "2026-03-09",
+    "source_url": "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+    "title": "封开县人民政府关于封开县部分行政区划变更的公告",
+    "published_on": "2026-03-16",
+    "quote": "经省人民政府批复同意，现就我县部分行政区划变更有关事项公告如下：　　撤销平凤镇、江川镇，合并设立新的平凤镇。以原平凤镇、江川镇的行政区域为新的平凤镇的行政区域，新的平凤镇人民政府驻广东省肇庆市封开县平凤镇平安路1号（原平凤镇人民政府驻地）。",
+    "sha256": "205f8c6f6777514eb2d453a57b1e3363f45e193f14f833bb7391dba5a99fe0dc",
+    "fetched_at": "2026-12-01T20:50:42.149939+00:00",
+    "status": "enacted",
+    "gaps": [
+      "正式公告落款2026-03-09、网页发布2026-03-16，未给出省批复日期或明确实施日期；可证2026正式变更，不能据此回溯到2025。",
+      "2025年9月征求意见稿不能作为实施依据；尚未取得2025年末已实施的正式公告。",
+      "2025年度总表1609与三项2025正式公告推导1610存在时间证据缺口，不以2026公告硬凑2025。",
+      "新平凤镇与原平凤镇同名；remove两旧实体后add同名新实体。",
+      "未采集新设单位官方行政区划代码，不推算代码。"
+    ],
+    "evidence_file": "build/data/guangdong/change-evidence/fengkai-official.html"
+  },
+  {
+    "cityName": "揭阳市",
+    "parentName": "榕城区",
+    "kind": "merge_streets",
+    "remove": [
+      "中山街道",
+      "西马街道"
+    ],
+    "add": [
+      "进贤门街道"
+    ],
+    "retained": [],
+    "effective_on": null,
+    "announcement_on": "2025-09-09",
+    "enacted_by": "2025-09-09",
+    "source_url": "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+    "title": "揭阳市榕城区人民政府关于撤销中山街道和西马街道设立进贤门街道的公告",
+    "published_on": "2025-09-09",
+    "document_number": "揭榕府公〔2025〕19号",
+    "quote": "揭榕府公〔2025〕19号 经揭阳市人民政府同意，现将榕城区部分行政区划变更情况公告如下： 撤销中山街道和西马街道，合并设立进贤门街道。 进贤门街道的行政区域为原中山街道和西马街道管辖范围，辖区总面积3.864平方公里，下辖永革、东门、南门、店马、仙滘、西郊、西门、北市、新风、滘墘、西关11个社区居民委员会。街道办事处驻榕城区西关路122号（原西马街道办事处驻地）。 特此公告。揭阳市榕城区人民政府2025年9月9日",
+    "sha256": "62e00af5083bf54187d22e3d3dd990312c64462e1dff97576ffa76e6d307ca28",
+    "fetched_at": "2026-12-01T20:51:39.759117+00:00",
+    "status": "enacted",
+    "gaps": [
+      "公告未单列法律生效日期；effective_on不以落款日冒充。",
+      "原HTTP超时；HTTPS同host同path证书主机名不匹配，显式关闭TLS校验后取得HTTP200正文；传输身份认证不完整，元数据保留tls_verified=false及原失败日志。",
+      "未采集新设单位官方行政区划代码，不推算代码。"
+    ],
+    "evidence_file": "build/data/guangdong/change-evidence/rongcheng-final.html",
+    "tls_verified": false
+  },
+  {
+    "cityName": "汕尾市",
+    "parentName": "城区",
+    "kind": "abolish_street_and_reassign",
+    "remove": [
+      "东洲街道"
+    ],
+    "add": [],
+    "retained": [
+      "田墘街道",
+      "遮浪街道"
+    ],
+    "effective_on": null,
+    "announcement_on": "2025-11-04",
+    "enacted_by": "2025-11-04",
+    "source_url": "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+    "title": "汕尾市城区人民政府关于部分行政区划变更的公告",
+    "published_on": "2025-11-05",
+    "document_number": "汕市区府公字〔2025〕28号",
+    "quote": "经汕尾市人民政府同意，现将汕尾市城区部分行政区划变更情况公告如下：　　撤销东洲街道，将其原下辖的湖东村民委员会划归田墘街道管辖，将其原下辖的东一、东二、东三、东四等4个村民委员会划归遮浪街道管辖。",
+    "sha256": "997ee772fcb499e750b368ac14ba90fc63b44d06641c60237507d38b8d46759d",
+    "fetched_at": "2026-12-01T20:44:52.651221+00:00",
+    "status": "enacted",
+    "gaps": [
+      "公告落款2025-11-04，网页发布2025-11-05；未单列法律生效日期，effective_on保持null。",
+      "正文从既有官方HTML的DETAIL JSON静态解析，无网页JS执行；fetched_at依据既有文件mtime，不是本次重新联网抓取。",
+      "田墘、遮浪为保留街道并调整辖域，不作为新设街道。",
+      "不推算或虚构任何官方行政区划代码。"
+    ],
+    "evidence_file": "build/data/guangdong/change-evidence/shanwei-official.html"
+  },
+  {
+    "cityName": "肇庆市",
+    "parentName": "四会市",
+    "kind": "merge_towns",
+    "remove": [
+      "地豆镇",
+      "罗源镇"
+    ],
+    "add": [
+      "地豆镇"
+    ],
+    "retained": [],
+    "effective_on": null,
+    "announcement_on": "2026-03-12",
+    "enacted_by": "2026-03-12",
+    "source_url": "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html",
+    "title": "四会市人民政府关于四会市部分行政区划变更的公告",
+    "published_on": "2026-03-12",
+    "quote": "经广东省人民政府同意，现将四会市部分行政区划变更情况公告如下：　　撤销地豆镇、罗源镇，合并设立新的地豆镇，以原地豆镇、罗源镇的行政区域为新的地豆镇的行政区域，地豆镇人民政府驻四会市地豆镇镇府路1号（原地豆镇人民政府驻地）。",
+    "sha256": "205ab7913491028bf4e88b58f4f2c52266533c6d2527935dec4f681aaf833520",
+    "fetched_at": "2026-12-01T20:57:09.769260+00:00",
+    "status": "enacted",
+    "gaps": [
+      "正式公告发布及落款均为2026-03-12，未给出省批复日期或单列法律生效日期；不得回溯作为2025变更。",
+      "新地豆镇与原地豆镇同名；remove两旧实体后add同名新实体。",
+      "未采集新设单位官方行政区划代码，不推算代码。",
+      "本任务仅有界核验指定四项及追加四会项，不穷尽2026年全部区划变更；派生观测集不能标为完整current。"
+    ],
+    "evidence_file": "build/data/guangdong/change-evidence/sihui-official.html",
+    "tls_verified": true
+  }
+]

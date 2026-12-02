@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Policy Research MCP — System Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-policy-mcp-20261202-070500/policy-mcp.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:copypasteltd/gov-data-collector-MCP.git",
+      "revision": "7ba6e551f82b2682fd5b1c1fee98d24275487ae8",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "owner",
+      "type": "external",
+      "label": "Research owner",
+      "sublabel": "API Key → user_id",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        160,
+        70
+      ],
+      "sources": [
+        {
+          "path": "build/src/auth.ts",
+          "line": 6,
+          "end_line": 32,
+          "label": "Key principal"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "HTTP + MCP gateway",
+      "sublabel": "Streamable HTTP · /mcp",
+      "pos": [
+        360,
+        40
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "build/src/http.ts",
+          "line": 94,
+          "end_line": 141,
+          "label": "Routes + publish consent"
+        },
+        {
+          "path": "build/src/mcp.ts",
+          "line": 22,
+          "end_line": 52,
+          "label": "Scoped tool calls"
+        },
+        {
+          "path": "build/src/auth.ts",
+          "line": 6,
+          "end_line": 32,
+          "label": "Key enforcement"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "type": "backend",
+      "label": "ResearchService",
+      "sublabel": "One unsettled execution slot",
+      "pos": [
+        710,
+        40
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 140,
+          "end_line": 187,
+          "label": "Single-slot control"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 190,
+          "end_line": 241,
+          "label": "Observe without re-prompt"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 260,
+          "end_line": 313,
+          "label": "Material IO + PG results"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "type": "database",
+      "label": "Native history + files",
+      "sublabel": "JSONL + research material copies",
+      "pos": [
+        1040,
+        40
+      ],
+      "size": [
+        195,
+        70
+      ],
+      "sources": [
+        {
+          "path": "build/runtime/policy.patch.yml",
+          "line": 1,
+          "end_line": 17,
+          "label": "Native JSONL ownership"
+        },
+        {
+          "path": "build/src/domain/research-service.ts",
+          "line": 260,
+          "end_line": 313,
+          "label": "Application material IO"
+        }
+      ]
+    },
+    {
+      "id": "publication",
+      "type": "backend",
+      "label": "Policy + Area services",
+      "sublabel": "Owner publish gate · public reads",
+      "pos": [
+        40,
+        320
+      ],
+      "size": [
+        195,
+        80
+      ],
+      "sources": [
+        {
+          "path": "build/src/domain/policy-service.ts",
+          "line": 21,
+          "end_line": 59,
+          "label": "Private vs public scope"
+        },
+        {
+          "path": "build/src/http.ts",
+          "line": 107,
+          "end_line": 141,
+          "label": "Read routes + consent gate"
+        },
+        {
+          "path": "build/src/domain/area-service.ts",
+          "line": 5,
+          "end_line": 16,
+          "label": "Area method calls"
+        }
+      ]
+    },
+    {
+      "id": "dataaccess",
+      "type": "backend",
+      "label": "Repository + Geography",
+      "sublabel": "Actual SQL readers / writers",
+      "pos": [
+        360,
+        320
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "sources": [
+        {
+          "path": "build/src/storage/repository.ts",
+          "line": 338,
+          "end_line": 435,
+          "label": "Research SQL + CAS"
+        },
+        {
+          "path": "build/src/storage/repository.ts",
+          "line": 547,
+          "end_line": 578,
+          "label": "Owner-scoped publication SQL"
+        },
+        {
+          "path": "build/src/storage/geography.ts",
+          "line": 350,
+          "end_line": 405,
+          "label": "Public sources + research context"
+        }
+      ]
+    },
+    {
+      "id": "native",
+      "type": "backend",
+      "label": "Harness subsystem",
+      "sublabel": "Adapter control · native tools",
+      "tag": "adapter ⇄ native stdio",
+      "pos": [
+        710,
+        320
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "sources": [
+        {
+          "path": "build/src/harness/adapter.ts",
+          "line": 391,
+          "end_line": 441,
+          "label": "session prompt / observe"
+        },
+        {
+          "path": "build/src/harness/adapter.ts",
+          "line": 543,
+          "end_line": 621,
+          "label": "Spawn + SDK initialize"
+        },
+        {
+          "path": "build/src/domain/prompt.ts",
+          "line": 4,
+          "end_line": 16,
+          "label": "Native web / file research"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "external",
+      "label": "Official source sites",
+      "sublabel": "Original pages + attachments",
+      "pos": [
+        1040,
+        320
+      ],
+      "size": [
+        195,
+        80
+      ],
+      "sources": [
+        {
+          "path": "build/src/domain/prompt.ts",
+          "line": 4,
+          "end_line": 15,
+          "label": "Source discovery + reading"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Public browser",
+      "sublabel": "Read-only public catalog + areas",
+      "pos": [
+        40,
+        600
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "sources": [
+        {
+          "path": "build/src/http.ts",
+          "line": 107,
+          "end_line": 132,
+          "label": "Public GET routes"
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Authoritative business state",
+      "pos": [
+        360,
+        600
+      ],
+      "size": [
+        210,
+        70
+      ],
+      "sources": [
+        {
+          "path": "build/src/storage/schema.ts",
+          "line": 15,
+          "end_line": 83,
+          "label": "Tasks / events / replies / publications"
+        },
+        {
+          "path": "build/src/storage/repository.ts",
+          "line": 799,
+          "end_line": 840,
+          "label": "Transactions + pool query"
+        },
+        {
+          "path": "build/src/storage/geography-content.ts",
+          "line": 43,
+          "end_line": 50,
+          "label": "Registered method content"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "owner-key",
+      "from": "owner",
+      "to": "gateway",
+      "label": "Key / HTTP",
+      "variant": "security"
+    },
+    {
+      "id": "research-tools",
+      "from": "gateway",
+      "to": "research",
+      "label": "research_*",
+      "variant": "emphasis"
+    },
+    {
+      "id": "material-io",
+      "from": "research",
+      "to": "materials",
+      "label": "material IO"
+    },
+    {
+      "id": "native-control",
+      "from": "research",
+      "to": "native",
+      "label": "session control",
+      "variant": "emphasis"
+    },
+    {
+      "id": "native-web",
+      "from": "native",
+      "to": "sources",
+      "label": "web tools",
+      "variant": "emphasis"
+    },
+    {
+      "id": "native-history",
+      "from": "native",
+      "to": "materials",
+      "label": "native JSONL"
+    },
+    {
+      "id": "research-persistence",
+      "from": "research",
+      "to": "dataaccess",
+      "label": "state + context"
+    },
+    {
+      "id": "list-private",
+      "from": "gateway",
+      "to": "dataaccess",
+      "label": "owner task list"
+    },
+    {
+      "id": "scoped-reads",
+      "from": "gateway",
+      "to": "publication",
+      "label": "policy_* / GET"
+    },
+    {
+      "id": "publish-consent",
+      "from": "owner",
+      "to": "publication",
+      "label": "Key + confirm_public",
+      "variant": "security"
+    },
+    {
+      "id": "publication-sql",
+      "from": "publication",
+      "to": "dataaccess",
+      "label": "publish / read"
+    },
+    {
+      "id": "actual-sql",
+      "from": "dataaccess",
+      "to": "postgres",
+      "label": "SQL read / write"
+    },
+    {
+      "id": "public-reads",
+      "from": "browser",
+      "to": "publication",
+      "label": "public GET only"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Execution ownership",
+      "items": [
+        "ResearchService schedules one unsettled task, not a separate agent loop or external message queue. The adapter owns child-process + stdio control; native Harness owns model and web/file tools.",
+        "Explicit model route is sent in SDK initialize. Configuration or handshake is not proof that a model, source page or attachment was successfully read.",
+        "Native output writing is delegated by the research prompt; this map does not claim its implementation or website accessibility was inspected. The combined Harness subsystem preserves adapter control versus native model/tool execution as named internal roles."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Persistence + publication",
+      "items": [
+        "Repository and Geography execute SQL. PostgreSQL holds authoritative business state. Native JSONL is a runtime-owned contract in the committed profile, not an application repository writer. ResearchService reads native result material and writes optional copies; files never replace PG state.",
+        "Publish requires owner Key + confirm_public=true + an existing structured result; it is not automatic on completed and does not require completed status. Public reads return real publication snapshots, not private objectives, workdirs or native history."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Limits + unresolved facts",
+      "items": [
+        "The native adapter reports supports_cancel=false and supports_max_turns=false. A running cancel request may stay cancel_pending; no hard cost or runtime-stop promise.",
+        "Area researchContext supplies registered geography, methods and source leads, not freshly verified policy facts. Internal HTTP is evidenced; external TLS, OAuth login and deployment reachability are outside this map."
+      ]
+    }
+  ]
+}

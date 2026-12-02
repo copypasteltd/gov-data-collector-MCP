@@ -1,0 +1,12 @@
+[
+  {
+    "url": "http://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+    "error": "timed out",
+    "fetched_at": "2026-12-01T20:49:31.930744+00:00"
+  },
+  {
+    "url": "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.jyrongcheng.gov.cn'. (_ssl.c:1010)>",
+    "fetched_at": "2026-12-01T20:49:49.988312+00:00"
+  }
+]

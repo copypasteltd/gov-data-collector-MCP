@@ -1,0 +1,30 @@
+{
+  "url": "https://smzt.gd.gov.cn/img/1/1439/1439502/4688564.png",
+  "final_url": "https://smzt.gd.gov.cn/img/1/1439/1439502/4688564.png",
+  "http_status": 200,
+  "fetched_at": "2026-12-01T20:42:34.557158+00:00",
+  "sha256": "35a3a805ddd66fac07e11b6eca003e75bc7f72390637c614882826c6702da5ca",
+  "bytes": 89386,
+  "content_type": "image/png",
+  "headers": {
+    "Server": "*****",
+    "Date": "Tue, 01 Dec 2026 20:42:36 GMT",
+    "Content-Type": "image/png",
+    "Content-Length": "89386",
+    "Last-Modified": "Tue, 01 Apr 2025 08:23:08 GMT",
+    "Connection": "close",
+    "ETag": "\"67eba26c-15d2a\"",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "manifest-src 'self';",
+    "X-Xss-Protection": "1;mode=block",
+    "Set-Cookie": "Path=/; HttpOnly; Secure",
+    "Referrer-Policy": "origin",
+    "X-Download-Options": "noopen",
+    "X-Permitted-Cross-Domain-Policies": "none",
+    "Accept-Ranges": "bytes"
+  },
+  "body_path": "smzt-2024-sts-table.png",
+  "source_tier": "primary_official",
+  "coverage": "2024-12-31 city county and township table; visual transcription required",
+  "attempts": []
+}

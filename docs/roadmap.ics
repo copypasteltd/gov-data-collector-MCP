@@ -1,0 +1,357 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gov Data Collector MCP//Evidence-led planning roadmap//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Gov Data Collector MCP | 规划估算
+BEGIN:VEVENT
+UID:roadmap-m0-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:[m0] Implemented baseline observed / 已实现基线观察点
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: m0. Dependencies: none.\nDate-only all-day
+  milestone marker\; chart duration is zero.\nObserved implemented baseline
+  on 2026-12-02\; no historical development duration is asserted.\nSee docs
+ /roadmap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is c
+ reated.
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,MILESTONE
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-p0-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261206
+SUMMARY:[p0] Approve scope capacity and evidence rules / 批准范围资源
+ 与证据规则
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: p0. Dependencies: none.\nDate-only all-day
+  work window\; DTEND is exclusive.\nConditional on human approval and avai
+ lable resources\; stop or replan when evidence gates fail.\nSee docs/roadm
+ ap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is created
+ .
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-m1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:[m1] G1 Scope approved / G1 范围批准
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: m1. Dependencies: p0.\nDate-only all-day m
+ ilestone marker\; chart duration is zero.\nConditional on human approval a
+ nd available resources\; stop or replan when evidence gates fail.\nSee doc
+ s/roadmap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is 
+ created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,MILESTONE
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-r1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261212
+SUMMARY:[r1] Review 2026 changes and official codes / 核查2026区划变
+ 更与官方代码
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: r1. Dependencies: m1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-s1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261212
+SUMMARY:[s1] Resolve source identity and ownership / 核查来源身份与
+ 辖属
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: s1. Dependencies: m1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-r2-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261214
+SUMMARY:[r2] Reconcile versioned register evidence / 区划版本与证据
+ 对账
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: r2. Dependencies: r1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-s2-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261217
+SUMMARY:[s2] Run bounded source HTTP checks / 有界来源HTTP检查
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: s2. Dependencies: s1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-s3-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261221
+SUMMARY:[s3] Bind policy catalogs and departments / 绑定政策栏目与
+ 部门
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: s3. Dependencies: s2 + r2.\nDate-only all-
+ day work window\; DTEND is exclusive.\nConditional on human approval and a
+ vailable resources\; stop or replan when evidence gates fail.\nSee docs/ro
+ admap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is crea
+ ted.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-m2-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:[m2] G2 Pilot sources approved / G2 试点来源批准
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: m2. Dependencies: s3.\nDate-only all-day m
+ ilestone marker\; chart duration is zero.\nConditional on human approval a
+ nd available resources\; stop or replan when evidence gates fail.\nSee doc
+ s/roadmap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is 
+ created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,MILESTONE
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-b0-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261223
+SUMMARY:[b0] Approve county and topic batch manifest / 批准县域与主
+ 题批次清单
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: b0. Dependencies: m2.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-b1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261227
+SUMMARY:[b1] Batch A original policy texts / A批政策原文研究
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: b1. Dependencies: b0.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-q1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261227
+DTEND;VALUE=DATE:20261230
+SUMMARY:[q1] Pilot sample review and corrections / 试点样本复核与纠
+ 偏
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: q1. Dependencies: b1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-m3-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:[m3] G3 Pilot go or no go / G3 试点继续或暂停
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: m3. Dependencies: q1.\nDate-only all-day m
+ ilestone marker\; chart duration is zero.\nConditional on human approval a
+ nd available resources\; stop or replan when evidence gates fail.\nSee doc
+ s/roadmap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is 
+ created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,MILESTONE
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-b2-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20270103
+SUMMARY:[b2] Batch B approved sample expansion / B批经批准样本扩展
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: b2. Dependencies: m3.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-q2-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270106
+SUMMARY:[q2] Quality and duplicate reconciliation / 质量与重复项对
+ 账
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: q2. Dependencies: b2.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-q3-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270109
+SUMMARY:[q3] Validity dates and human review / 法规效力日期与人工
+ 复核
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: q3. Dependencies: q2.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-u1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20270103
+SUMMARY:[u1] Coverage UI and browser acceptance / 覆盖页与浏览器验
+ 收
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: u1. Dependencies: m3.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-u2-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270105
+SUMMARY:[u2] Permission boundary and admin discovery / 权限边界与后
+ 台需求调查
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: u2. Dependencies: u1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-m4-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:[m4] G4 Sample and interface accepted / G4 样本与界面验收
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: m4. Dependencies: q3 + u2.\nDate-only all-
+ day milestone marker\; chart duration is zero.\nConditional on human appro
+ val and available resources\; stop or replan when evidence gates fail.\nSe
+ e docs/roadmap.md and docs/roadmap.zh-CN.md. No schedule or calendar impor
+ t is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,MILESTONE
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-w1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270112
+SUMMARY:[w1] Recheck and remediation buffer / 复查与修复缓冲
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: w1. Dependencies: m4.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-d1-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270114
+SUMMARY:[d1] Disposition and next bounded backlog / 结项评估与下轮
+ 有界待办
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: d1. Dependencies: w1.\nDate-only all-day w
+ ork window\; DTEND is exclusive.\nConditional on human approval and availa
+ ble resources\; stop or replan when evidence gates fail.\nSee docs/roadmap
+ .md and docs/roadmap.zh-CN.md. No schedule or calendar import is created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,WORK-WINDOW
+END:VEVENT
+BEGIN:VEVENT
+UID:roadmap-m5-20261202@gov-data-collector-mcp.invalid
+DTSTAMP:20261201T230413Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:[m5] G5 Review and replan / G5 复盘与重新排期
+DESCRIPTION:Planning estimate\, not a delivery commitment. 规划估算，
+ 非交付承诺。\nRoadmap ID: m5. Dependencies: d1.\nDate-only all-day m
+ ilestone marker\; chart duration is zero.\nConditional on human approval a
+ nd available resources\; stop or replan when evidence gates fail.\nSee doc
+ s/roadmap.md and docs/roadmap.zh-CN.md. No schedule or calendar import is 
+ created.
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+CATEGORIES:ROADMAP,MILESTONE
+END:VEVENT
+END:VCALENDAR

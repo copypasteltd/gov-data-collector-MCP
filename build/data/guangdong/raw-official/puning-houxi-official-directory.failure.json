@@ -1,0 +1,15 @@
+{
+  "url": "https://www.puning.gov.cn/jypnhxxzf/gkmlpt/index",
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.puning.gov.cn'. (_ssl.c:1010)>",
+      "at": "2026-12-01T20:48:50.468974+00:00"
+    },
+    {
+      "attempt": 2,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.puning.gov.cn'. (_ssl.c:1010)>",
+      "at": "2026-12-01T20:48:51.555163+00:00"
+    }
+  ]
+}

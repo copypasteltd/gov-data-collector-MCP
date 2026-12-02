@@ -1,0 +1,12 @@
+[
+  {
+    "url": "http://www.jyrongcheng.gov.cn/sy/zfgg/content/post_966465.html",
+    "error": "timed out",
+    "fetched_at": "2026-12-01T20:48:41.310958+00:00"
+  },
+  {
+    "url": "https://www.jyrongcheng.gov.cn/sy/zfgg/content/post_966465.html",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'www.jyrongcheng.gov.cn'. (_ssl.c:1010)>",
+    "fetched_at": "2026-12-01T20:48:59.407368+00:00"
+  }
+]

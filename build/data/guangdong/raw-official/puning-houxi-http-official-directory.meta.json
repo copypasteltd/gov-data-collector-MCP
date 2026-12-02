@@ -1,0 +1,18 @@
+{
+  "url": "http://www.puning.gov.cn/jypnhxxzf/gkmlpt/index",
+  "final_url": "http://www.puning.gov.cn/jypnhxxzf/gkmlpt/index",
+  "http_status": 502,
+  "headers": {
+    "Date": "Tue, 01 Dec 2026 21:19:06 GMT",
+    "Content-Type": "text/html",
+    "Content-Length": "120",
+    "Connection": "close"
+  },
+  "fetched_at": "2026-12-01T20:52:32.514744+00:00",
+  "bytes": 120,
+  "sha256": "39574f5adcd5d72236c6ee915d4ef8c9d8f2afd16e6ed4ae119031ea34d12ab3",
+  "body_path": "puning-houxi-http-official-directory.html",
+  "source_tier": "official_endpoint_failed_response_not_data",
+  "coverage": "UNAVAILABLE HTTP 502 error response only; contains no official township name evidence. HTTPS hostname mismatch separately retained",
+  "max_attempts": 1
+}

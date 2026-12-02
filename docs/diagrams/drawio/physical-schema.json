@@ -1,0 +1,950 @@
+{
+  "research": {
+    "path": "build/src/storage/schema.ts",
+    "line": 15,
+    "end_line": 39,
+    "columns": [
+      {
+        "name": "research_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "research_id TEXT PRIMARY KEY"
+      },
+      {
+        "name": "user_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "user_id TEXT NOT NULL"
+      },
+      {
+        "name": "idempotency_key",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "idempotency_key TEXT NOT NULL"
+      },
+      {
+        "name": "input_hash",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "input_hash TEXT NOT NULL CHECK (length(input_hash) = 64)"
+      },
+      {
+        "name": "input_json",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "input_json JSONB NOT NULL CHECK (jsonb_typeof(input_json) = 'object')"
+      },
+      {
+        "name": "harness_session_id",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "harness_session_id TEXT"
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "status TEXT NOT NULL CHECK (status IN ('queued', 'starting', 'running', 'needs_input', 'cancel_pending', 'interrupted', 'completed', 'failed', 'cancelled'))"
+      },
+      {
+        "name": "stage",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "stage TEXT NOT NULL"
+      },
+      {
+        "name": "question_json",
+        "type": "JSONB",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "question_json JSONB CHECK (question_json IS NULL OR jsonb_typeof(question_json) = 'object')"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "created_at TIMESTAMPTZ NOT NULL"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "updated_at TIMESTAMPTZ NOT NULL"
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "started_at TIMESTAMPTZ"
+      },
+      {
+        "name": "finished_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "finished_at TIMESTAMPTZ"
+      },
+      {
+        "name": "result_path",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "result_path TEXT"
+      },
+      {
+        "name": "result_json",
+        "type": "JSONB",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "result_json JSONB CHECK (result_json IS NULL OR jsonb_typeof(result_json) = 'object')"
+      },
+      {
+        "name": "error_json",
+        "type": "JSONB",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "error_json JSONB CHECK (error_json IS NULL OR jsonb_typeof(error_json) = 'object')"
+      },
+      {
+        "name": "workdir",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "workdir TEXT NOT NULL"
+      },
+      {
+        "name": "submit_started",
+        "type": "BOOL",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "submit_started BOOL NOT NULL DEFAULT FALSE"
+      },
+      {
+        "name": "cancel_reason",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "cancel_reason TEXT"
+      },
+      {
+        "name": "runtime_cursor",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "runtime_cursor BIGINT NOT NULL DEFAULT 0 CHECK (runtime_cursor BETWEEN 0 AND 9007199254740991)"
+      },
+      {
+        "name": "event_seq",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "event_seq BIGINT NOT NULL DEFAULT 0 CHECK (event_seq BETWEEN 0 AND 9007199254740991)"
+      }
+    ],
+    "constraints": [
+      "UNIQUE (user_id, idempotency_key)",
+      "UNIQUE (research_id, user_id)"
+    ],
+    "foreign_keys": []
+  },
+  "events": {
+    "path": "build/src/storage/schema.ts",
+    "line": 44,
+    "end_line": 51,
+    "columns": [
+      {
+        "name": "research_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "research_id TEXT NOT NULL REFERENCES research(research_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "seq",
+        "type": "BIGINT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "seq BIGINT NOT NULL CHECK (seq BETWEEN 1 AND 9007199254740991)"
+      },
+      {
+        "name": "time",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "time TIMESTAMPTZ NOT NULL"
+      },
+      {
+        "name": "kind",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "kind TEXT NOT NULL"
+      },
+      {
+        "name": "message",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "message TEXT NOT NULL"
+      }
+    ],
+    "constraints": [
+      "PRIMARY KEY (research_id, seq)"
+    ],
+    "foreign_keys": [
+      {
+        "columns": "research_id",
+        "target": "research",
+        "target_columns": "research_id",
+        "cascade": true
+      }
+    ]
+  },
+  "replies": {
+    "path": "build/src/storage/schema.ts",
+    "line": 53,
+    "end_line": 65,
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "user_id TEXT NOT NULL"
+      },
+      {
+        "name": "research_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "research_id TEXT NOT NULL"
+      },
+      {
+        "name": "question_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "question_id TEXT NOT NULL"
+      },
+      {
+        "name": "idempotency_key",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "idempotency_key TEXT NOT NULL"
+      },
+      {
+        "name": "answer",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "answer TEXT NOT NULL"
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "state TEXT NOT NULL CHECK (state IN ('reserved', 'submitted', 'unknown'))"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "created_at TIMESTAMPTZ NOT NULL"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "updated_at TIMESTAMPTZ NOT NULL"
+      }
+    ],
+    "constraints": [
+      "PRIMARY KEY (user_id, research_id, question_id)",
+      "UNIQUE (user_id, research_id, question_id, idempotency_key)",
+      "FOREIGN KEY (research_id, user_id) REFERENCES research(research_id, user_id) ON DELETE CASCADE"
+    ],
+    "foreign_keys": [
+      {
+        "columns": "research_id, user_id",
+        "target": "research",
+        "target_columns": "research_id, user_id",
+        "cascade": true
+      }
+    ]
+  },
+  "publications": {
+    "path": "build/src/storage/schema.ts",
+    "line": 67,
+    "end_line": 81,
+    "columns": [
+      {
+        "name": "public_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "public_id TEXT PRIMARY KEY"
+      },
+      {
+        "name": "research_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": true,
+        "source_definition": "research_id TEXT NOT NULL UNIQUE"
+      },
+      {
+        "name": "user_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "user_id TEXT NOT NULL"
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "title TEXT NOT NULL"
+      },
+      {
+        "name": "published_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "published_at TIMESTAMPTZ NOT NULL"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "updated_at TIMESTAMPTZ NOT NULL"
+      },
+      {
+        "name": "origin",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "origin TEXT NOT NULL CHECK (origin IN ('real', 'demo'))"
+      },
+      {
+        "name": "policies_json",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "policies_json JSONB NOT NULL CHECK (jsonb_typeof(policies_json) = 'array')"
+      },
+      {
+        "name": "evidence_json",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "evidence_json JSONB NOT NULL CHECK (jsonb_typeof(evidence_json) = 'array')"
+      },
+      {
+        "name": "review_note",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "review_note TEXT NOT NULL"
+      },
+      {
+        "name": "partial",
+        "type": "BOOL",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "partial BOOL NOT NULL DEFAULT TRUE"
+      },
+      {
+        "name": "gaps_json",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "gaps_json JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(gaps_json) = 'array')"
+      }
+    ],
+    "constraints": [
+      "FOREIGN KEY (research_id, user_id) REFERENCES research(research_id, user_id) ON DELETE CASCADE"
+    ],
+    "foreign_keys": [
+      {
+        "columns": "research_id, user_id",
+        "target": "research",
+        "target_columns": "research_id, user_id",
+        "cascade": true
+      }
+    ]
+  },
+  "geo_datasets": {
+    "path": "build/src/storage/geography-schema.ts",
+    "line": 3,
+    "end_line": 8,
+    "columns": [
+      {
+        "name": "dataset_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "dataset_id TEXT PRIMARY KEY CHECK (length(btrim(dataset_id)) > 0)"
+      },
+      {
+        "name": "datahash",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "datahash TEXT NOT NULL CHECK (datahash ~ '^[0-9a-f]{64}$')"
+      },
+      {
+        "name": "metadata",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "metadata JSONB NOT NULL CHECK (jsonb_typeof(metadata) = 'object')"
+      },
+      {
+        "name": "active",
+        "type": "BOOL",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "active BOOL NOT NULL DEFAULT FALSE"
+      }
+    ],
+    "constraints": [],
+    "foreign_keys": []
+  },
+  "geo_areas": {
+    "path": "build/src/storage/geography-schema.ts",
+    "line": 11,
+    "end_line": 33,
+    "columns": [
+      {
+        "name": "dataset_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "area_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "area_id TEXT NOT NULL CHECK (length(btrim(area_id)) > 0)"
+      },
+      {
+        "name": "parent_id",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "parent_id TEXT"
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "name TEXT NOT NULL CHECK (length(btrim(name)) > 0)"
+      },
+      {
+        "name": "level",
+        "type": "SMALLINT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "level SMALLINT NOT NULL CHECK (level BETWEEN 1 AND 4)"
+      },
+      {
+        "name": "kind",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "kind TEXT NOT NULL CHECK (kind IN ('province','city','district','county_city','county','autonomous_county','town','township','ethnic_township','street','functional_area','service_unit'))"
+      },
+      {
+        "name": "service_code",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "service_code TEXT CHECK (service_code IS NULL OR length(btrim(service_code)) > 0)"
+      },
+      {
+        "name": "is_administrative",
+        "type": "BOOL",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "is_administrative BOOL NOT NULL"
+      },
+      {
+        "name": "city_name",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "city_name TEXT"
+      },
+      {
+        "name": "county_name",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "county_name TEXT"
+      },
+      {
+        "name": "verification",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "verification TEXT NOT NULL CHECK (verification IN ('official_annual','official_change_reconciled','service_observed','candidate'))"
+      },
+      {
+        "name": "evidence",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "evidence JSONB NOT NULL CHECK (jsonb_typeof(evidence) = 'array')"
+      },
+      {
+        "name": "aliases",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "aliases JSONB NOT NULL CHECK (jsonb_typeof(aliases) = 'array')"
+      },
+      {
+        "name": "gaps",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "gaps JSONB NOT NULL CHECK (jsonb_typeof(gaps) = 'array')"
+      }
+    ],
+    "constraints": [
+      "PRIMARY KEY (dataset_id, area_id)",
+      "UNIQUE (dataset_id, service_code)",
+      "FOREIGN KEY (dataset_id, parent_id) REFERENCES geo_areas(dataset_id, area_id)",
+      "CHECK (parent_id IS NULL OR parent_id <> area_id)",
+      "CHECK ((level = 1 AND parent_id IS NULL) OR (level > 1 AND parent_id IS NOT NULL))",
+      "CHECK ((is_administrative AND kind NOT IN ('functional_area','service_unit')) OR (NOT is_administrative AND kind IN ('functional_area','service_unit')))",
+      "CHECK (NOT is_administrative OR (level = 1 AND kind = 'province') OR (level = 2 AND kind = 'city') OR (level = 3 AND kind IN ('district','county_city','county','autonomous_county')) OR (level = 4 AND kind IN ('town','township','ethnic_township','street')))"
+    ],
+    "foreign_keys": [
+      {
+        "columns": "dataset_id",
+        "target": "geo_datasets",
+        "target_columns": "dataset_id",
+        "cascade": true
+      },
+      {
+        "columns": "dataset_id, parent_id",
+        "target": "geo_areas",
+        "target_columns": "dataset_id, area_id",
+        "cascade": false
+      }
+    ]
+  },
+  "geo_sources": {
+    "path": "build/src/storage/geography-schema.ts",
+    "line": 37,
+    "end_line": 53,
+    "columns": [
+      {
+        "name": "dataset_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "source_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "source_id TEXT NOT NULL CHECK (length(btrim(source_id)) > 0)"
+      },
+      {
+        "name": "area_id",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "area_id TEXT"
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "name TEXT NOT NULL CHECK (length(btrim(name)) > 0)"
+      },
+      {
+        "name": "kind",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "kind TEXT NOT NULL CHECK (kind IN ('government_home','policy_catalog','govinfo','service_directory','township_directory','functional_area'))"
+      },
+      {
+        "name": "url",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "url TEXT NOT NULL CHECK (length(btrim(url)) > 0)"
+      },
+      {
+        "name": "discovered_from",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "discovered_from TEXT NOT NULL"
+      },
+      {
+        "name": "check_status",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "check_status TEXT NOT NULL CHECK (check_status IN ('http_checked','official_link_observed','unmatched','unavailable'))"
+      },
+      {
+        "name": "http_status",
+        "type": "SMALLINT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "http_status SMALLINT CHECK (http_status IS NULL OR http_status BETWEEN 100 AND 599)"
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "title TEXT"
+      },
+      {
+        "name": "checked_at",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "checked_at TEXT"
+      },
+      {
+        "name": "service_code",
+        "type": "TEXT",
+        "nullable": true,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "service_code TEXT"
+      },
+      {
+        "name": "gaps",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "gaps JSONB NOT NULL CHECK (jsonb_typeof(gaps) = 'array')"
+      }
+    ],
+    "constraints": [
+      "PRIMARY KEY (dataset_id, source_id)",
+      "FOREIGN KEY (dataset_id, area_id) REFERENCES geo_areas(dataset_id, area_id)"
+    ],
+    "foreign_keys": [
+      {
+        "columns": "dataset_id",
+        "target": "geo_datasets",
+        "target_columns": "dataset_id",
+        "cascade": true
+      },
+      {
+        "columns": "dataset_id, area_id",
+        "target": "geo_areas",
+        "target_columns": "dataset_id, area_id",
+        "cascade": false
+      }
+    ]
+  },
+  "geo_policy_links": {
+    "path": "build/src/storage/geography-schema.ts",
+    "line": 56,
+    "end_line": 69,
+    "columns": [
+      {
+        "name": "dataset_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "public_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "public_id TEXT NOT NULL REFERENCES publications(public_id) ON DELETE CASCADE"
+      },
+      {
+        "name": "policy_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "policy_id TEXT NOT NULL CHECK (length(btrim(policy_id)) > 0)"
+      },
+      {
+        "name": "area_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "area_id TEXT NOT NULL"
+      },
+      {
+        "name": "relation",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "relation TEXT NOT NULL CHECK (relation IN ('research_context','issuer_location','explicit_applicability'))"
+      },
+      {
+        "name": "applicability_kind",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "applicability_kind TEXT NOT NULL CHECK (applicability_kind IN ('national','subnational','unknown'))"
+      },
+      {
+        "name": "evidence",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "evidence TEXT NOT NULL CHECK (length(btrim(evidence)) > 0)"
+      },
+      {
+        "name": "policy_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "policy_snapshot JSONB NOT NULL CHECK (jsonb_typeof(policy_snapshot) = 'object')"
+      }
+    ],
+    "constraints": [
+      "PRIMARY KEY (dataset_id, public_id, policy_id, area_id, relation)",
+      "FOREIGN KEY (dataset_id, area_id) REFERENCES geo_areas(dataset_id, area_id)"
+    ],
+    "foreign_keys": [
+      {
+        "columns": "dataset_id",
+        "target": "geo_datasets",
+        "target_columns": "dataset_id",
+        "cascade": true
+      },
+      {
+        "columns": "public_id",
+        "target": "publications",
+        "target_columns": "public_id",
+        "cascade": true
+      },
+      {
+        "columns": "dataset_id, area_id",
+        "target": "geo_areas",
+        "target_columns": "dataset_id, area_id",
+        "cascade": false
+      }
+    ]
+  },
+  "geo_system_content": {
+    "path": "build/src/storage/geography-content.ts",
+    "line": 87,
+    "end_line": 94,
+    "columns": [
+      {
+        "name": "content_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "content_id TEXT PRIMARY KEY"
+      },
+      {
+        "name": "dataset_id",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id)"
+      },
+      {
+        "name": "datahash",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "datahash TEXT NOT NULL CHECK (length(datahash)=64)"
+      },
+      {
+        "name": "payload",
+        "type": "JSONB",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "payload JSONB NOT NULL CHECK(jsonb_typeof(payload)='object')"
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "active BOOLEAN NOT NULL DEFAULT FALSE"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "created_at TIMESTAMPTZ NOT NULL DEFAULT now()"
+      }
+    ],
+    "constraints": [],
+    "foreign_keys": [
+      {
+        "columns": "dataset_id",
+        "target": "geo_datasets",
+        "target_columns": "dataset_id",
+        "cascade": false
+      }
+    ]
+  },
+  "schema_migrations": {
+    "path": "build/src/storage/repository.ts",
+    "line": 688,
+    "end_line": 693,
+    "columns": [
+      {
+        "name": "version",
+        "type": "INTEGER",
+        "nullable": false,
+        "primary_key": true,
+        "unique": false,
+        "source_definition": "version INTEGER PRIMARY KEY CHECK (version > 0)"
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "name TEXT NOT NULL"
+      },
+      {
+        "name": "checksum",
+        "type": "TEXT",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "checksum TEXT NOT NULL CHECK (length(checksum) = 64)"
+      },
+      {
+        "name": "applied_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "primary_key": false,
+        "unique": false,
+        "source_definition": "applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP"
+      }
+    ],
+    "constraints": [],
+    "foreign_keys": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-01T21:00:54.280Z",
+  "records": 5,
+  "sha256_match": true,
+  "quote_present_in_static_body": true,
+  "names_have_suffixes": true,
+  "delta_by_record": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "scope": "Only the five named changes; not a complete 2026 change inventory."
+}

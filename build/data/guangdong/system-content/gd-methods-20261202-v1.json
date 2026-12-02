@@ -1,0 +1,1271 @@
+{
+  "content_id": "gd-methods-20261202-v1",
+  "dataset_id": "gd-2026-observed",
+  "title": "广东完整性拓扑：系统内方案、方法与待核事项",
+  "updated_at": "2026-12-02",
+  "scope": "广东省行政与来源完整性拓扑、政策研究方法及分批补全验收；锚定gd-2026-observed观察快照，内容截至2026-12-02。仅同步既有证据和未决项，不新增外部研究报告、网络抓取或自动任务。",
+  "notice": "本内容是系统内方法与待核台账，不是全省县镇政策完整声明。2024年末完整历史1613乡级、2025年末官方参考1609乡级、2026观察1608乡级partial的时间与分母分开；88非行政候选另列。2423来源中110行HTTPchecked不等于政策完整。既有广州语境2份国家优惠副本涉及同一优惠，local_policy_items=0，national/context不代表所有县镇已研究。五条正式变更仅纯读既有原文；怀集候选未fetch、未核、未应用；官方行政代码需另采。所有已知缺口保持pending、partial或unverified；不创建schedule、不自动启动研究。",
+  "principles": [
+    {
+      "id": "gd-principle-parent-chain",
+      "title": "先验父链，再分辨合法跳级和管理目录",
+      "body": "以所选dataset_id内的真实parent_id为行政树主线。逐节点核对省、市、县、乡镇街道的父链、层级与行政属性；东莞32乡级和中山23乡级直接挂市，不为凑四层制造县级。服务目录中的新区、试验区或部门管理父级另存，不覆盖法定父级。",
+      "checks": [
+        "同一快照内父节点必须存在，禁止孤儿、循环和层级倒置。",
+        "东莞与中山按市直接连接乡级验收，县级数量为0，不补虚构层级。",
+        "深汕、横琴、大旺等遇到行政父链与服务管理目录不一致时保留两条关系及待核原因，不按链接所在目录改辖属。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-candidate-classification",
+      "title": "行政节点、管理服务候选和历史实体分开",
+      "body": "年度行政名录是行政身份基线，官方服务目录只证明目录观察。本观察集另有88个非行政或历史服务候选，单列供核对，不并入122县级或1608乡级分母。未找到来源的真实行政节点继续保留；稀有字、简称、同名新旧单位不能靠近似名称自动合并。",
+      "checks": [
+        "对每个候选明确标注行政、非行政管理服务、历史或身份待核类别及依据。",
+        "名称匹配至少同时核对所属市、县、层级和原文，不能只用名称或服务码前缀。",
+        "连山县、连南县的简称对照未获独立身份依据前保持pending；新长宁、新平凤、新地豆与同名旧实体按变更关系区分。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-source-provenance",
+      "title": "每条来源保留可回溯provenance，发现与核验分状态",
+      "body": "记录原始公开URL、实际发现页面、机构署名、来源类别、抓取或检查时间、HTTP结果、原文SHA256及已有TLS核验状态。官方页面列出的链接、目标网页HTTP检查、正文读取和政策研究是不同事件；不能把重定向、请求成功或标题存在替代内容范围核验。",
+      "checks": [
+        "来源引用必须能回溯到已有官方页面或目录，不拼接猜测官网根地址。",
+        "保留discovered_from与目标URL，分别标记仅发现、已检查、不可用或归属未匹配。",
+        "TLS未记录就保持unknown；榕城已有tls_verified=false必须保留，不能凭HTTPS字样改成true。",
+        "HTTP失败只记本次可达性，不推断机构没有官网、没有政策或已失效。"
+      ],
+      "evidence_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current",
+        "http://www.gz.gov.cn/",
+        "http://www.jieyang.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-principle-policy-evidence-chain",
+      "title": "官网、部门、本期通知和附件串成政策证据链",
+      "body": "按地区与主题从政府主站进入政府信息公开或政策目录，确认发文部门，再定位指定期间的正式通知、正文及附件。申报指南、名单、细则和表格分别保留发布者与时间；上级转载、新闻解读及服务入口只作线索，不替代本地正式依据或独立乡镇政策来源。",
+      "checks": [
+        "对每个拟收录政策核对发布机关、文号、适用地区、主题、通知期次及是否正式文件。",
+        "逐一登记正文与附件URL和定位关系，缺附件、链接失效或只有解读时保留缺口。",
+        "相同优惠的两份副本不计为两项不同地方政策；跨部门或跨层级引用先核身份和辖属。",
+        "记录指定期间目录分页和筛选范围，未覆盖的栏目、部门、年份不标穷尽。"
+      ],
+      "evidence_urls": [
+        "http://www.gz.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-principle-quote-and-precision",
+      "title": "原文quote加locator，日期和稀有字保留原精度",
+      "body": "摘录可支撑结论的原文，并配文号、段落、条款或附件页表行等locator和原件哈希。页面发布日期、正文落款日与明确生效日分字段保留；原文未给日期、代码或定位细节就保留null或待核，不编造精确值。图片转录保留字形与转录误差边界。",
+      "checks": [
+        "结论逐项对应quote和可复核locator，不把摘要改写成引文。",
+        "五条正式变更的effective_on均保持null；落款与网页发布时间不能冒充法定生效日。",
+        "保留䓣、㙍、菉、塱、鲘等原字形；鲘溪与后溪别名未有独立官方正文前不擅自更名。",
+        "原表未给行政代码时保持空缺，area_id和service_code均不替代法定代码。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html"
+      ]
+    },
+    {
+      "id": "gd-principle-independent-dimensions",
+      "title": "行政、来源、原文研究和适用性四维独立计量",
+      "body": "行政名录计节点，来源登记计入口及核验状态，政策正文计真实研究，适用性计经证据支持的地区关系；四个维度独立展示，不能合成一个误导性的完成率。2423来源登记中110行HTTPchecked仅为来源检查；174个父目录请求成功也不代表所有目标网页或政策完整。",
+      "checks": [
+        "来源数、已检查数、政策副本数与去重政策数使用不同分母和名称。",
+        "source_count为0只表示本轮未挂接来源，不等于没有官网或政策。",
+        "national/context只保国家政策在研究语境下的关系，不变成县镇local政策成果。",
+        "source-discovery阶段653行及其HTTP状态与最终2423行登记口径分别展示，不相加或互换。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-principle-change-temporality",
+      "title": "候选、征求意见与正式变更分流，年度分母不能混用",
+      "body": "变更先区分proposal、未核候选和正式公告；仅既得正式原文支持观察快照中的相应调整。gd-2024-annual是2024年末1613乡级完整历史名录；2025年末1609是官方年度参考，未取得当年全部逐名名册；gd-2026-observed为1608乡级partial观察集，未穷尽2026调整。",
+      "checks": [
+        "封开2025征求意见不作实施依据，2026正式公告不倒填2025年末。",
+        "公告落款、网页发布、明确生效、观察采集和年度统计时点分别登记。",
+        "怀集汶朗镇候选未fetch正文、未核正式性、未应用，不删除现有节点。",
+        "1608与1609的差异先保时间及证据缺口，不硬造一个镇；即使总量巧合也不升级为complete。"
+      ],
+      "evidence_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+        "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+        "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+        "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+        "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html"
+      ]
+    },
+    {
+      "id": "gd-principle-immutable-snapshots",
+      "title": "内容与行政快照不可变，关系固定版本和证据",
+      "body": "dataset_id与content_id均绑定具体内容；同ID同内容可以幂等复用，同ID内容不同必须拒绝并建立新版本。公开政策关系固定政策snapshot与地区快照，不靠标题、数组序号或当前活动版本静默沿用；新版本验收后才切换可见内容，历史仍可回看。",
+      "checks": [
+        "生成JSON后核验精确结构、枚举、ASCII内部ID、公开URL和SHA256；同版本内容变化即拒绝覆盖。",
+        "地区关系只能引用同一dataset_id内实际存在的area_id，不能把旧版实体ID迁移成同名新实体。",
+        "新增证据或关闭缺口先复核，再发新content_id；不能在冻结版本上把pending静默改成verified。",
+        "导入、API回读和页面消费分别验收；本内容生成通过不代表上述产品集成已执行。"
+      ],
+      "evidence_urls": []
+    },
+    {
+      "id": "gd-principle-no-auto-inheritance",
+      "title": "政策不自动继承，按人工确认的县镇批次补全",
+      "body": "父级、国家适用或广州研究语境不能自动赋予所有下辖县镇已研究状态。建议每批人工明确1县及少量乡镇、主题、期间和来源范围，逐项建立独立证据链与缺口；没有独立镇站点时记录官方父站下可定位镇栏目及其有限范围，不伪装独立政策库。",
+      "checks": [
+        "每批先冻结地区列表和分母，再做来源身份、栏目范围、正文及附件的分步验收。",
+        "各县镇只在取得本地文件或明确适用条款时新增经过复核的关系，不沿行政树批量传播研究完成。",
+        "未做的县镇正文、缺附件、未核适用性和未检索期间保持pending或partial。",
+        "只记录步骤和验收，不创建schedule、不自动启动研究或抓取任务。"
+      ],
+      "evidence_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    }
+  ],
+  "workflow": [
+    {
+      "id": "gd-workflow-freeze-scope",
+      "title": "1. 锁定快照、期间、主题和批次分母",
+      "body": "先选dataset_id并列出本批真实地区ID及完整父链。将行政名录时点、来源观察时点、政策通知期间与研究截止日分别写明；计划中的小批次由人工确认，不自动派发全省任务。",
+      "checks": [
+        "分清2024完整历史1613、2025官方参考1609、2026观察1608 partial。",
+        "记录本批县镇数量、主题、时间窗口和未纳入范围，不用全省分母评价少量研究。",
+        "东莞、中山按真实跳级路径处理，88非行政候选不计入县镇行政分母。"
+      ]
+    },
+    {
+      "id": "gd-workflow-reconcile-identities",
+      "title": "2. 逐节点核身份、原字形和来源归属",
+      "body": "从22个未挂接节点和139条未匹配来源中分批选取具体对象；核对同市同县同层级身份、原文名称和服务目录父级。简称、管理区目录和同名新旧单位分别记录证据，不能通过模糊匹配让缺口消失。",
+      "checks": [
+        "22节点每个保留独立问题记录，2县简称另有具体pending身份对照项。",
+        "稀有字逐字比对原表；法定parent与管理parent冲突时不覆盖原值。",
+        "挂接依据必须可追溯到公开来源和locator；不能唯一确定则继续pending。"
+      ]
+    },
+    {
+      "id": "gd-workflow-discover-source-chain",
+      "title": "3. 登记官网、部门、公开目录与独立镇栏目",
+      "body": "从已得官方链接追踪政府主站、部门网站、政府信息公开、政策目录、县镇栏目及附件来源，逐槽登记provenance。独立站、共享父级目录和只发现链接分别计量；有界重试HTTP失败的目标，不据失败删除来源。",
+      "checks": [
+        "保存原URL、发现页、机构身份、来源类别、检查时间与实际状态。",
+        "独立镇政策源须能定位到该镇正式发文栏目及正文，服务入口不满足这一条件。",
+        "81个县名已发现官网与其中7个HTTP标题检查是发现阶段口径，不冒充122县全部核验。"
+      ]
+    },
+    {
+      "id": "gd-workflow-review-period-notices",
+      "title": "4. 核对本期正式通知、正文、附件及有效性",
+      "body": "在人工确认的期间、主题及目录范围内读取正式通知和附件，分辨发文、转载、解读和征求意见，登记文号、机关、适用地区、申报期或执行期及后续废改记录；未检索的分页、栏目和部门明确留缺。",
+      "checks": [
+        "官网入口、部门、通知和附件形成可回溯链；只有标题或摘要不标正文已核。",
+        "逐项记录附件是否可读取、是否与同一期通知匹配，缺失附件保持待核。",
+        "不得把正式变更五条以外的候选或征求意见计入已核行政调整。"
+      ]
+    },
+    {
+      "id": "gd-workflow-quote-and-applicability",
+      "title": "5. 原文定位、原精度录入和适用性独立判断",
+      "body": "把每条结论绑定原文quote、条款或附件locator和原件哈希，保持日期、金额、字形等原精度；同时独立说明地区、对象和期间适用条件。国家优惠在广州的语境关系不自动成为地方发文或下辖县镇已研究成果。",
+      "checks": [
+        "落款日、发布日期、生效日三列分开；无明确生效日期时填null。",
+        "原文未给行政代码时不填推导码，service_code只作服务目录值。",
+        "重复副本与不同政策分开计数，逐条复核本地适用关系，不自动继承。"
+      ]
+    },
+    {
+      "id": "gd-workflow-reconcile-changes",
+      "title": "6. 对账变更及年度差异，保留未决候选",
+      "body": "用既有五条正式公告核对变更前后实体、保留单位和所属县市；新长宁、新平凤、新地豆保留同名新旧身份边界，田墘和遮浪只调整辖域而非新设。怀集候选与跨年分母冲突在问题台账中单列，未获得正式证据不应用。",
+      "checks": [
+        "公告正文、日期、quote、TLS状态和缺口与既有原件记录一致。",
+        "2026封开、四会变更不能倒填2025，1608/1609不靠删补节点硬对平。",
+        "未穷尽2026变更时观察集继续partial，未fetch候选继续unverified。"
+      ]
+    },
+    {
+      "id": "gd-workflow-batch-acceptance",
+      "title": "7. 分批验收四维证据，发布新版本后回读",
+      "body": "每批分别验收行政身份、来源provenance、政策原文与适用关系，再对照本批分母输出已核和未决项。只有新证据满足具体acceptance才关闭相应缺口；通过不可变新版本进行系统导入、API回读和页面检查，不出外部研究报告，不自动启用任务。",
+      "checks": [
+        "对账节点、来源、原文和适用性四种计数，不出现来源HTTPchecked等于政策完整的断言。",
+        "逐条验证问题状态、下一步和验收条件；pending、partial、unverified均不作完成。",
+        "验收同ID同内容幂等、不同内容拒绝、关联ID存在、无本机路径/凭据/私有研究ID及页面plain text安全显示。",
+        "产品导入、API和页面验收由集成步骤真实执行后另记；本离线生成不冒称已执行。"
+      ]
+    }
+  ],
+  "workstreams": [
+    {
+      "id": "gd-stream-historical-baseline",
+      "title": "2024历史行政基线",
+      "status": "verified",
+      "body": "既有gd-2024-annual按2024-12-31口径完成21市、122县级、1613乡级逐市逐分类对账。本项verified仅指已得历史年度名录，不代表2025逐名清单、2026实时法定名录或任何县镇政策研究完成。",
+      "acceptance": [
+        "历史快照1613乡级与原年度名录逐市分类一致，保留原文与图片转录边界。",
+        "与2025参考及2026观察分开显示时间和分母，历史快照不可覆盖。"
+      ]
+    },
+    {
+      "id": "gd-stream-observed-changes",
+      "title": "2026观察快照与正式变更",
+      "status": "partial",
+      "body": "gd-2026-observed截至2026-12-02记录1省、21市、122县级、1608乡级（1109镇、4乡、7民族乡、488街道）及另列88非行政候选，采用2024逐名基线与5条既得正式公告。2025-12-31的1609乡级只是官方参考；怀集候选未fetch、未核、未应用，2026调整尚未穷尽。",
+      "acceptance": [
+        "五条变更的前后实体、quote及三个日期字段与既有记录一致，effective_on不造值。",
+        "保留2025参考1609和2026观察1608之间的时点与证据缺口，不能倒填或凑分母。",
+        "如需建立当前法定名录，须另有覆盖全部后续变更及适用时点的官方依据，不能只凭总量相符。"
+      ]
+    },
+    {
+      "id": "gd-stream-source-registry",
+      "title": "来源登记、可达性与provenance",
+      "status": "partial",
+      "body": "当前观察集登记2423来源行：2168仅观察官方链接、110行HTTPchecked、139行归属未匹配、6行不可用。来源发现阶段另有653行、81个县名已发现官网，其中7个县名官网完成HTTP标题检查；这些阶段口径不同，不互换分母。21市官网有原链接，18市本轮HTTP200及政府标题，另外3市请求失败或错误不表示无官网。1省和21市均有来源登记；122县级中120已挂接、2未挂接，1608乡级中1588已挂接、20未挂接。22节点逐一保留待核项，连山壮族瑶族自治县与连南瑶族自治县另有简称身份对照pending；不因缺来源删除行政节点。",
+      "acceptance": [
+        "为每条来源保留发现页、机构身份、类别、时间及核验状态，139条归属逐批取得唯一依据才挂接。",
+        "发现、HTTP检查、正文读取和政策研究独立展示；目录174次请求成功不替代目标页验收。",
+        "部门来源、政府主站、共享目录和独立镇栏目分槽保留，不能将父站共享目录冒充镇政策库。",
+        "22缺口逐节点绑定实际ASCII area_id、原全名、父链和acceptance；2县简称须有独立官方身份对照，稀有字及法定/管理层次无法唯一核定则保持pending。"
+      ]
+    },
+    {
+      "id": "gd-stream-local-policy-research",
+      "title": "分批县镇独立来源与政策正文",
+      "status": "pending",
+      "body": "逐县镇系统政策正文挖掘尚未开展，local_policy_items=0。既有成果为广州语境2份国家税费优惠研究副本，涉及同一优惠，不是2个不同地方政策。来源发现的2024历史1613乡级槽中1558未发现、55为父级共享目录待定位，独立核验数为0；不能把这组历史槽数量改当2026政策覆盖分母。",
+      "acceptance": [
+        "先人工确认少量县镇、主题、期间和来源范围，再按官网—部门—本期通知—附件逐条核正文。",
+        "独立镇来源须有镇身份、可定位栏目和正式正文；共享父站栏目只能按实际范围记录。",
+        "真实原文与明确地区适用依据复核后才形成该地研究成果；national/context不沿父链自动传播。",
+        "未做正文和未核适用性继续pending，不凭官网或目录登记改为完成。"
+      ]
+    },
+    {
+      "id": "gd-stream-official-codes",
+      "title": "官方行政代码另行采集与映射",
+      "status": "pending",
+      "body": "原民政名录未给行政代码，现有内部area_id与官方服务目录service_code都不能冒充法定行政区划代码。需要另行采集有权威和时点的官方代码，并为同名新旧实体、撤并和辖域调整建立有证据的跨版映射。",
+      "acceptance": [
+        "每个官方代码带来源、原值、时点、适用实体及变更依据，不从服务码或名称推算。",
+        "未采到保持null；坪石镇服务码冲突独立核验，不影响保留行政节点。",
+        "代码映射只能在复核后发布新版本，不回写污染冻结历史快照。"
+      ]
+    },
+    {
+      "id": "gd-stream-system-release-gates",
+      "title": "系统内方案与不可变发布验收",
+      "status": "recorded",
+      "body": "本版本记录可执行的方法、流程、工作流和未决问题，仅从既有证据离线构建plain text结构化内容；不新抓正文、不导入数据库、不运行产品、不自动启动研究或schedule。系统导入、API和页面消费由集成环节独立执行，不能用本JSON生成通过代替上线或视觉验收。",
+      "acceptance": [
+        "仅公开内容进入payload：公开URL和实际area_id允许，本机路径、凭据和私有研究ID不得进入。",
+        "content_id为gd-methods-20261202-v1，dataset_id为gd-2026-observed，生成可重复、同ID内容不同拒绝覆盖。",
+        "逐一回读原则、流程、工作流、5变更及有界问题列表，确认状态未被前端或导入误标完成。",
+        "页面真实浏览器验收完成前，既有视觉缺口保持pending；本生成步骤不宣称页面验收。"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "id": "gd-change-boluo-20250211",
+      "title": "博罗县人民政府关于博罗县部分行政区划变更的公告",
+      "city_name": "惠州市",
+      "county_name": "博罗县",
+      "before": [
+        "长宁镇",
+        "福田镇"
+      ],
+      "after": [
+        "长宁镇"
+      ],
+      "announcement_on": "2025-02-11",
+      "published_on": "2025-02-11",
+      "effective_on": null,
+      "source_url": "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+      "quote": "经广东省人民政府同意，现将博罗县部分行政区划变更情况公告如下：　　撤销长宁镇、福田镇，合并设立新的长宁镇，以原长宁镇、福田镇的行政区域为新的长宁镇的行政区域，长宁镇人民政府驻博罗县长宁镇长宁大道1号（原长宁镇人民政府驻地）。",
+      "tls_verified": null,
+      "gaps": [
+        "公告已正式发布且明确撤并，但未单列法律生效日期；effective_on不以落款日冒充。",
+        "新长宁镇与原长宁镇同名；remove两旧实体后add同名新实体。",
+        "未采集新设单位官方行政区划代码，不推算代码。"
+      ],
+      "area_ids": [
+        "gd2026-8b6008a2ffeb086d",
+        "gd2026-aa7db24b8b365f0e"
+      ]
+    },
+    {
+      "id": "gd-change-fengkai-20260309",
+      "title": "封开县人民政府关于封开县部分行政区划变更的公告",
+      "city_name": "肇庆市",
+      "county_name": "封开县",
+      "before": [
+        "平凤镇",
+        "江川镇"
+      ],
+      "after": [
+        "平凤镇"
+      ],
+      "announcement_on": "2026-03-09",
+      "published_on": "2026-03-16",
+      "effective_on": null,
+      "source_url": "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+      "quote": "经省人民政府批复同意，现就我县部分行政区划变更有关事项公告如下：　　撤销平凤镇、江川镇，合并设立新的平凤镇。以原平凤镇、江川镇的行政区域为新的平凤镇的行政区域，新的平凤镇人民政府驻广东省肇庆市封开县平凤镇平安路1号（原平凤镇人民政府驻地）。",
+      "tls_verified": null,
+      "gaps": [
+        "正式公告落款2026-03-09、网页发布2026-03-16，未给出省批复日期或明确实施日期；可证2026正式变更，不能据此回溯到2025。",
+        "2025年9月征求意见稿不能作为实施依据；尚未取得2025年末已实施的正式公告。",
+        "2025年度总表1609与三项2025正式公告推导1610存在时间证据缺口，不以2026公告硬凑2025。",
+        "新平凤镇与原平凤镇同名；remove两旧实体后add同名新实体。",
+        "未采集新设单位官方行政区划代码，不推算代码。"
+      ],
+      "area_ids": [
+        "gd2026-a5553b65af6e447c",
+        "gd2026-1a97c46ff4fa7bcc"
+      ]
+    },
+    {
+      "id": "gd-change-rongcheng-20250909",
+      "title": "揭阳市榕城区人民政府关于撤销中山街道和西马街道设立进贤门街道的公告",
+      "city_name": "揭阳市",
+      "county_name": "榕城区",
+      "before": [
+        "中山街道",
+        "西马街道"
+      ],
+      "after": [
+        "进贤门街道"
+      ],
+      "announcement_on": "2025-09-09",
+      "published_on": "2025-09-09",
+      "effective_on": null,
+      "source_url": "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+      "quote": "揭榕府公〔2025〕19号 经揭阳市人民政府同意，现将榕城区部分行政区划变更情况公告如下： 撤销中山街道和西马街道，合并设立进贤门街道。 进贤门街道的行政区域为原中山街道和西马街道管辖范围，辖区总面积3.864平方公里，下辖永革、东门、南门、店马、仙滘、西郊、西门、北市、新风、滘墘、西关11个社区居民委员会。街道办事处驻榕城区西关路122号（原西马街道办事处驻地）。 特此公告。揭阳市榕城区人民政府2025年9月9日",
+      "tls_verified": false,
+      "gaps": [
+        "公告未单列法律生效日期；effective_on不以落款日冒充。",
+        "原HTTP超时；HTTPS同host同path证书主机名不匹配，显式关闭TLS校验后取得HTTP200正文；传输身份认证不完整，元数据保留tls_verified=false及原失败日志。",
+        "未采集新设单位官方行政区划代码，不推算代码。"
+      ],
+      "area_ids": [
+        "gd2026-9445e5dc6a85becf",
+        "gd2026-bba73ee06686b243"
+      ]
+    },
+    {
+      "id": "gd-change-shanwei-20251104",
+      "title": "汕尾市城区人民政府关于部分行政区划变更的公告",
+      "city_name": "汕尾市",
+      "county_name": "城区",
+      "before": [
+        "东洲街道"
+      ],
+      "after": [
+        "田墘街道",
+        "遮浪街道"
+      ],
+      "announcement_on": "2025-11-04",
+      "published_on": "2025-11-05",
+      "effective_on": null,
+      "source_url": "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+      "quote": "经汕尾市人民政府同意，现将汕尾市城区部分行政区划变更情况公告如下：　　撤销东洲街道，将其原下辖的湖东村民委员会划归田墘街道管辖，将其原下辖的东一、东二、东三、东四等4个村民委员会划归遮浪街道管辖。",
+      "tls_verified": null,
+      "gaps": [
+        "公告落款2025-11-04，网页发布2025-11-05；未单列法律生效日期，effective_on保持null。",
+        "正文从既有官方HTML的DETAIL JSON静态解析，无网页JS执行；fetched_at依据既有文件mtime，不是本次重新联网抓取。",
+        "田墘、遮浪为保留街道并调整辖域，不作为新设街道。",
+        "不推算或虚构任何官方行政区划代码。"
+      ],
+      "area_ids": [
+        "gd2026-852ba92ce66c0e4c",
+        "gd2026-29fc7f3202c31d96",
+        "gd2026-f64f97b205b74e9f"
+      ]
+    },
+    {
+      "id": "gd-change-sihui-20260312",
+      "title": "四会市人民政府关于四会市部分行政区划变更的公告",
+      "city_name": "肇庆市",
+      "county_name": "四会市",
+      "before": [
+        "地豆镇",
+        "罗源镇"
+      ],
+      "after": [
+        "地豆镇"
+      ],
+      "announcement_on": "2026-03-12",
+      "published_on": "2026-03-12",
+      "effective_on": null,
+      "source_url": "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html",
+      "quote": "经广东省人民政府同意，现将四会市部分行政区划变更情况公告如下：　　撤销地豆镇、罗源镇，合并设立新的地豆镇，以原地豆镇、罗源镇的行政区域为新的地豆镇的行政区域，地豆镇人民政府驻四会市地豆镇镇府路1号（原地豆镇人民政府驻地）。",
+      "tls_verified": true,
+      "gaps": [
+        "正式公告发布及落款均为2026-03-12，未给出省批复日期或单列法律生效日期；不得回溯作为2025变更。",
+        "新地豆镇与原地豆镇同名；remove两旧实体后add同名新实体。",
+        "未采集新设单位官方行政区划代码，不推算代码。",
+        "本任务仅有界核验指定四项及追加四会项，不穷尽2026年全部区划变更；派生观测集不能标为完整current。"
+      ],
+      "area_ids": [
+        "gd2026-2c8bae8a6ce0580d",
+        "gd2026-b2de82c663d7a5ab"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "gd-issue-source-binding-gd2026-ba5ce08a46af5d89",
+      "title": "清远市/连南瑶族自治县：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-ba5ce08a46af5d89"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。县级全名不改，服务目录简称的独立身份对照另列pending项。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-c401ac1fc0d854cf",
+      "title": "清远市/连山壮族瑶族自治县：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-c401ac1fc0d854cf"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。县级全名不改，服务目录简称的独立身份对照另列pending项。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-f07e04e04db57b91",
+      "title": "云浮市/罗定市/䓣塘镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-f07e04e04db57b91"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/img/1/1439/1439494/4689216.png",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-c53218ecfffc7592",
+      "title": "惠州市/龙门县/蓝田瑶族乡：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-c53218ecfffc7592"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/hzs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-31ed1e4f468ade57",
+      "title": "汕尾市/海丰县/小漠街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-31ed1e4f468ade57"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-4d69bc4c3f75fe03",
+      "title": "汕尾市/海丰县/赤石街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-4d69bc4c3f75fe03"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-9b055c762167d4a9",
+      "title": "汕尾市/海丰县/鲘门街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-9b055c762167d4a9"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-5183985b4ba9da02",
+      "title": "汕尾市/海丰县/鹅埠街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-5183985b4ba9da02"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sws/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-1e0c70b7dadec9f7",
+      "title": "江门市/开平市/赤坎镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-1e0c70b7dadec9f7"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/jms/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-cf4b4789adf4c5ef",
+      "title": "河源市/龙川县/岩镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-cf4b4789adf4c5ef"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/hys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-31b0d64e11754530",
+      "title": "清远市/英德市/下石太镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-31b0d64e11754530"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-47ac0672919aee2b",
+      "title": "湛江市/吴川市/塘㙍镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-47ac0672919aee2b"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zjs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-4bc78bb9b2fcfc3a",
+      "title": "湛江市/吴川市/梅菉街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-4bc78bb9b2fcfc3a"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zjs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-f97ccf41fed70a2c",
+      "title": "珠海市/香洲区/横琴镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-f97ccf41fed70a2c"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zhs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-a5841d1ce8b44528",
+      "title": "肇庆市/四会市/大旺街道：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-a5841d1ce8b44528"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。核对法定父链与服务或管理目录层次，不因链接位置改写行政辖属，也不据历史名录断言2026当前法律状态。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-7e8f5cd0444640c0",
+      "title": "肇庆市/广宁县/螺岗镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-7e8f5cd0444640c0"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-198d8d9e6949a801",
+      "title": "肇庆市/德庆县/新圩镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-198d8d9e6949a801"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-47e6b4603d3b406e",
+      "title": "肇庆市/德庆县/武垄镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-47e6b4603d3b406e"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-18c98d18475044d0",
+      "title": "肇庆市/怀集县/下帅壮族瑶族乡：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-18c98d18475044d0"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-5323e3f944179d67",
+      "title": "肇庆市/怀集县/汶朗镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-5323e3f944179d67"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。另有未fetch的怀集撤并候选，未核前不删除或改名。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/zqs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-b6a4c76831fba29c",
+      "title": "阳江市/阳春市/河塱镇：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-b6a4c76831fba29c"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。保留年度名录稀有字原字形，不能自动改为常用字或按近似名挂接。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/img/1/1439/1439513/4689191.png",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-binding-gd2026-e7fbe9428d08d30c",
+      "title": "韶关市/始兴县/深渡水瑶族乡：来源尚未唯一挂接",
+      "kind": "source_binding",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-e7fbe9428d08d30c"
+      ],
+      "body": "该行政节点属于既有22项缺来源挂接节点（2县级、20乡级）之一；未挂接不是节点不存在、没有官网或没有政策。所列来源仅支撑年度身份或服务目录背景，不表示该节点独立政策库已核验。",
+      "next_steps": [
+        "按所选dataset_id复核完整父链、原名及行政层级。",
+        "从已有官方名录和服务目录定位候选来源，另核发布机构、管理范围及原文locator。",
+        "只有唯一身份和归属依据成立才建立来源关系；否则保留此pending记录。"
+      ],
+      "acceptance": [
+        "取得可回溯公开URL和原文定位，明确支持该节点与目标来源的唯一关系。",
+        "保留发现、HTTP检查、正文核验状态及法定/管理父级区别，不将来源挂接升级为政策研究完成。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sgs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-service-alias-lianshan",
+      "title": "连山壮族瑶族自治县与“连山县”身份对照待核",
+      "kind": "service_name_mapping",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-c401ac1fc0d854cf"
+      ],
+      "body": "官方服务目录使用“连山县”，法定年度名录保留“连山壮族瑶族自治县”。尚未取得可追溯的独立简称身份对照，不能仅凭近似名称或服务码推定同一实体；这是名称身份核验项，与该县的来源挂接项分别保留。",
+      "next_steps": [
+        "取得官方名称、机构身份或行政沿革中明确连结全名与简称的原文。",
+        "核对发布机关、父级、时点及唯一性，记录quote和locator后人工审阅。"
+      ],
+      "acceptance": [
+        "至少一份独立官方正文明确证明简称对应法定全名，并可排除跨级或同名误挂。",
+        "证据与映射一并复核后发布新版本；未获证据前保持pending和法定全名。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-service-alias-liannan",
+      "title": "连南瑶族自治县与“连南县”身份对照待核",
+      "kind": "service_name_mapping",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-ba5ce08a46af5d89"
+      ],
+      "body": "官方服务目录使用“连南县”，法定年度名录保留“连南瑶族自治县”。尚未取得可追溯的独立简称身份对照，不能仅凭近似名称或服务码推定同一实体；这是名称身份核验项，与该县的来源挂接项分别保留。",
+      "next_steps": [
+        "取得官方名称、机构身份或行政沿革中明确连结全名与简称的原文。",
+        "核对发布机关、父级、时点及唯一性，记录quote和locator后人工审阅。"
+      ],
+      "acceptance": [
+        "至少一份独立官方正文明确证明简称对应法定全名，并可排除跨级或同名误挂。",
+        "证据与映射一并复核后发布新版本；未获证据前保持pending和法定全名。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/qys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-source-ownership-139",
+      "title": "139条来源归属仍未匹配",
+      "kind": "source_ownership",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "当前2423条集成来源登记中139条归属未匹配，涉及跨级、部门或引用身份，不能按链接出现在某市页面就强配该市或县镇。source-discovery阶段653输入行中的161未映射是另一阶段口径，不与139相加或互相替代。",
+      "next_steps": [
+        "按部门、跨级引用和行政来源分批列出待核对象。",
+        "逐条核发布机构、服务对象、法定辖属与发现页provenance；不能唯一归属时维持未匹配。"
+      ],
+      "acceptance": [
+        "139条逐项有可复核身份及辖属依据，已挂接和仍未挂接分别计数。",
+        "部门来源不自动成为所附城市政府主站，也不自动成为下辖县镇政策成果。"
+      ],
+      "source_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current",
+        "https://www.sg.gov.cn/fgj/gkmlpt/index",
+        "https://www.mohrss.gov.cn/",
+        "http://www.chinatax.gov.cn",
+        "http://hrss.gd.gov.cn/",
+        "http://kjj.maoming.gov.cn/zwgk/ldfg/"
+      ]
+    },
+    {
+      "id": "gd-issue-independent-town-policy-sources",
+      "title": "独立乡镇政策源与县镇正文研究尚未完成",
+      "kind": "independent_town_policy_sources",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "来源发现阶段的2024历史1613乡级槽为1558未发现、55父级共享目录待定位，独立核验0；这不是2026观察1608乡级的政策完成率。逐县镇系统政策正文挖掘尚未开展，local_policy_items=0，政务服务入口或共享父目录不能冒充独立镇政策库。",
+      "next_steps": [
+        "人工确认每批县镇、主题、期间及目录范围，从官方父站逐个定位本地栏目。",
+        "沿官网、发文部门、本期通知、正文及附件逐项核验，记录quote、locator和适用关系。",
+        "区分独立站、可定位的共享镇栏目、只有服务入口及未发现来源。"
+      ],
+      "acceptance": [
+        "每个已核县镇具备有证据的来源身份、明确范围、正式正文和适用关系。",
+        "未做正文的地区继续pending，不因父级或国家政策关系自动标记已研究。"
+      ],
+      "source_urls": [
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-2026-change-exhaustiveness",
+      "title": "2026区划调整未穷尽，观察集保持partial",
+      "kind": "administrative_change_exhaustiveness",
+      "priority": "P0",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "1608乡级观察名录来自2024基线和5条已归档正式公告，不能保证截至2026-12-02所有法定调整已经穷尽。怀集汶朗镇还有未fetch正文的候选；总量等于或不等于官方年度参考都不能替代逐项时点核验。",
+      "next_steps": [
+        "另行有界核对后续省市县官方变更目录，逐条区分正式公告、征求意见和未核候选。",
+        "对有正式原文的调整保存日期、前后实体、quote、locator和原件哈希，再发布新快照。"
+      ],
+      "acceptance": [
+        "明确已核范围、未核期间和仍未决候选；未取得覆盖全部后续调整的依据前保持partial。",
+        "候选未核不改变行政节点，正式公告也不填造未载的生效日。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+        "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+        "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+        "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+        "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html",
+        "https://www.huaiji.gov.cn/gkmlpt/content/3/3255/mpost_3255666.html#20746"
+      ]
+    },
+    {
+      "id": "gd-issue-huaiji-wenlang-candidate",
+      "title": "怀集汶朗镇2026撤并候选：未fetch、未核、未应用",
+      "kind": "administrative_change_candidate",
+      "priority": "P0",
+      "status": "unverified",
+      "area_ids": [
+        "gd2026-5323e3f944179d67"
+      ],
+      "body": "该公开链接仅被动搜索发现，既有记录未fetch正文；尚未核验标题、正式性、前后实体、公告及生效时间。它是待核候选而非已核变更，本内容未新抓正文，不据此删除汶朗镇，也不宣称已完成2026调整对账。",
+      "next_steps": [
+        "人工确认后再取得候选URL对应官方正文和附件，记录原文、哈希及locator。",
+        "核对发布机关、是否征求意见、正式实施表述与三个日期字段，再判定是否应建立变更关系。"
+      ],
+      "acceptance": [
+        "取得可复核正式原文才可升级候选状态；只返回HTTP200或搜索摘要不满足验收。",
+        "如证据仍不完整或不是正式公告，继续unverified并保留现有节点。"
+      ],
+      "source_urls": [
+        "https://www.huaiji.gov.cn/gkmlpt/content/3/3255/mpost_3255666.html#20746"
+      ]
+    },
+    {
+      "id": "gd-issue-official-code-inventory",
+      "title": "官方行政区划代码需单独采集",
+      "kind": "official_code_inventory",
+      "priority": "P1",
+      "status": "pending",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "民政原表未给行政代码，当前未单独采集权威行政代码及变更映射。内部ASCII area_id和service_code分别用于系统定位与服务目录原值，均不能冒充法定行政区划代码。",
+      "next_steps": [
+        "另行选定有权威和时点的官方代码来源，核对行政实体、层级及有效期间。",
+        "对撤并、新设同名单位和保留单位分别记录旧新代码映射依据，未获代码保持null。"
+      ],
+      "acceptance": [
+        "每个新增官方代码有原文URL、原值、时点、适用实体与变更依据。",
+        "无推导或伪造代码；不将服务码前缀直接写入法定代码字段。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-cross-year-denominators",
+      "title": "2024/2025/2026时间与分母差异待官方证据解释",
+      "kind": "snapshot_reference_boundary",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "2024年末逐名完整1613、2025年末官方参考1609、2026观察1608 partial属于不同时间和证据层。三条2025正式调整由2024推导1610与2025官方总表1609存在证据缺口；再叠加2026封开、四会后观察1608，不能靠2026公告倒填2025或虚造一个镇凑数。",
+      "next_steps": [
+        "另核2025年末逐名清单或能够解释差异的官方正式变更与实施时点。",
+        "保留封开2026-03-09落款/03-16网页发布与四会2026-03-12的原精度，不以征求意见补实施日期。"
+      ],
+      "acceptance": [
+        "参考统计与观察名单分别展示as_of、适用期间、已核范围和差异说明。",
+        "取得独立官方依据后才能解释跨年差异；未获依据不称2025全名单reconciled或2026current complete。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/index.html",
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2025nd/content/post_4849400.html",
+        "https://www.boluo.gov.cn/zfxxgkml/hzsblxrmzf/gzwj/gsgg/content/post_5459072.html",
+        "https://www.fengkai.gov.cn/zwgk/xwdt/tzgg/content/post_3219709.html",
+        "https://www.jyrongcheng.gov.cn/gkmlpt/content/0/966/post_966464.html",
+        "http://www.swchengqu.gov.cn/gkmlpt/content/1/1199/post_1199016.html",
+        "https://www.sihui.gov.cn/zwgk/xwdt/tzgg/content/post_3218376.html"
+      ]
+    },
+    {
+      "id": "gd-issue-local-research-scope",
+      "title": "广州国家政策语境不等于全县镇已研究",
+      "kind": "policy_research_scope",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "既有真实公开研究只有广州语境2份国家税费优惠研究副本，涉及同一优惠，并非2个不同地方政策；当前地方政策正文项为0。国家national/context关系、父级有来源或同一行政树不能给县镇传播研究完成状态。",
+      "next_steps": [
+        "按地区、主题、期间明确人工研究批次，逐条核本地正式文件或明确适用条款。",
+        "副本、去重政策、研究语境与地方发文分开计数，不靠标题或数组序号复用政策snapshot。"
+      ],
+      "acceptance": [
+        "县镇仅因其自身证据新增研究或适用关系，未做地区继续未研究。",
+        "国家语境关系保持非地方成果，不自动继承给下辖县镇。"
+      ],
+      "source_urls": [
+        "http://www.gz.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-issue-portal-discovery-coverage",
+      "title": "官网发现与HTTP检查仍有未核范围",
+      "kind": "source_discovery_coverage",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-67c10108e75d807c"
+      ],
+      "body": "21市已有官方官网原链接，其中18市本轮取得HTTP200和政府标题；梅州521、清远412、揭阳502或请求失败仅为本次可达性观察。县官网发现81/122个县名，其中7个县名官网完成HTTP标题检查；其余未核范围不能称官网不存在或政策为空。",
+      "next_steps": [
+        "从已有官方入口分批复核失败目标及未发现县级入口，保留每次结果和时间。",
+        "按机构身份、栏目范围与正文三阶段验收，不把HTTPchecked提升为政策完整。"
+      ],
+      "acceptance": [
+        "官网发现数与HTTP检查数按阶段分别对账，无法访问和未发现均保留。",
+        "乡级独立栏目需另核，不由市县官网成功推定完成。"
+      ],
+      "source_urls": [
+        "http://www.meizhou.gov.cn/",
+        "http://www.gdqy.gov.cn/",
+        "http://www.jieyang.gov.cn/"
+      ]
+    },
+    {
+      "id": "gd-issue-web-visual-acceptance",
+      "title": "既有覆盖页真实浏览器视觉验收未完成",
+      "kind": "web_visual_acceptance",
+      "priority": "P2",
+      "status": "pending",
+      "area_ids": [],
+      "body": "既有交付记录显示覆盖页当轮未完成真实浏览器视觉验收；API全树遍历和脚本语法通过不能证明界面视觉通过。本离线内容构建未运行产品或浏览器，也不将既有缺口标为完成。",
+      "next_steps": [
+        "由系统集成环节在现有页面进行真实浏览器验收，检查层级、来源、变更、问题状态与plain text显示。",
+        "保留真实验收结果后，若需关闭该历史缺口再发布新内容版本。"
+      ],
+      "acceptance": [
+        "真实页面检查通过并有可回溯结果，且无来源完整等于政策完整或候选已核的误导。",
+        "未实际执行浏览器验收时保持pending，不以JSON或API检查替代。"
+      ],
+      "source_urls": []
+    },
+    {
+      "id": "gd-issue-huxi-alias",
+      "title": "普宁鲘溪乡与后溪别名缺独立官方原文",
+      "kind": "name_alias_evidence",
+      "priority": "P2",
+      "status": "unverified",
+      "area_ids": [
+        "gd2026-8f0776f6462010ba"
+      ],
+      "body": "省民政原文为“鲘溪乡”，既有材料未取得可用独立官方正文证明“后溪”为同一实体别名；保留原名和原字形，不自动改写。",
+      "next_steps": [
+        "另取明确同一行政实体的官方原文名称对照，核对所属市县、层级和适用时间。",
+        "记录quote和locator后人工核验别名；未获得证据不更名。"
+      ],
+      "acceptance": [
+        "别名依据可回溯、身份唯一且时点明确；否则继续unverified。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/jys/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    },
+    {
+      "id": "gd-issue-pingshi-service-code-conflict",
+      "title": "坪石镇多个服务目录码待核",
+      "kind": "service_code_conflict",
+      "priority": "P1",
+      "status": "partial",
+      "area_ids": [
+        "gd2026-fe0c81729bde864d"
+      ],
+      "body": "既有目录对同一坪石镇记录多个服务码（440281108000、440281451000），不得任取一值当唯一行政代码，也不能因此删除真实行政节点。",
+      "next_steps": [
+        "对照原目录条目、父级和机构身份核查多码是否属于不同服务记录或历史条目。",
+        "分别记录每条服务记录provenance；行政代码继续等待独立官方采集。"
+      ],
+      "acceptance": [
+        "多码处理依据可追溯并明确唯一性或保留冲突，服务码与法定行政代码严格分离。"
+      ],
+      "source_urls": [
+        "https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/sgs/index.html",
+        "https://www.gdzwfw.gov.cn/portal/api/v2/node/gdbsNav/current"
+      ]
+    }
+  ]
+}

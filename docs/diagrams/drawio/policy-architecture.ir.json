@@ -1,0 +1,2489 @@
+{
+  "schema": "drawio-skill/diagram-ir/v1",
+  "metadata": {
+    "title": "Policy Harness source architecture",
+    "source_commit": "7ba6e551f82b2682fd5b1c1fee98d24275487ae8",
+    "repository": "https://github.com/copypasteltd/gov-data-collector-MCP",
+    "authority": "static source read, not deployed-state attestation",
+    "preview": "local XML-subset; not native draw.io export"
+  },
+  "nodes": [
+    {
+      "id": "clients",
+      "label": "Web / MCP clients\n公开浏览与持 Key 请求",
+      "kind": "external",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "client"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 94,
+        "end_line": 159
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "http",
+      "label": "HTTP server\n静态资源 · REST · /mcp",
+      "kind": "gateway",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 76,
+        "end_line": 162
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "auth",
+      "label": "API-key principal\nBearer 或 X-API-Key\nSHA-256 / timingSafeEqual",
+      "kind": "security",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/auth.ts",
+        "line": 6,
+        "end_line": 32
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "mcp",
+      "label": "Stateless MCP transport\n7 tools · 每 HTTP 请求实例",
+      "kind": "gateway",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/mcp.ts",
+        "line": 12,
+        "end_line": 25
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "research-service",
+      "label": "ResearchService\n持久受理 · 定时观察 · 单执行槽\n业务层不自建 Agent loop",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/domain/research-service.ts",
+        "line": 49,
+        "end_line": 68
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "policy-service",
+      "label": "PolicyService\n公开目录 / 私有结果\n显式发布与撤回",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/domain/policy-service.ts",
+        "line": 19,
+        "end_line": 59
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "area-service",
+      "label": "AreaService\nsummary / list / detail\n只读 HTTP 地区目录",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/domain/area-service.ts",
+        "line": 5,
+        "end_line": 16
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "repository",
+      "label": "Repository / pg Pool\n参数化 SQL · 事务\n运行锁专用连接",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/repository.ts",
+        "line": 299,
+        "end_line": 335
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "geography-repository",
+      "label": "GeographyRepository\n快照 / 血缘 / 公开关联\n受限研究上下文",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 254,
+        "end_line": 260
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "prompt",
+      "label": "Research prompt\n目标 / 参数 / 系统线索\n结果字段与缺口约定",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/domain/prompt.ts",
+        "line": 2,
+        "end_line": 19
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "adapter",
+      "label": "DeepSeekHarnessAdapter\n原生 session / prompt / wait\n不自建检索或 LLM 循环",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/harness/adapter.ts",
+        "line": 339,
+        "end_line": 426
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL\n9 business + 1 internal table\n权威任务 / 结果 / 公开库",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "runtime": "PostgreSQL"
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 10,
+        "end_line": 88
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "workspace",
+      "label": "Research workspace\ninput / context / result / report\n材料副本；PG 结果为权威",
+      "kind": "artifact",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "filesystem"
+      },
+      "provenance": {
+        "path": "build/src/domain/research-service.ts",
+        "line": 166,
+        "end_line": 181
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "native",
+      "label": "Owned Harness child\n--profile sdk · JSON-RPC stdio\n执行能力取决于独立配置",
+      "kind": "external",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "owned-native-process",
+        "runtime": "native child"
+      },
+      "provenance": {
+        "path": "build/src/harness/adapter.ts",
+        "line": 543,
+        "end_line": 587
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "config",
+      "label": "Configuration boundary\n独立 profile / 显式 provider+model\n不复制个人凭据",
+      "kind": "security",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process",
+        "runtime": "application configuration"
+      },
+      "provenance": {
+        "path": "build/src/config.ts",
+        "line": 105,
+        "end_line": 145
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "patch",
+      "label": "Project safety patch\ngoal / schedule disabled\noptional query index: never open",
+      "kind": "security",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "owned-native-process"
+      },
+      "provenance": {
+        "path": "build/runtime/policy.patch.yml",
+        "line": 1,
+        "end_line": 17
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "native-history",
+      "label": "Native Session history\nJSONL in independent profile\n不是业务 PostgreSQL表",
+      "kind": "artifact",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "filesystem"
+      },
+      "provenance": {
+        "path": "build/runtime/README.md",
+        "line": 8,
+        "end_line": 11
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "configured-tools",
+      "label": "Model / search / read tools\n配置可用性 ≠ 来源已核验\n外部调用由原生内核负责",
+      "kind": "external",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "external-tools"
+      },
+      "provenance": {
+        "path": "build/runtime/README.md",
+        "line": 49,
+        "end_line": 53
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "dataset-input",
+      "label": "AreaDataset input\nannual / reconciled snapshot\nobserved URLs + gaps",
+      "kind": "artifact",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 19,
+        "end_line": 40
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "dataset-validator",
+      "label": "validateDataset\nidentity / parent DAG / counts\nservice provenance / canonical hash",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 101,
+        "end_line": 201
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "content-import",
+      "label": "System-content import\ncontent_id + datahash immutable\nissues / changes scoped by ancestry",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-content.ts",
+        "line": 64,
+        "end_line": 82
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "public-whitelist",
+      "label": "Current real-public whitelist\norigin + positional public ID\nfull JSONB policy_snapshot equality",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 204,
+        "end_line": 219
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "coverage",
+      "label": "Coverage summaries\nregistry ≠ source ≠ policy\nnational/context ≠ local applicability",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 275,
+        "end_line": 313
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "area-detail",
+      "label": "Area detail projection\nsame-dataset breadcrumbs / sources\nno private research / owner fields",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 349,
+        "end_line": 376
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "context",
+      "label": "researchContext(region)\nunique path/name; ambiguity explicit\nmethods + ≤12 sources\nnot freshly verified policy facts",
+      "kind": "module",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "business-process"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 380,
+        "end_line": 406
+      },
+      "width": 310,
+      "height": 150,
+      "style": "rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=15;spacing=12;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:research",
+      "label": "research\nPK research_id : TEXT !\nuser_id : TEXT !\nidempotency_key : TEXT !\ninput_hash : TEXT !\ninput_json : JSONB !\nharness_session_id : TEXT ?\nstatus : TEXT !\nstage : TEXT !\nquestion_json : JSONB ?\ncreated_at : TIMESTAMPTZ !\nupdated_at : TIMESTAMPTZ !\nstarted_at : TIMESTAMPTZ ?\nfinished_at : TIMESTAMPTZ ?\nresult_path : TEXT ?\nresult_json : JSONB ?\nerror_json : JSONB ?\nworkdir : TEXT !\nsubmit_started : BOOL !\ncancel_reason : TEXT ?\nruntime_cursor : BIGINT !\nevent_seq : BIGINT !\nUNIQUE (user_id, idempotency_key)\nUNIQUE (research_id, user_id)\n9 status values; queued is a row state",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "research_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "research_id TEXT PRIMARY KEY"
+          },
+          {
+            "name": "user_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "user_id TEXT NOT NULL"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "idempotency_key TEXT NOT NULL"
+          },
+          {
+            "name": "input_hash",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "input_hash TEXT NOT NULL CHECK (length(input_hash) = 64)"
+          },
+          {
+            "name": "input_json",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "input_json JSONB NOT NULL CHECK (jsonb_typeof(input_json) = 'object')"
+          },
+          {
+            "name": "harness_session_id",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "harness_session_id TEXT"
+          },
+          {
+            "name": "status",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "status TEXT NOT NULL CHECK (status IN ('queued', 'starting', 'running', 'needs_input', 'cancel_pending', 'interrupted', 'completed', 'failed', 'cancelled'))"
+          },
+          {
+            "name": "stage",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "stage TEXT NOT NULL"
+          },
+          {
+            "name": "question_json",
+            "type": "JSONB",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "question_json JSONB CHECK (question_json IS NULL OR jsonb_typeof(question_json) = 'object')"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "created_at TIMESTAMPTZ NOT NULL"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "updated_at TIMESTAMPTZ NOT NULL"
+          },
+          {
+            "name": "started_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "started_at TIMESTAMPTZ"
+          },
+          {
+            "name": "finished_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "finished_at TIMESTAMPTZ"
+          },
+          {
+            "name": "result_path",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "result_path TEXT"
+          },
+          {
+            "name": "result_json",
+            "type": "JSONB",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "result_json JSONB CHECK (result_json IS NULL OR jsonb_typeof(result_json) = 'object')"
+          },
+          {
+            "name": "error_json",
+            "type": "JSONB",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "error_json JSONB CHECK (error_json IS NULL OR jsonb_typeof(error_json) = 'object')"
+          },
+          {
+            "name": "workdir",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "workdir TEXT NOT NULL"
+          },
+          {
+            "name": "submit_started",
+            "type": "BOOL",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "submit_started BOOL NOT NULL DEFAULT FALSE"
+          },
+          {
+            "name": "cancel_reason",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "cancel_reason TEXT"
+          },
+          {
+            "name": "runtime_cursor",
+            "type": "BIGINT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "runtime_cursor BIGINT NOT NULL DEFAULT 0 CHECK (runtime_cursor BETWEEN 0 AND 9007199254740991)"
+          },
+          {
+            "name": "event_seq",
+            "type": "BIGINT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "event_seq BIGINT NOT NULL DEFAULT 0 CHECK (event_seq BETWEEN 0 AND 9007199254740991)"
+          }
+        ],
+        "constraints": [
+          "UNIQUE (user_id, idempotency_key)",
+          "UNIQUE (research_id, user_id)"
+        ],
+        "foreign_keys": []
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 15,
+        "end_line": 39
+      },
+      "width": 440,
+      "height": 570,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:events",
+      "label": "events\nPK research_id : TEXT !\nPK seq : BIGINT !\ntime : TIMESTAMPTZ !\nkind : TEXT !\nmessage : TEXT !\nPRIMARY KEY (research_id, seq)",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "research_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "research_id TEXT NOT NULL REFERENCES research(research_id) ON DELETE CASCADE"
+          },
+          {
+            "name": "seq",
+            "type": "BIGINT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "seq BIGINT NOT NULL CHECK (seq BETWEEN 1 AND 9007199254740991)"
+          },
+          {
+            "name": "time",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "time TIMESTAMPTZ NOT NULL"
+          },
+          {
+            "name": "kind",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "kind TEXT NOT NULL"
+          },
+          {
+            "name": "message",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "message TEXT NOT NULL"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (research_id, seq)"
+        ],
+        "foreign_keys": [
+          {
+            "columns": "research_id",
+            "target": "research",
+            "target_columns": "research_id",
+            "cascade": true
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 44,
+        "end_line": 51
+      },
+      "width": 400,
+      "height": 190,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:replies",
+      "label": "replies\nPK user_id : TEXT !\nPK research_id : TEXT !\nPK question_id : TEXT !\nidempotency_key : TEXT !\nanswer : TEXT !\nstate : TEXT !\ncreated_at : TIMESTAMPTZ !\nupdated_at : TIMESTAMPTZ !\nPRIMARY KEY (user_id, research_id, question_id)\nUNIQUE (user_id, research_id, question_id, idempotency_key)",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "user_id TEXT NOT NULL"
+          },
+          {
+            "name": "research_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "research_id TEXT NOT NULL"
+          },
+          {
+            "name": "question_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "question_id TEXT NOT NULL"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "idempotency_key TEXT NOT NULL"
+          },
+          {
+            "name": "answer",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "answer TEXT NOT NULL"
+          },
+          {
+            "name": "state",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "state TEXT NOT NULL CHECK (state IN ('reserved', 'submitted', 'unknown'))"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "created_at TIMESTAMPTZ NOT NULL"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "updated_at TIMESTAMPTZ NOT NULL"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (user_id, research_id, question_id)",
+          "UNIQUE (user_id, research_id, question_id, idempotency_key)",
+          "FOREIGN KEY (research_id, user_id) REFERENCES research(research_id, user_id) ON DELETE CASCADE"
+        ],
+        "foreign_keys": [
+          {
+            "columns": "research_id, user_id",
+            "target": "research",
+            "target_columns": "research_id, user_id",
+            "cascade": true
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 53,
+        "end_line": 65
+      },
+      "width": 400,
+      "height": 290,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:publications",
+      "label": "publications\nPK public_id : TEXT !\nresearch_id : TEXT ! UQ\nuser_id : TEXT !\ntitle : TEXT !\npublished_at : TIMESTAMPTZ !\nupdated_at : TIMESTAMPTZ !\norigin : TEXT !\npolicies_json : JSONB !\nevidence_json : JSONB !\nreview_note : TEXT !\npartial : BOOL !\ngaps_json : JSONB !",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "public_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "public_id TEXT PRIMARY KEY"
+          },
+          {
+            "name": "research_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": true,
+            "source_definition": "research_id TEXT NOT NULL UNIQUE"
+          },
+          {
+            "name": "user_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "user_id TEXT NOT NULL"
+          },
+          {
+            "name": "title",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "title TEXT NOT NULL"
+          },
+          {
+            "name": "published_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "published_at TIMESTAMPTZ NOT NULL"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "updated_at TIMESTAMPTZ NOT NULL"
+          },
+          {
+            "name": "origin",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "origin TEXT NOT NULL CHECK (origin IN ('real', 'demo'))"
+          },
+          {
+            "name": "policies_json",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "policies_json JSONB NOT NULL CHECK (jsonb_typeof(policies_json) = 'array')"
+          },
+          {
+            "name": "evidence_json",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "evidence_json JSONB NOT NULL CHECK (jsonb_typeof(evidence_json) = 'array')"
+          },
+          {
+            "name": "review_note",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "review_note TEXT NOT NULL"
+          },
+          {
+            "name": "partial",
+            "type": "BOOL",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "partial BOOL NOT NULL DEFAULT TRUE"
+          },
+          {
+            "name": "gaps_json",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "gaps_json JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(gaps_json) = 'array')"
+          }
+        ],
+        "constraints": [
+          "FOREIGN KEY (research_id, user_id) REFERENCES research(research_id, user_id) ON DELETE CASCADE"
+        ],
+        "foreign_keys": [
+          {
+            "columns": "research_id, user_id",
+            "target": "research",
+            "target_columns": "research_id, user_id",
+            "cascade": true
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 67,
+        "end_line": 81
+      },
+      "width": 400,
+      "height": 310,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:geo_datasets",
+      "label": "geo_datasets\nPK dataset_id : TEXT !\ndatahash : TEXT !\nmetadata : JSONB !\nactive : BOOL !\npartial UNIQUE active WHERE active",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "dataset_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "dataset_id TEXT PRIMARY KEY CHECK (length(btrim(dataset_id)) > 0)"
+          },
+          {
+            "name": "datahash",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "datahash TEXT NOT NULL CHECK (datahash ~ '^[0-9a-f]{64}$')"
+          },
+          {
+            "name": "metadata",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "metadata JSONB NOT NULL CHECK (jsonb_typeof(metadata) = 'object')"
+          },
+          {
+            "name": "active",
+            "type": "BOOL",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "active BOOL NOT NULL DEFAULT FALSE"
+          }
+        ],
+        "constraints": [],
+        "foreign_keys": []
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 3,
+        "end_line": 8
+      },
+      "width": 400,
+      "height": 170,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:geo_areas",
+      "label": "geo_areas\nPK dataset_id : TEXT !\nPK area_id : TEXT !\nparent_id : TEXT ?\nname : TEXT !\nlevel : SMALLINT !\nkind : TEXT !\nservice_code : TEXT ?\nis_administrative : BOOL !\ncity_name : TEXT ?\ncounty_name : TEXT ?\nverification : TEXT !\nevidence : JSONB !\naliases : JSONB !\ngaps : JSONB !\nPRIMARY KEY (dataset_id, area_id)\nUNIQUE (dataset_id, service_code)",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "dataset_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id) ON DELETE CASCADE"
+          },
+          {
+            "name": "area_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "area_id TEXT NOT NULL CHECK (length(btrim(area_id)) > 0)"
+          },
+          {
+            "name": "parent_id",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "parent_id TEXT"
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "name TEXT NOT NULL CHECK (length(btrim(name)) > 0)"
+          },
+          {
+            "name": "level",
+            "type": "SMALLINT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "level SMALLINT NOT NULL CHECK (level BETWEEN 1 AND 4)"
+          },
+          {
+            "name": "kind",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "kind TEXT NOT NULL CHECK (kind IN ('province','city','district','county_city','county','autonomous_county','town','township','ethnic_township','street','functional_area','service_unit'))"
+          },
+          {
+            "name": "service_code",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "service_code TEXT CHECK (service_code IS NULL OR length(btrim(service_code)) > 0)"
+          },
+          {
+            "name": "is_administrative",
+            "type": "BOOL",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "is_administrative BOOL NOT NULL"
+          },
+          {
+            "name": "city_name",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "city_name TEXT"
+          },
+          {
+            "name": "county_name",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "county_name TEXT"
+          },
+          {
+            "name": "verification",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "verification TEXT NOT NULL CHECK (verification IN ('official_annual','official_change_reconciled','service_observed','candidate'))"
+          },
+          {
+            "name": "evidence",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "evidence JSONB NOT NULL CHECK (jsonb_typeof(evidence) = 'array')"
+          },
+          {
+            "name": "aliases",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "aliases JSONB NOT NULL CHECK (jsonb_typeof(aliases) = 'array')"
+          },
+          {
+            "name": "gaps",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "gaps JSONB NOT NULL CHECK (jsonb_typeof(gaps) = 'array')"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (dataset_id, area_id)",
+          "UNIQUE (dataset_id, service_code)",
+          "FOREIGN KEY (dataset_id, parent_id) REFERENCES geo_areas(dataset_id, area_id)",
+          "CHECK (parent_id IS NULL OR parent_id <> area_id)",
+          "CHECK ((level = 1 AND parent_id IS NULL) OR (level > 1 AND parent_id IS NOT NULL))",
+          "CHECK ((is_administrative AND kind NOT IN ('functional_area','service_unit')) OR (NOT is_administrative AND kind IN ('functional_area','service_unit')))",
+          "CHECK (NOT is_administrative OR (level = 1 AND kind = 'province') OR (level = 2 AND kind = 'city') OR (level = 3 AND kind IN ('district','county_city','county','autonomous_county')) OR (level = 4 AND kind IN ('town','township','ethnic_township','street')))"
+        ],
+        "foreign_keys": [
+          {
+            "columns": "dataset_id",
+            "target": "geo_datasets",
+            "target_columns": "dataset_id",
+            "cascade": true
+          },
+          {
+            "columns": "dataset_id, parent_id",
+            "target": "geo_areas",
+            "target_columns": "dataset_id, area_id",
+            "cascade": false
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 11,
+        "end_line": 33
+      },
+      "width": 400,
+      "height": 400,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:geo_sources",
+      "label": "geo_sources\nPK dataset_id : TEXT !\nPK source_id : TEXT !\narea_id : TEXT ?\nname : TEXT !\nkind : TEXT !\nurl : TEXT !\ndiscovered_from : TEXT !\ncheck_status : TEXT !\nhttp_status : SMALLINT ?\ntitle : TEXT ?\nchecked_at : TEXT ?\nservice_code : TEXT ?\ngaps : JSONB !\nPRIMARY KEY (dataset_id, source_id)",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "dataset_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id) ON DELETE CASCADE"
+          },
+          {
+            "name": "source_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "source_id TEXT NOT NULL CHECK (length(btrim(source_id)) > 0)"
+          },
+          {
+            "name": "area_id",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "area_id TEXT"
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "name TEXT NOT NULL CHECK (length(btrim(name)) > 0)"
+          },
+          {
+            "name": "kind",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "kind TEXT NOT NULL CHECK (kind IN ('government_home','policy_catalog','govinfo','service_directory','township_directory','functional_area'))"
+          },
+          {
+            "name": "url",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "url TEXT NOT NULL CHECK (length(btrim(url)) > 0)"
+          },
+          {
+            "name": "discovered_from",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "discovered_from TEXT NOT NULL"
+          },
+          {
+            "name": "check_status",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "check_status TEXT NOT NULL CHECK (check_status IN ('http_checked','official_link_observed','unmatched','unavailable'))"
+          },
+          {
+            "name": "http_status",
+            "type": "SMALLINT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "http_status SMALLINT CHECK (http_status IS NULL OR http_status BETWEEN 100 AND 599)"
+          },
+          {
+            "name": "title",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "title TEXT"
+          },
+          {
+            "name": "checked_at",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "checked_at TEXT"
+          },
+          {
+            "name": "service_code",
+            "type": "TEXT",
+            "nullable": true,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "service_code TEXT"
+          },
+          {
+            "name": "gaps",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "gaps JSONB NOT NULL CHECK (jsonb_typeof(gaps) = 'array')"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (dataset_id, source_id)",
+          "FOREIGN KEY (dataset_id, area_id) REFERENCES geo_areas(dataset_id, area_id)"
+        ],
+        "foreign_keys": [
+          {
+            "columns": "dataset_id",
+            "target": "geo_datasets",
+            "target_columns": "dataset_id",
+            "cascade": true
+          },
+          {
+            "columns": "dataset_id, area_id",
+            "target": "geo_areas",
+            "target_columns": "dataset_id, area_id",
+            "cascade": false
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 37,
+        "end_line": 53
+      },
+      "width": 400,
+      "height": 360,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:geo_policy_links",
+      "label": "geo_policy_links\nPK dataset_id : TEXT !\nPK public_id : TEXT !\nPK policy_id : TEXT !\nPK area_id : TEXT !\nPK relation : TEXT !\napplicability_kind : TEXT !\nevidence : TEXT !\npolicy_snapshot : JSONB !\nPRIMARY KEY (dataset_id, public_id, policy_id, area_id, relation)",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "dataset_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id) ON DELETE CASCADE"
+          },
+          {
+            "name": "public_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "public_id TEXT NOT NULL REFERENCES publications(public_id) ON DELETE CASCADE"
+          },
+          {
+            "name": "policy_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "policy_id TEXT NOT NULL CHECK (length(btrim(policy_id)) > 0)"
+          },
+          {
+            "name": "area_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "area_id TEXT NOT NULL"
+          },
+          {
+            "name": "relation",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "relation TEXT NOT NULL CHECK (relation IN ('research_context','issuer_location','explicit_applicability'))"
+          },
+          {
+            "name": "applicability_kind",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "applicability_kind TEXT NOT NULL CHECK (applicability_kind IN ('national','subnational','unknown'))"
+          },
+          {
+            "name": "evidence",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "evidence TEXT NOT NULL CHECK (length(btrim(evidence)) > 0)"
+          },
+          {
+            "name": "policy_snapshot",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "policy_snapshot JSONB NOT NULL CHECK (jsonb_typeof(policy_snapshot) = 'object')"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (dataset_id, public_id, policy_id, area_id, relation)",
+          "FOREIGN KEY (dataset_id, area_id) REFERENCES geo_areas(dataset_id, area_id)"
+        ],
+        "foreign_keys": [
+          {
+            "columns": "dataset_id",
+            "target": "geo_datasets",
+            "target_columns": "dataset_id",
+            "cascade": true
+          },
+          {
+            "columns": "public_id",
+            "target": "publications",
+            "target_columns": "public_id",
+            "cascade": true
+          },
+          {
+            "columns": "dataset_id, area_id",
+            "target": "geo_areas",
+            "target_columns": "dataset_id, area_id",
+            "cascade": false
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 56,
+        "end_line": 69
+      },
+      "width": 400,
+      "height": 270,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:geo_system_content",
+      "label": "geo_system_content\nPK content_id : TEXT !\ndataset_id : TEXT !\ndatahash : TEXT !\npayload : JSONB !\nactive : BOOLEAN !\ncreated_at : TIMESTAMPTZ !\npartial UNIQUE dataset_id WHERE active",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": false,
+        "columns": [
+          {
+            "name": "content_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "content_id TEXT PRIMARY KEY"
+          },
+          {
+            "name": "dataset_id",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "dataset_id TEXT NOT NULL REFERENCES geo_datasets(dataset_id)"
+          },
+          {
+            "name": "datahash",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "datahash TEXT NOT NULL CHECK (length(datahash)=64)"
+          },
+          {
+            "name": "payload",
+            "type": "JSONB",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "payload JSONB NOT NULL CHECK(jsonb_typeof(payload)='object')"
+          },
+          {
+            "name": "active",
+            "type": "BOOLEAN",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "active BOOLEAN NOT NULL DEFAULT FALSE"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "created_at TIMESTAMPTZ NOT NULL DEFAULT now()"
+          }
+        ],
+        "constraints": [],
+        "foreign_keys": [
+          {
+            "columns": "dataset_id",
+            "target": "geo_datasets",
+            "target_columns": "dataset_id",
+            "cascade": false
+          }
+        ]
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-content.ts",
+        "line": 87,
+        "end_line": 94
+      },
+      "width": 400,
+      "height": 210,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    },
+    {
+      "id": "table:schema_migrations",
+      "label": "schema_migrations\nPK version : INTEGER !\nname : TEXT !\nchecksum : TEXT !\napplied_at : TIMESTAMPTZ !",
+      "kind": "database",
+      "properties": {
+        "evidence_authority": "source_read",
+        "trust_boundary": "postgres",
+        "physical_table": true,
+        "internal": true,
+        "columns": [
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "nullable": false,
+            "primary_key": true,
+            "unique": false,
+            "source_definition": "version INTEGER PRIMARY KEY CHECK (version > 0)"
+          },
+          {
+            "name": "name",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "name TEXT NOT NULL"
+          },
+          {
+            "name": "checksum",
+            "type": "TEXT",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "checksum TEXT NOT NULL CHECK (length(checksum) = 64)"
+          },
+          {
+            "name": "applied_at",
+            "type": "TIMESTAMPTZ",
+            "nullable": false,
+            "primary_key": false,
+            "unique": false,
+            "source_definition": "applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP"
+          }
+        ],
+        "constraints": [],
+        "foreign_keys": []
+      },
+      "provenance": {
+        "path": "build/src/storage/repository.ts",
+        "line": 688,
+        "end_line": 693
+      },
+      "width": 400,
+      "height": 150,
+      "style": "rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=14;spacing=12;strokeWidth=1.5;align=left;verticalAlign=top;"
+    }
+  ],
+  "edges": [
+    {
+      "id": "clients--http--1",
+      "source": "clients",
+      "target": "http",
+      "label": "HTTP requests",
+      "kind": "relation",
+      "properties": {
+        "protocol": "HTTP",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 94,
+        "end_line": 159
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "http--auth--2",
+      "source": "http",
+      "target": "auth",
+      "label": "request principal",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 94,
+        "end_line": 99
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "http--mcp--3",
+      "source": "http",
+      "target": "mcp",
+      "label": "/mcp",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 94,
+        "end_line": 99
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "mcp--research-service--4",
+      "source": "mcp",
+      "target": "research-service",
+      "label": "start / get / reply / cancel",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/mcp.ts",
+        "line": 45,
+        "end_line": 52
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "mcp--policy-service--5",
+      "source": "mcp",
+      "target": "policy-service",
+      "label": "policy_search / policy_get",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/mcp.ts",
+        "line": 39,
+        "end_line": 43
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "http--policy-service--6",
+      "source": "http",
+      "target": "policy-service",
+      "label": "catalog / publish / unpublish",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 122,
+        "end_line": 141
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "http--area-service--7",
+      "source": "http",
+      "target": "area-service",
+      "label": "/api/areas GET",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/http.ts",
+        "line": 107,
+        "end_line": 120
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "area-service--geography-repository--8",
+      "source": "area-service",
+      "target": "geography-repository",
+      "label": "summary / list / detail",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/area-service.ts",
+        "line": 6,
+        "end_line": 16
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "research-service--repository--9",
+      "source": "research-service",
+      "target": "repository",
+      "label": "idempotency / state / events",
+      "kind": "write",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/research-service.ts",
+        "line": 62,
+        "end_line": 68
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "policy-service--repository--10",
+      "source": "policy-service",
+      "target": "repository",
+      "label": "public copy / owner scoped read",
+      "kind": "read",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/policy-service.ts",
+        "line": 21,
+        "end_line": 59
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "geography-repository--repository--11",
+      "source": "geography-repository",
+      "target": "repository",
+      "label": "snapshot / write transaction",
+      "kind": "read",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 380,
+        "end_line": 413
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "repository--postgres--12",
+      "source": "repository",
+      "target": "postgres",
+      "label": "SQL + advisory locks",
+      "kind": "data",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/repository.ts",
+        "line": 307,
+        "end_line": 335
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "research-service--geography-repository--13",
+      "source": "research-service",
+      "target": "geography-repository",
+      "label": "systemContext(region)",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/main.ts",
+        "line": 20,
+        "end_line": 21
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "research-service--prompt--14",
+      "source": "research-service",
+      "target": "prompt",
+      "label": "buildResearchPrompt",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/research-service.ts",
+        "line": 168,
+        "end_line": 181
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "research-service--adapter--15",
+      "source": "research-service",
+      "target": "adapter",
+      "label": "create / submit / observe",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/research-service.ts",
+        "line": 175,
+        "end_line": 206
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "research-service--workspace--16",
+      "source": "research-service",
+      "target": "workspace",
+      "label": "write input/context; read result",
+      "kind": "write",
+      "properties": {
+        "protocol": "local filesystem",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/research-service.ts",
+        "line": 166,
+        "end_line": 181
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "adapter--native--17",
+      "source": "adapter",
+      "target": "native",
+      "label": "spawn + session JSON-RPC",
+      "kind": "relation",
+      "properties": {
+        "protocol": "JSON-RPC stdio",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/harness/adapter.ts",
+        "line": 554,
+        "end_line": 587
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "config--adapter--18",
+      "source": "config",
+      "target": "adapter",
+      "label": "explicit route + profile dirs",
+      "kind": "relation",
+      "properties": {
+        "protocol": "configuration",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/config.ts",
+        "line": 105,
+        "end_line": 145
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "config--patch--19",
+      "source": "config",
+      "target": "patch",
+      "label": "append final --patch",
+      "kind": "relation",
+      "properties": {
+        "protocol": "local file reference",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/config.ts",
+        "line": 114,
+        "end_line": 124
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "patch--native--20",
+      "source": "patch",
+      "target": "native",
+      "label": "native profile overlay",
+      "kind": "relation",
+      "properties": {
+        "protocol": "CLI --patch",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/config.ts",
+        "line": 124,
+        "end_line": 124
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "native--native-history--21",
+      "source": "native",
+      "target": "native-history",
+      "label": "native persistence",
+      "kind": "write",
+      "properties": {
+        "protocol": "JSONL filesystem",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/runtime/README.md",
+        "line": 8,
+        "end_line": 11
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "native--workspace--22",
+      "source": "native",
+      "target": "workspace",
+      "label": "working-directory/set",
+      "kind": "relation",
+      "properties": {
+        "protocol": "local filesystem",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/harness/adapter.ts",
+        "line": 376,
+        "end_line": 377
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "native--configured-tools--23",
+      "source": "native",
+      "target": "configured-tools",
+      "label": "configured native capabilities",
+      "kind": "relation",
+      "properties": {
+        "protocol": "runtime dependent",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/runtime/README.md",
+        "line": 49,
+        "end_line": 53
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "dataset-input--dataset-validator--24",
+      "source": "dataset-input",
+      "target": "dataset-validator",
+      "label": "strict schema + canonical digest",
+      "kind": "relation",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 102,
+        "end_line": 107
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "dataset-validator--table:geo_datasets--25",
+      "source": "dataset-validator",
+      "target": "table:geo_datasets",
+      "label": "immutable import / single active",
+      "kind": "write",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 409,
+        "end_line": 423
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_datasets--table:geo_areas--26",
+      "source": "table:geo_datasets",
+      "target": "table:geo_areas",
+      "label": "same snapshot; ordered inserts",
+      "kind": "data",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 423,
+        "end_line": 426
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_datasets--table:geo_sources--27",
+      "source": "table:geo_datasets",
+      "target": "table:geo_sources",
+      "label": "preserve observed URLs",
+      "kind": "data",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 428,
+        "end_line": 430
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "content-import--table:geo_system_content--28",
+      "source": "content-import",
+      "target": "table:geo_system_content",
+      "label": "validate dataset / activate",
+      "kind": "write",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-content.ts",
+        "line": 69,
+        "end_line": 81
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:publications--table:geo_policy_links--29",
+      "source": "table:publications",
+      "target": "table:geo_policy_links",
+      "label": "pin real-public policy JSONB",
+      "kind": "data",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 432,
+        "end_line": 439
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_policy_links--public-whitelist--30",
+      "source": "table:geo_policy_links",
+      "target": "public-whitelist",
+      "label": "recheck full snapshot",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 213,
+        "end_line": 218
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:publications--public-whitelist--31",
+      "source": "table:publications",
+      "target": "public-whitelist",
+      "label": "current real-public items",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 205,
+        "end_line": 211
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_areas--coverage--32",
+      "source": "table:geo_areas",
+      "target": "coverage",
+      "label": "administrative denominator only",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 275,
+        "end_line": 282
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "public-whitelist--coverage--33",
+      "source": "public-whitelist",
+      "target": "coverage",
+      "label": "distinct; explicit + subnational",
+      "kind": "read",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 280,
+        "end_line": 302
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_sources--area-detail--34",
+      "source": "table:geo_sources",
+      "target": "area-detail",
+      "label": "registered / checked separately",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 362,
+        "end_line": 369
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_areas--area-detail--35",
+      "source": "table:geo_areas",
+      "target": "area-detail",
+      "label": "same-dataset ancestry",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 354,
+        "end_line": 360
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "public-whitelist--area-detail--36",
+      "source": "public-whitelist",
+      "target": "area-detail",
+      "label": "only selected-area valid links",
+      "kind": "read",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 363,
+        "end_line": 376
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_system_content--context--37",
+      "source": "table:geo_system_content",
+      "target": "context",
+      "label": "scoped issues / changes",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 385,
+        "end_line": 405
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_areas--context--38",
+      "source": "table:geo_areas",
+      "target": "context",
+      "label": "unique match or ambiguity",
+      "kind": "read",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography.ts",
+        "line": 387,
+        "end_line": 405
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "context--prompt--39",
+      "source": "context",
+      "target": "prompt",
+      "label": "methods + leads; reverify",
+      "kind": "data",
+      "properties": {
+        "protocol": "in-process",
+        "evidence_authority": "source_read"
+      },
+      "provenance": {
+        "path": "build/src/domain/prompt.ts",
+        "line": 16,
+        "end_line": 18
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:research--table:events--40",
+      "source": "table:research",
+      "target": "table:events",
+      "label": "1 : 0..N | research_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "research_id",
+        "references": "research_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 44,
+        "end_line": 51
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:research--table:replies--41",
+      "source": "table:research",
+      "target": "table:replies",
+      "label": "1 : 0..N | research_id, user_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "research_id, user_id",
+        "references": "research_id, user_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 53,
+        "end_line": 65
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:research--table:publications--42",
+      "source": "table:research",
+      "target": "table:publications",
+      "label": "1 : 0..1 | research_id, user_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "research_id, user_id",
+        "references": "research_id, user_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/schema.ts",
+        "line": 67,
+        "end_line": 81
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_datasets--table:geo_areas--43",
+      "source": "table:geo_datasets",
+      "target": "table:geo_areas",
+      "label": "1 : 0..N | dataset_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id",
+        "references": "dataset_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 11,
+        "end_line": 33
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_areas--table:geo_areas--44",
+      "source": "table:geo_areas",
+      "target": "table:geo_areas",
+      "label": "0..1 : 0..N | dataset_id, parent_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id, parent_id",
+        "references": "dataset_id, area_id",
+        "on_delete": "NO ACTION"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 11,
+        "end_line": 33
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_datasets--table:geo_sources--45",
+      "source": "table:geo_datasets",
+      "target": "table:geo_sources",
+      "label": "1 : 0..N | dataset_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id",
+        "references": "dataset_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 37,
+        "end_line": 53
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_areas--table:geo_sources--46",
+      "source": "table:geo_areas",
+      "target": "table:geo_sources",
+      "label": "0..1 : 0..N | dataset_id, area_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id, area_id",
+        "references": "dataset_id, area_id",
+        "on_delete": "NO ACTION"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 37,
+        "end_line": 53
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_datasets--table:geo_policy_links--47",
+      "source": "table:geo_datasets",
+      "target": "table:geo_policy_links",
+      "label": "1 : 0..N | dataset_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id",
+        "references": "dataset_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 56,
+        "end_line": 69
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:publications--table:geo_policy_links--48",
+      "source": "table:publications",
+      "target": "table:geo_policy_links",
+      "label": "1 : 0..N | public_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "public_id",
+        "references": "public_id",
+        "on_delete": "CASCADE"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 56,
+        "end_line": 69
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_areas--table:geo_policy_links--49",
+      "source": "table:geo_areas",
+      "target": "table:geo_policy_links",
+      "label": "1 : 0..N | dataset_id, area_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id, area_id",
+        "references": "dataset_id, area_id",
+        "on_delete": "NO ACTION"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-schema.ts",
+        "line": 56,
+        "end_line": 69
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    },
+    {
+      "id": "table:geo_datasets--table:geo_system_content--50",
+      "source": "table:geo_datasets",
+      "target": "table:geo_system_content",
+      "label": "1 : 0..N | dataset_id",
+      "kind": "foreign-key",
+      "properties": {
+        "protocol": "PostgreSQL",
+        "evidence_authority": "source_read",
+        "columns": "dataset_id",
+        "references": "dataset_id",
+        "on_delete": "NO ACTION"
+      },
+      "provenance": {
+        "path": "build/src/storage/geography-content.ts",
+        "line": 87,
+        "end_line": 94
+      },
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;endFill=1;strokeColor=#4b5563;fontColor=#172033;fontFamily=Microsoft YaHei;fontSize=13;labelBackgroundColor=#ffffff;strokeWidth=1.5;"
+    }
+  ],
+  "views": [
+    {
+      "id": "components",
+      "name": "01 System components / 系统组件",
+      "nodes": [
+        "clients",
+        "http",
+        "auth",
+        "mcp",
+        "research-service",
+        "policy-service",
+        "area-service",
+        "repository",
+        "geography-repository",
+        "prompt",
+        "adapter",
+        "postgres",
+        "workspace"
+      ]
+    },
+    {
+      "id": "execution",
+      "name": "02 Execution boundaries / 执行边界",
+      "nodes": [
+        "clients",
+        "http",
+        "mcp",
+        "research-service",
+        "repository",
+        "postgres",
+        "adapter",
+        "native",
+        "workspace",
+        "native-history",
+        "config",
+        "patch",
+        "configured-tools"
+      ]
+    },
+    {
+      "id": "erd",
+      "name": "03 PostgreSQL physical ERD / 全部物理表",
+      "nodes": [
+        "table:research",
+        "table:events",
+        "table:replies",
+        "table:publications",
+        "table:geo_datasets",
+        "table:geo_areas",
+        "table:geo_sources",
+        "table:geo_policy_links",
+        "table:geo_system_content",
+        "table:schema_migrations"
+      ]
+    },
+    {
+      "id": "geography",
+      "name": "04 Geography lineage / 地区治理血缘",
+      "nodes": [
+        "dataset-input",
+        "dataset-validator",
+        "table:geo_datasets",
+        "table:geo_areas",
+        "table:geo_sources",
+        "content-import",
+        "table:geo_system_content",
+        "table:publications",
+        "table:geo_policy_links",
+        "public-whitelist",
+        "coverage",
+        "area-detail",
+        "context",
+        "prompt"
+      ]
+    }
+  ]
+}

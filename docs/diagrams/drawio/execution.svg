@@ -1,0 +1,146 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2770 1215" width="2770" height="1215" role="img" aria-label="02 Execution boundaries / 执行边界">
+  <title>02 Execution boundaries / 执行边界</title>
+  <desc>Local source-backed XML-subset preview; NOT native draw.io export. Individual objects are in the editable .drawio.</desc>
+  <rect width="2770" height="1215" fill="white" />
+  <text x="60" y="45" font-family="Microsoft YaHei, sans-serif" font-size="25" fill="#172033" font-weight="bold">02 Execution boundaries / 执行边界</text>
+  <text x="60" y="74" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#4b5563">SOURCE-BACKED / 源码追溯 · XML-subset preview / 非原生 draw.io 导出</text>
+  <text x="60" y="101" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#172033">DECLARED BOUNDARIES | One runtime advisory lock. queued is a PG row state, not a broker. cancel_pending is not hard cancellation. No TLS termination asserted.</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#4b5563" />
+    </marker>
+  </defs>
+  <path d="M 380,375 L 415,375 L 415,255 L 530,255" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="clients--http--1" />
+  <path d="M 685,330 L 685,430" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="http--mcp--3" />
+  <path d="M 840,505 L 875,505 L 875,375 L 990,375" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="mcp--research-service--4" />
+  <path d="M 1145,450 L 1145,560" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--repository--9" />
+  <path d="M 1300,635 L 1450,635" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="repository--postgres--12" />
+  <path d="M 1300,350 L 1450,350" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--adapter--15" />
+  <path d="M 1300,400 L 1335,400 L 1335,230 L 2370,230" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="research-service--workspace--16" />
+  <path d="M 1760,375 L 1795,375 L 1795,480 L 1910,480" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="adapter--native--17" />
+  <path d="M 380,610 L 955,610 L 955,485 L 1415,485 L 1415,400 L 1450,400" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="config--adapter--18" />
+  <path d="M 380,660 L 415,660 L 415,755 L 530,755" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="config--patch--19" />
+  <path d="M 840,755 L 1875,755 L 1875,530 L 1910,530" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="patch--native--20" />
+  <path d="M 2220,467.5 L 2255,467.5 L 2255,505 L 2370,505" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="native--native-history--21" />
+  <path d="M 2220,505 L 2255,505 L 2255,525 L 2335,525 L 2335,280 L 2370,280" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="native--workspace--22" />
+  <path d="M 2220,542.5 L 2255,542.5 L 2255,755 L 2370,755" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" data-model-id="native--configured-tools--23" />
+  <rect x="70" y="300" width="310" height="150" rx="12" fill="#f5f5f5" stroke="#666666" stroke-width="1.5" data-model-id="clients" />
+  <text x="84" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Web / MCP clients</text>
+  <text x="84" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">公开浏览与持 Key 请求</text>
+  <text x="84" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/http.ts:94</text>
+  <text x="84" y="418" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: client</text>
+  <rect x="70" y="560" width="310" height="150" rx="12" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5" data-model-id="config" />
+  <text x="84" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Configuration boundary</text>
+  <text x="84" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">独立 profile / 显式 provider+model</text>
+  <text x="84" y="631" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">不复制个人凭据</text>
+  <text x="84" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/config.ts:105</text>
+  <text x="84" y="678" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: business-process</text>
+  <rect x="530" y="180" width="310" height="150" rx="12" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5" data-model-id="http" />
+  <text x="544" y="205" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">HTTP server</text>
+  <text x="544" y="228" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">静态资源 · REST · /mcp</text>
+  <text x="544" y="318" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/http.ts:76</text>
+  <text x="544" y="298" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: business-process</text>
+  <rect x="530" y="430" width="310" height="150" rx="12" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5" data-model-id="mcp" />
+  <text x="544" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Stateless MCP transport</text>
+  <text x="544" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">7 tools · 每 HTTP 请求实例</text>
+  <text x="544" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/mcp.ts:12</text>
+  <text x="544" y="548" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: business-process</text>
+  <rect x="530" y="680" width="310" height="150" rx="12" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5" data-model-id="patch" />
+  <text x="544" y="705" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Project safety patch</text>
+  <text x="544" y="728" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">goal / schedule disabled</text>
+  <text x="544" y="751" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">optional query index: never open</text>
+  <text x="544" y="818" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">runtime/policy.patch.yml:1</text>
+  <text x="544" y="798" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: owned-native-process</text>
+  <rect x="990" y="300" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="research-service" />
+  <text x="1004" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">ResearchService</text>
+  <text x="1004" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">持久受理 · 定时观察 · 单执行槽</text>
+  <text x="1004" y="371" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">业务层不自建 Agent loop</text>
+  <text x="1004" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/research-service.ts:49</text>
+  <text x="1004" y="418" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: business-process</text>
+  <rect x="990" y="560" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="repository" />
+  <text x="1004" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Repository / pg Pool</text>
+  <text x="1004" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">参数化 SQL · 事务</text>
+  <text x="1004" y="631" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">运行锁专用连接</text>
+  <text x="1004" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/repository.ts:299</text>
+  <text x="1004" y="678" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: business-process</text>
+  <rect x="1450" y="300" width="310" height="150" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" data-model-id="adapter" />
+  <text x="1464" y="325" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">DeepSeekHarnessAdapter</text>
+  <text x="1464" y="348" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">原生 session / prompt / wait</text>
+  <text x="1464" y="371" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">不自建检索或 LLM 循环</text>
+  <text x="1464" y="438" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/harness/adapter.ts:339</text>
+  <text x="1464" y="418" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: business-process</text>
+  <rect x="1450" y="560" width="310" height="150" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5" data-model-id="postgres" />
+  <text x="1464" y="585" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">PostgreSQL</text>
+  <text x="1464" y="608" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">9 business + 1 internal table</text>
+  <text x="1464" y="631" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">权威任务 / 结果 / 公开库</text>
+  <text x="1464" y="698" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/storage/schema.ts:10</text>
+  <text x="1464" y="678" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: postgres</text>
+  <rect x="1910" y="430" width="310" height="150" rx="12" fill="#f5f5f5" stroke="#666666" stroke-width="1.5" data-model-id="native" />
+  <text x="1924" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Owned Harness child</text>
+  <text x="1924" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">--profile sdk · JSON-RPC stdio</text>
+  <text x="1924" y="501" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">执行能力取决于独立配置</text>
+  <text x="1924" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/harness/adapter.ts:543</text>
+  <text x="1924" y="548" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: owned-native-process</text>
+  <rect x="2370" y="180" width="310" height="150" rx="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" data-model-id="workspace" />
+  <text x="2384" y="205" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Research workspace</text>
+  <text x="2384" y="228" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">input / context / result / report</text>
+  <text x="2384" y="251" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">材料副本；PG 结果为权威</text>
+  <text x="2384" y="318" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">src/domain/research-service.ts:166</text>
+  <text x="2384" y="298" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: filesystem</text>
+  <rect x="2370" y="430" width="310" height="150" rx="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5" data-model-id="native-history" />
+  <text x="2384" y="455" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Native Session history</text>
+  <text x="2384" y="478" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">JSONL in independent profile</text>
+  <text x="2384" y="501" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">不是业务 PostgreSQL表</text>
+  <text x="2384" y="568" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">runtime/README.md:8</text>
+  <text x="2384" y="548" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: filesystem</text>
+  <rect x="2370" y="680" width="310" height="150" rx="12" fill="#f5f5f5" stroke="#666666" stroke-width="1.5" data-model-id="configured-tools" />
+  <text x="2384" y="705" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033" font-weight="bold">Model / search / read tools</text>
+  <text x="2384" y="728" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">配置可用性 ≠ 来源已核验</text>
+  <text x="2384" y="751" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#172033">外部调用由原生内核负责</text>
+  <text x="2384" y="818" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">runtime/README.md:49</text>
+  <text x="2384" y="798" font-family="Microsoft YaHei, sans-serif" font-size="10" fill="#4b5563">Boundary: external-tools</text>
+  <rect x="398.5" y="356.0" width="38" height="19" fill="white" />
+  <text x="401.5" y="370.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1</text>
+  <rect x="686.0" y="359.0" width="38" height="19" fill="white" />
+  <text x="689.0" y="373.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2</text>
+  <rect x="858.5" y="486.0" width="38" height="19" fill="white" />
+  <text x="861.5" y="500.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3</text>
+  <rect x="1146.0" y="479.0" width="38" height="19" fill="white" />
+  <text x="1149.0" y="493.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4</text>
+  <rect x="1349.0" y="616.0" width="38" height="19" fill="white" />
+  <text x="1352.0" y="630.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5</text>
+  <rect x="1349.0" y="331.0" width="38" height="19" fill="white" />
+  <text x="1352.0" y="345.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6</text>
+  <rect x="1318.5" y="381.0" width="38" height="19" fill="white" />
+  <text x="1321.5" y="395.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7</text>
+  <rect x="1778.5" y="356.0" width="38" height="19" fill="white" />
+  <text x="1781.5" y="370.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8</text>
+  <rect x="429.0" y="591.0" width="38" height="19" fill="white" />
+  <text x="432.0" y="605.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9</text>
+  <rect x="398.5" y="641.0" width="38" height="19" fill="white" />
+  <text x="401.5" y="655.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10</text>
+  <rect x="889.0" y="736.0" width="38" height="19" fill="white" />
+  <text x="892.0" y="750.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11</text>
+  <rect x="2238.5" y="448.5" width="38" height="19" fill="white" />
+  <text x="2241.5" y="462.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R12</text>
+  <rect x="2238.5" y="486.0" width="38" height="19" fill="white" />
+  <text x="2241.5" y="500.0" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R13</text>
+  <rect x="2238.5" y="523.5" width="38" height="19" fill="white" />
+  <text x="2241.5" y="537.5" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R14</text>
+  <text x="60" y="893" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#4b5563">Legend: blue=module | orange=HTTP/MCP | purple=auth/config | green=database | yellow=artifact | gray=external</text>
+  <text x="60.0" y="932" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R1  clients → http | HTTP requests</text>
+  <text x="60.0" y="978" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R2  http → mcp | /mcp</text>
+  <text x="60.0" y="1024" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R3  mcp → research-service | start / get / reply / cancel</text>
+  <text x="60.0" y="1070" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R4  research-service → repository | idempotency / state / events</text>
+  <text x="60.0" y="1116" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R5  repository → postgres | SQL + advisory locks</text>
+  <text x="943.3333333333334" y="932" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R6  research-service → adapter | create / submit / observe</text>
+  <text x="943.3333333333334" y="978" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R7  research-service → workspace | write input/context; read result</text>
+  <text x="943.3333333333334" y="1024" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R8  adapter → native | spawn + session JSON-RPC</text>
+  <text x="943.3333333333334" y="1070" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R9  config → adapter | explicit route + profile dirs</text>
+  <text x="943.3333333333334" y="1116" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R10  config → patch | append final --patch</text>
+  <text x="1826.6666666666667" y="932" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R11  patch → native | native profile overlay</text>
+  <text x="1826.6666666666667" y="978" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R12  native → native-history | native persistence</text>
+  <text x="1826.6666666666667" y="1024" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R13  native → workspace | working-directory/set</text>
+  <text x="1826.6666666666667" y="1070" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#172033">R14  native → configured-tools | configured native capabilities</text>
+</svg>

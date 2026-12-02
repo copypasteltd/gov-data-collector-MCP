@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "generated_at": "2026-12-01T20:56:28.928931+00:00",
+  "city_count_expected": 21,
+  "county_count_expected": 122,
+  "rows": 653,
+  "levels": {
+    "city": 353,
+    "county": 201,
+    "township": 99
+  },
+  "kinds": {
+    "home": 173,
+    "govinfo": 65,
+    "policy_catalog": 62,
+    "department_home": 143,
+    "county_directory": 65,
+    "navigation_reference": 15,
+    "township_directory": 31,
+    "township_home": 99
+  },
+  "checks": {
+    "http_ok_title_present": 130,
+    "http_error": 3,
+    "unchecked": 514,
+    "fetch_failed": 3,
+    "http_ok_no_title": 3
+  },
+  "city_homes": [
+    {
+      "name": "广州市",
+      "sourceURL": "http://www.gz.gov.cn/",
+      "resolvedURL": "http://www.gz.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "广州市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:38:28.538370+00:00"
+    },
+    {
+      "name": "深圳市",
+      "sourceURL": "http://www.sz.gov.cn/",
+      "resolvedURL": "http://www.sz.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "深圳政府在线_深圳市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:38:28.538370+00:00"
+    },
+    {
+      "name": "珠海市",
+      "sourceURL": "http://www.zhuhai.gov.cn/",
+      "resolvedURL": "https://www.zhuhai.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "珠海市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:38:28.538370+00:00"
+    },
+    {
+      "name": "汕头市",
+      "sourceURL": "http://www.shantou.gov.cn/",
+      "resolvedURL": "https://www.shantou.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "汕头市人民政府门户网站 Shantou Municipal Government",
+      "fetched_at": "2026-12-01T20:38:29.106051+00:00"
+    },
+    {
+      "name": "佛山市",
+      "sourceURL": "http://www.foshan.gov.cn/",
+      "resolvedURL": "http://www.foshan.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "佛山市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:38:29.106051+00:00"
+    },
+    {
+      "name": "韶关市",
+      "sourceURL": "http://www.sg.gov.cn/",
+      "resolvedURL": "https://www.sg.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "韶关市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:39:56.533238+00:00"
+    },
+    {
+      "name": "河源市",
+      "sourceURL": "http://www.heyuan.gov.cn/",
+      "resolvedURL": "http://www.heyuan.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "河源市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:39:37.537681+00:00"
+    },
+    {
+      "name": "梅州市",
+      "sourceURL": "http://www.meizhou.gov.cn/",
+      "resolvedURL": "http://www.meizhou.gov.cn/",
+      "check_status": "http_error",
+      "http_status": 521,
+      "title": "",
+      "fetched_at": "2026-12-01T20:39:37.782011+00:00"
+    },
+    {
+      "name": "惠州市",
+      "sourceURL": "http://www.huizhou.gov.cn/",
+      "resolvedURL": "http://www.huizhou.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "惠州市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:39:55.842443+00:00"
+    },
+    {
+      "name": "汕尾市",
+      "sourceURL": "http://www.shanwei.gov.cn/",
+      "resolvedURL": "https://www.shanwei.gov.cn:443/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "汕尾市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:39:58.157247+00:00"
+    },
+    {
+      "name": "东莞市",
+      "sourceURL": "http://www.dg.gov.cn",
+      "resolvedURL": "https://www.dg.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "中国东莞 | 东莞市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:39:59.315365+00:00"
+    },
+    {
+      "name": "中山市",
+      "sourceURL": "http://www.zs.gov.cn/",
+      "resolvedURL": "http://www.zs.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "中山市人民政府门户网站（中山市人民政府办公室）",
+      "fetched_at": "2026-12-01T20:40:00.380976+00:00"
+    },
+    {
+      "name": "江门市",
+      "sourceURL": "http://www.jiangmen.gov.cn/",
+      "resolvedURL": "http://www.jiangmen.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "江门市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:01.300381+00:00"
+    },
+    {
+      "name": "阳江市",
+      "sourceURL": "http://www.yangjiang.gov.cn/",
+      "resolvedURL": "https://www.yangjiang.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "阳江市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:02.179814+00:00"
+    },
+    {
+      "name": "湛江市",
+      "sourceURL": "http://www.zhanjiang.gov.cn/",
+      "resolvedURL": "https://www.zhanjiang.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "湛江市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:03.730244+00:00"
+    },
+    {
+      "name": "茂名市",
+      "sourceURL": "http://www.maoming.gov.cn/",
+      "resolvedURL": "http://www.maoming.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "茂名市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:08.715408+00:00"
+    },
+    {
+      "name": "肇庆市",
+      "sourceURL": "http://www.zhaoqing.gov.cn/",
+      "resolvedURL": "https://www.zhaoqing.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "肇庆市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:17.422702+00:00"
+    },
+    {
+      "name": "清远市",
+      "sourceURL": "http://www.gdqy.gov.cn/",
+      "resolvedURL": "http://www.gdqy.gov.cn/",
+      "check_status": "http_error",
+      "http_status": 412,
+      "title": "请稍候…",
+      "fetched_at": "2026-12-01T20:40:26.580595+00:00"
+    },
+    {
+      "name": "潮州市",
+      "sourceURL": "http://www.chaozhou.gov.cn/",
+      "resolvedURL": "https://www.chaozhou.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "潮州市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:26.580595+00:00"
+    },
+    {
+      "name": "揭阳市",
+      "sourceURL": "http://www.jieyang.gov.cn/",
+      "resolvedURL": "http://www.jieyang.gov.cn/",
+      "check_status": "http_error",
+      "http_status": 502,
+      "title": "502 Bad Gateway",
+      "fetched_at": "2026-12-01T20:40:29.461964+00:00"
+    },
+    {
+      "name": "云浮市",
+      "sourceURL": "http://www.yunfu.gov.cn/",
+      "resolvedURL": "https://www.yunfu.gov.cn/",
+      "check_status": "http_ok_title_present",
+      "http_status": 200,
+      "title": "云浮市人民政府门户网站",
+      "fetched_at": "2026-12-01T20:40:37.849663+00:00"
+    }
+  ],
+  "county_home_names_discovered": 81,
+  "county_home_names_http_title_checked": 7,
+  "slots": {
+    "http_title_checked": 64,
+    "discovered_unchecked_or_failed": 99,
+    "not_discovered": 409
+  },
+  "limitations": [
+    "来源候选来自实际已抓官方页面的链接；不是推断gov.cn根URL。",
+    "HTTP200和标题读取不等于内容范围或政策覆盖验收。",
+    "代码权威未获，belongsCode为空；以name,parentcity精确连接。",
+    "部门来源与政府主站分离，仅保留已发现、不穷举。",
+    "未抓取政策正文；真实政策仍只有Guangzhou两份既有副本。",
+    "有网站/目录≠有政策研究/完整覆盖。"
+  ],
+  "township_slots_2024": {
+    "count": 1613,
+    "statuses": {
+      "not_discovered": 1558,
+      "shared_directory_pending_localization": 55
+    },
+    "independent_verified": 0,
+    "administrative_as_of": "2024-12-31"
+  },
+  "department_reference_count": 143,
+  "discovered_township_link_candidates": 99,
+  "city_sources": [
+    {
+      "city": "广州市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 2,
+        "policy_catalog": 4,
+        "department_home": 10,
+        "county_directory": 4,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 1,
+      "county_homes_discovered": 11,
+      "county_expected": 11
+    },
+    {
+      "city": "深圳市",
+      "kinds": {
+        "home": 1,
+        "policy_catalog": 2,
+        "county_directory": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 0,
+      "county_homes_discovered": 0,
+      "county_expected": 9
+    },
+    {
+      "city": "珠海市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 3,
+        "navigation_reference": 1,
+        "policy_catalog": 1,
+        "department_home": 13,
+        "county_directory": 3,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 3,
+      "county_expected": 3
+    },
+    {
+      "city": "汕头市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 4,
+        "navigation_reference": 1,
+        "policy_catalog": 4,
+        "township_directory": 1,
+        "county_directory": 5,
+        "department_home": 10
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 7,
+      "county_expected": 7
+    },
+    {
+      "city": "佛山市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 2,
+        "department_home": 1,
+        "policy_catalog": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 0,
+      "county_expected": 5
+    },
+    {
+      "city": "韶关市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 4,
+        "policy_catalog": 1,
+        "department_home": 16,
+        "county_directory": 3,
+        "navigation_reference": 1,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 10,
+      "county_expected": 10
+    },
+    {
+      "city": "河源市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 3,
+        "navigation_reference": 1,
+        "policy_catalog": 2,
+        "township_directory": 1,
+        "department_home": 10,
+        "county_directory": 1
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 6,
+      "county_expected": 6
+    },
+    {
+      "city": "梅州市",
+      "kinds": {
+        "home": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 0,
+      "county_homes_discovered": 0,
+      "county_expected": 8
+    },
+    {
+      "city": "惠州市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 3,
+        "navigation_reference": 1,
+        "policy_catalog": 4,
+        "township_directory": 1,
+        "department_home": 7,
+        "county_directory": 2
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 3,
+      "county_homes_discovered": 5,
+      "county_expected": 5
+    },
+    {
+      "city": "汕尾市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 6,
+        "navigation_reference": 1,
+        "policy_catalog": 4,
+        "department_home": 11,
+        "county_directory": 1,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 2,
+      "govinfo_checked": 3,
+      "county_homes_discovered": 3,
+      "county_expected": 4
+    },
+    {
+      "city": "东莞市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 4,
+        "navigation_reference": 3,
+        "policy_catalog": 1,
+        "department_home": 8,
+        "county_directory": 4,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 0,
+      "county_expected": 0
+    },
+    {
+      "city": "中山市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 2,
+        "township_directory": 13,
+        "policy_catalog": 9,
+        "department_home": 6
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 1,
+      "county_homes_discovered": 0,
+      "county_expected": 0
+    },
+    {
+      "city": "江门市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 2,
+        "township_directory": 4,
+        "department_home": 10,
+        "county_directory": 2,
+        "policy_catalog": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 1,
+      "county_homes_discovered": 6,
+      "county_expected": 7
+    },
+    {
+      "city": "阳江市",
+      "kinds": {
+        "home": 1,
+        "county_directory": 2,
+        "govinfo": 2,
+        "navigation_reference": 1,
+        "policy_catalog": 2,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 1,
+      "county_homes_discovered": 0,
+      "county_expected": 4
+    },
+    {
+      "city": "湛江市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 3,
+        "navigation_reference": 1,
+        "policy_catalog": 3,
+        "township_directory": 1,
+        "county_directory": 1
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 9,
+      "county_expected": 9
+    },
+    {
+      "city": "茂名市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 3,
+        "policy_catalog": 4,
+        "county_directory": 1,
+        "department_home": 6
+      },
+      "policy_catalog_checked": 1,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 5,
+      "county_expected": 5
+    },
+    {
+      "city": "肇庆市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 3,
+        "policy_catalog": 7,
+        "department_home": 3,
+        "township_directory": 2,
+        "county_directory": 3,
+        "navigation_reference": 1
+      },
+      "policy_catalog_checked": 2,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 8,
+      "county_expected": 8
+    },
+    {
+      "city": "清远市",
+      "kinds": {
+        "home": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 0,
+      "county_homes_discovered": 0,
+      "county_expected": 8
+    },
+    {
+      "city": "潮州市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 4,
+        "navigation_reference": 1,
+        "township_directory": 1,
+        "policy_catalog": 2,
+        "department_home": 21,
+        "county_directory": 4
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 2,
+      "county_homes_discovered": 3,
+      "county_expected": 3
+    },
+    {
+      "city": "揭阳市",
+      "kinds": {
+        "home": 1
+      },
+      "policy_catalog_checked": 0,
+      "govinfo_checked": 0,
+      "county_homes_discovered": 0,
+      "county_expected": 5
+    },
+    {
+      "city": "云浮市",
+      "kinds": {
+        "home": 1,
+        "govinfo": 2,
+        "navigation_reference": 1,
+        "policy_catalog": 5,
+        "department_home": 6,
+        "county_directory": 3,
+        "township_directory": 1
+      },
+      "policy_catalog_checked": 2,
+      "govinfo_checked": 1,
+      "county_homes_discovered": 5,
+      "county_expected": 5
+    }
+  ]
+}

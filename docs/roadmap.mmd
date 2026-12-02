@@ -1,0 +1,37 @@
+gantt
+    title Gov Data Collector MCP - six-week planning estimate
+    dateFormat YYYY-MM-DD
+    axisFormat %m-%d
+    todayMarker off
+    %% Calendar days; bars are estimates; milestones are approval gates.
+    %% Upstream hard cancellation and fee caps are intentionally undated.
+    section Observed baseline
+        Implemented baseline observed :done, milestone, m0, 2026-12-02, 0d
+    section Approval and capacity
+        Approve scope capacity and evidence rules :crit, p0, 2026-12-03, 3d
+        G1 Scope approved :milestone, m1, after p0, 0d
+    section Register and identity in parallel
+        Review 2026 changes and official codes :r1, after m1, 6d
+        Resolve source identity and ownership :crit, s1, after m1, 6d
+        Reconcile versioned register evidence :r2, after r1, 2d
+    section Source readiness
+        Run bounded source HTTP checks :crit, s2, after s1, 5d
+        Bind policy catalogs and departments :crit, s3, after s2 r2, 4d
+        G2 Pilot sources approved :milestone, m2, after s3, 0d
+    section County and topic pilot
+        Approve county and topic batch manifest :crit, b0, after m2, 2d
+        Batch A original policy texts :crit, b1, after b0, 4d
+        Pilot sample review and corrections :crit, q1, after b1, 3d
+        G3 Pilot go or no go :milestone, m3, after q1, 0d
+    section Sample quality and legal status
+        Batch B approved sample expansion :crit, b2, after m3, 4d
+        Quality and duplicate reconciliation :crit, q2, after b2, 3d
+        Validity dates and human review :crit, q3, after q2, 3d
+    section Interface and permission boundaries
+        Coverage UI and browser acceptance :u1, after m3, 4d
+        Permission boundary and admin discovery :u2, after u1, 2d
+        G4 Sample and interface accepted :milestone, m4, after q3 u2, 0d
+    section Buffer and next decision
+        Recheck and remediation buffer :crit, w1, after m4, 3d
+        Disposition and next bounded backlog :crit, d1, after w1, 2d
+        G5 Review and replan :milestone, m5, after d1, 0d

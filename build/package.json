@@ -11,7 +11,10 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "test": "node --test tests/*.test.mjs",
-    "test:postgres": "node --test tests/postgres.integration.test.mjs"
+    "test:postgres": "node --test tests/postgres.integration.test.mjs",
+    "test:geography": "node --test tests/geography.integration.test.mjs",
+    "test:content": "node --test tests/geography-content.integration.test.mjs",
+    "test:pdf": "node --test deploy/runtime-profile/pdf-tool.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.20.2",

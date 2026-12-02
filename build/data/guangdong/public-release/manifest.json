@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "kind": "derived_public_distribution",
+  "determinism": "UTF-8/LF; no wall-clock generation timestamp; source dates preserved.",
+  "source_original_files": [
+    {
+      "dataset_id": "gd-2024-annual",
+      "sha256": "1fc2551700671220d0713e0248512e8a71c4addea9422739c14f316c5a0792e7",
+      "bytes": 4994456
+    },
+    {
+      "dataset_id": "gd-2026-observed",
+      "sha256": "59cea046ce87f576c74edba60d8148da9f934b067e634665714fedd1e817253b",
+      "bytes": 4804034
+    }
+  ],
+  "source_original_files_included": false,
+  "private_policy_results_omitted": true,
+  "original_reference_notice": "2 publications were prior local acceptance references only; not included; fresh-import mapped policy results = 0.",
+  "datahash_notice": "Each public datahash is the import-validator canonical hash of a distinct derived distribution, not the original production datahash or file SHA-256.",
+  "manifest_self_hash": "Excluded from its own file list; hash this file separately.",
+  "files": [
+    {
+      "name": "gd-2024-annual.json",
+      "bytes": 4892207,
+      "sha256": "8cb1e5f4f93000a7458532e218d9bea60f8add49cbda0f09480727154ffdda2c",
+      "datahash": "dc07cbb069939b24a062bade4f98bc398932f455a1835cf27f1e66a5b187f9e0"
+    },
+    {
+      "name": "gd-2026-observed.json",
+      "bytes": 4703872,
+      "sha256": "3241ba84e285db01f6f556e5e5d33653feb69928b04fd69368efdf4915255010",
+      "datahash": "5282a1fd4d1443ff268b068d23d87e591993999e196cd7b230a9c5bc08b4d641"
+    },
+    {
+      "name": "readme.md",
+      "bytes": 2032,
+      "sha256": "76725430dc68632111f42851db100c6668d7a9fb6fcab4525030ac8b82a43d3b"
+    }
+  ],
+  "datasets": {
+    "gd-2024-annual": {
+      "counts": {
+        "province": 1,
+        "city": 21,
+        "county": 122,
+        "township": 1613,
+        "town": 1112,
+        "rural_township": 4,
+        "ethnic_township": 7,
+        "street": 490,
+        "non_admin": 88
+      },
+      "administrative_nodes": 1757,
+      "non_administrative_nodes": 88,
+      "source_rows": 2423,
+      "policy_links": 0,
+      "derived_path_fields_removed": 0,
+      "unchanged": {
+        "nodes": true,
+        "sources": true,
+        "evidence": true,
+        "as_of": true,
+        "fetched_at": true,
+        "expected": true,
+        "change_ledger": true
+      },
+      "immutable_row_sha256": {
+        "nodes": "fc83f59ca25bd3f46218e564f9ef936558ef77a1810a16c56f3ceb1996e6a2ed",
+        "sources": "5903d35c8c9222cf9c5b843acd444e60c68f02c7ab0f471968d930cf6e6a96b3",
+        "evidence": "9cf383145e89a008146609d0ad4d9a995796193f03118ee41040a3fc92462db7"
+      },
+      "scan": {
+        "strings_checked": 135062,
+        "private_host_path_hits": 0,
+        "business_identifier_hits": 0,
+        "preserved_official_url_uuid_occurrences": 1
+      }
+    },
+    "gd-2026-observed": {
+      "counts": {
+        "province": 1,
+        "city": 21,
+        "county": 122,
+        "township": 1608,
+        "town": 1109,
+        "rural_township": 4,
+        "ethnic_township": 7,
+        "street": 488,
+        "non_admin": 88
+      },
+      "administrative_nodes": 1752,
+      "non_administrative_nodes": 88,
+      "source_rows": 2423,
+      "policy_links": 0,
+      "derived_path_fields_removed": 0,
+      "unchanged": {
+        "nodes": true,
+        "sources": true,
+        "evidence": true,
+        "as_of": true,
+        "fetched_at": true,
+        "expected": true,
+        "change_ledger": true
+      },
+      "immutable_row_sha256": {
+        "nodes": "e43633e2e838be7afb9a71a8ce289180682e47a39b56e2a27efa252ff53c3748",
+        "sources": "3fcbca2adf6e3e2afa93493e17ac6b1c917956b93891c5d8fb956723465c3ab1",
+        "evidence": "c918a9038186ad3f4678fe06853d3eb2854ee202dd61373774e2ae3540f6f5f2"
+      },
+      "scan": {
+        "strings_checked": 133190,
+        "private_host_path_hits": 0,
+        "business_identifier_hits": 0,
+        "preserved_official_url_uuid_occurrences": 1
+      }
+    }
+  }
+}

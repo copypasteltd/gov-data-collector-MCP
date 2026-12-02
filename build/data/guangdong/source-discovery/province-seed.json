@@ -1,0 +1,94 @@
+{
+  "sourceURL": "https://www.gd.gov.cn/yw/ds/index.html",
+  "provenanceURL": "https://www.gd.gov.cn/",
+  "fetched_at": "2026-12-01T20:34:08.289Z",
+  "status": 200,
+  "truncated": false,
+  "raw_path": "raw/province-prefecture-directory-tool-fetch.html",
+  "links": [
+    {
+      "href": "http://www.gz.gov.cn/",
+      "text": "广州"
+    },
+    {
+      "href": "http://www.sz.gov.cn/",
+      "text": "深圳"
+    },
+    {
+      "href": "http://www.zhuhai.gov.cn/",
+      "text": "珠海"
+    },
+    {
+      "href": "http://www.shantou.gov.cn/",
+      "text": "汕头"
+    },
+    {
+      "href": "http://www.foshan.gov.cn/",
+      "text": "佛山"
+    },
+    {
+      "href": "http://www.sg.gov.cn/",
+      "text": "韶关"
+    },
+    {
+      "href": "http://www.heyuan.gov.cn/",
+      "text": "河源"
+    },
+    {
+      "href": "http://www.meizhou.gov.cn/",
+      "text": "梅州"
+    },
+    {
+      "href": "http://www.huizhou.gov.cn/",
+      "text": "惠州"
+    },
+    {
+      "href": "http://www.shanwei.gov.cn/",
+      "text": "汕尾"
+    },
+    {
+      "href": "http://www.dg.gov.cn",
+      "text": "东莞"
+    },
+    {
+      "href": "http://www.zs.gov.cn/",
+      "text": "中山"
+    },
+    {
+      "href": "http://www.jiangmen.gov.cn/",
+      "text": "江门"
+    },
+    {
+      "href": "http://www.yangjiang.gov.cn/",
+      "text": "阳江"
+    },
+    {
+      "href": "http://www.zhanjiang.gov.cn/",
+      "text": "湛江"
+    },
+    {
+      "href": "http://www.maoming.gov.cn/",
+      "text": "茂名"
+    },
+    {
+      "href": "http://www.zhaoqing.gov.cn/",
+      "text": "肇庆"
+    },
+    {
+      "href": "http://www.gdqy.gov.cn/",
+      "text": "清远"
+    },
+    {
+      "href": "http://www.chaozhou.gov.cn/",
+      "text": "潮州"
+    },
+    {
+      "href": "http://www.jieyang.gov.cn/",
+      "text": "揭阳"
+    },
+    {
+      "href": "http://www.yunfu.gov.cn/",
+      "text": "云浮"
+    }
+  ]
+}

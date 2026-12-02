@@ -1,0 +1,319 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<meta name="SiteName" content="广东省民政厅网站">
+<meta name="SiteDomain" content="smzt.gd.gov.cn">
+<meta name="SiteIDCode" content="4400000053">
+<meta name="ColumnName" content="佛山市">
+<meta name="ColumnDescription" content="发布2024年佛山市区划详细资料的信息">
+<meta name="ColumnKeywords" content="佛山市、区划详细资料">
+<meta name="ColumnType" content="其他">
+<title>广东省民政厅网站</title>
+<link rel="Shortcut Icon" href="/gdmz/images/favicon.ico" type="image/x-icon"/>
+<link rel="stylesheet" type="text/css" href="/gdmz/css/common.css" />
+<link rel="stylesheet" type="text/css" href="/gdmz/css/common_responsive.css" />
+<link rel="stylesheet" type="text/css" href="/gdmz/css/style.css" />
+<script type="text/javascript" src="/gdmz/js/jquery-1.9.1.min.js"></script>
+<script type="text/javascript" src="/gdmz/js/jquery.SuperSlide.2.1.1.js"></script>
+<script src="/gdmz/js/sidenav.js"></script>
+<script src="/gdmz/js/sidebar.js"></script>
+<script>
+  var channelId= "43158";
+  var parentId= "43153";
+</script>
+</head>
+
+<body class="body_bg">
+<div class="wrap">
+<!--top-->
+<meta charset="utf-8">
+<meta charset="utf-8">
+<script type="text/javascript" src="/gdmz/js/font.js"></script>
+<script src="//service.gd.gov.cn/wza/wza.js?app=smzt"></script>
+<div class="topIcon">
+    <img class="zyb st12" style="margin: 6px 8px;" src="http://www.gd.gov.cn/defres/ipv.png">
+    <a target="_blank" href="/zyb.html" class="zyb st12">专业版</a>
+    <a onclick="jft()" class="zyb st12" style="cursor: pointer;">简繁转换</a>
+    <!--<dl class="lang st12" id="language">
+        <dt><a onclick="go_chinese(80)" target="_blank">中文简体</a><b></b></dt>
+        <dd>
+            <a onclick="go_chinese(82)">中文繁体</a>
+        </dd>
+    </dl>-->
+    <a class="en st12" target="_blank" href="/gdmz/enindex.html">English</a>
+    <a class="wzalink wzwza st12" href="javascript:;" onclick="aria.start()" clickhide="false">网站无障碍</a>
+    <a class="wzalink slh " href="javascript:;" onclick="aria.oldFixedStart()" clickhide="false">适老版</a>
+    <br>
+	  <div id="wza" class="tsicon wza selflink" title="无障碍浏览"></div>
+   <!-- <a class="tsicon wza selflink" title="无障碍浏览" target="_blank" href="http://voice.gd.gov.cn/wza_smzt/.m/turbowas/a.jsp"></a>
+    <!-- -->
+    <a class="tsicon wap" title="手机版" href="https://smzt.gd.gov.cn/gywz/sjb/index.html" target="_blank"></a>    <a class="tsicon email" title="投稿邮箱" href="mailto:mztmail@gd.gov.cn"></a>
+</div>
+<div class="top">
+    <div class="topFlash">
+    <!-- <object classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#version=7,0,19,0" width="1000" height="208">
+      <param name="movie" value="images/top.swf">
+      <param name="quality" value="high">
+      <param name="wmode" value="transparent">
+      <embed src="images/top.swf" width="1000" height="208" quality="high" pluginspage="http://www.macromedia.com/go/getflashplayer" type="application/x-shockwave-flash" wmode="transparent"></embed>
+    </object> -->
+     <div class="top_wrm" style="text-align:center;padding-top:27px;"><img src="/global/top_wrm.png"/></div>
+    </div>
+    <div class="sjb_logo"><img src="/images/logo.png"></div>
+    <div class="TopSearch">
+        <div class="ss">
+        <form class="form-wrapper cf" id="searchForm" name="search_form" action="https://search.gd.gov.cn/search/local_msg/178" target="_blank">
+        <input type="text" class="SearchTxt" name="keywords"  onfocus="if(this.value==defaultValue){this.value='';}" onblur="if(this.value==''){this.value=defaultValue;}" value="请输入关键字搜索">
+        <button type="submit" class="SearchBtn">搜索</button>
+        </form>
+        </div>
+        <p class="st12">搜索热词： <a target="_blank" href="https://search.gd.gov.cn/search/local_msg/178?keywords=%E5%A9%9A%E5%A7%BB%E7%99%BB%E8%AE%B0">婚姻登记</a>  
+        <a target="_blank" href="https://search.gd.gov.cn/search/local_msg/178?keywords=%E4%BD%8E%E4%BF%9D">低保</a>  
+        <a target="_blank" href="https://search.gd.gov.cn/search/local_msg/178?keywords=%E5%85%BB%E8%80%81">养老</a> 
+        <a target="_blank" href="https://search.gd.gov.cn/search/local_msg/178?keywords=%E6%94%B6%E5%85%BB">收养</a> 
+         <!--<a target="_blank" href="http://search.gd.gov.cn/search/local_msg/178?keywords=%E9%80%80%E5%BD%B9">退役</a> --> </p>
+    </div>   
+</div>
+
+<script type="text/javascript">
+var font="t";
+function jft(){
+   zh_tran(font);
+   if(font=="s")
+     font = "t";
+    else
+     font="s";
+ }
+  var defval=$("#searchForm .SearchTxt")[0].defaultValue;
+  $("#searchForm .SearchBtn").click(function(e){
+    var ssval=$('#searchForm .SearchTxt').val();
+    if(ssval==defval){
+      alert("请输入搜索关键字！");
+      e.preventDefault();
+    }
+  })
+</script>
+<script type="text/javascript">
+    document.getElementById("wza").onclick = function() {
+    // 执行实例的init方法
+    cnillWzaInstance.init(); // cnillWzaInstance为全局变量
+}
+</script>
+<script type="text/javascript">
+    // IE8 兼容配置
+    window.onload = function() {
+        cnillWzaInstance.startInit("/gdmz/wza/cnill_polyfill.swf");
+    }
+    document.getElementById("wza").onclick = function() {
+        // 执行实例的init方法
+        cnillWzaInstance.init(); // cnillWzaInstance为全局变量
+    }
+</script>
+
+<script defer async type="text/javascript" src="//gov.govwza.cn/dist/aria.js?appid=b129fe6f70e9540e9f24909227127fe5" charset="utf-8" loadData="false" wapForceOldFixed="false" id="ariascripts"></script>
+<div class="Mainnav w1000">
+    <ul class="nav clearfix">
+        <li class="nLi nLi01"><h3><a class="sy" title="首页" href="/">首页</a></h3></li>
+        <li class="nLi">
+            <h3><a class="jg" title="机构概况" href="https://smzt.gd.gov.cn/jggk/index.html">机构</a></h3>
+            <div class="sub">
+                                  <a href="https://smzt.gd.gov.cn/jggk/ldzc/index.html">领导之窗</a>|
+                                  <a href="https://smzt.gd.gov.cn/jggk/jgzn/index.html">机构职能</a>|
+                                  <a href="https://smzt.gd.gov.cn/jggk/jgsz/index.html">机构设置</a>|
+                                  <a href="https://smzt.gd.gov.cn/jggk/tsjs/index.html">厅史介绍</a>|
+                            </div>
+        </li>
+        <li class="nLi">
+            <h3><a class="zw" title="政务公开" href="https://smzt.gd.gov.cn/zwgk/index.html">政务</a></h3>
+            <div class="sub">
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/tzgg/index.html">通知公告</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/zdly/index.html">重点领域</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/xzzf/index.html">行政执法</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/rsrm/index.html">人事信息</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/czyjs/index.html">资金管理</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/fcgyj/index.html">彩票公益金</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/zbxx/index.html">招标信息</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/tjxx/index.html">统计信息</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/wlfyr/index.html">新闻发言人</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/rdjybl/index.html">人大建议办理</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/zxtabl/index.html">政协提案办理</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/zcfg/index.html">政策法规</a>
+                                  <a target="_blank" href="https://smzt.gd.gov.cn/zwgk/ssjygk/index.html">“双随机、一公开”</a>
+                                <a target="_blank" href="http://www.gdzwfw.gov.cn/portal/affairs-public-duty-list?region=440000&deptCode=006940175">权责清单</a>
+                            </div>
+        </li>
+        <li class="nLi">
+            <h3><a class="zx" title="民政资讯" href="https://smzt.gd.gov.cn/mzzx/index.html">资讯</a></h3>
+            <div class="sub">
+                                  <a href="https://smzt.gd.gov.cn/mzzx/mzyw/index.html">民政要闻</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/sxdt/index.html">市县动态</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/ywdt/index.html">业务动态</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/qgmz/index.html">全国民政</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/tpxw/index.html">图片新闻</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/mzsx/index.html">民政视讯</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/rwgs/index.html">人物故事</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/mzwxs/index.html">民政无小事</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzzx/llyj/index.html">理论研究</a>|
+                            </div>
+        </li>
+        <li class="nLi">
+            <h3><a class="yw" title="民政业务" href="https://smzt.gd.gov.cn/mzyw/index.html">业务</a></h3>
+            <div class="sub">
+                                  <a href="http://smzt.gd.gov.cn/mzyw/shjz/ywglm/index.html">社会救助</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/lljz/ywglbg/index.html">流散人员救助</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/qhdm/ywglr/index.html">区划地名</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/hydj/ywglt/index.html">婚姻登记</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/bzgl/ywgle/">殡葬管理</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzyw/llgz/index.html">老龄工作</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/shfl/ywglg/index.html">养老服务</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/etgz/etgzywgl/index.html">儿童福利</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/shgz/ywgls/index.html">慈善事业促进</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/shzz/ywgl/index.html">社会组织</a>|
+                                  <a href="http://smzt.gd.gov.cn/mzyw/flcp/ywglvk/index.html">福利彩票</a>|
+                                  <a href="https://smzt.gd.gov.cn/mzyw/aqgz/index.html">安全工作</a>|
+                            </div>
+        </li>
+        <li class="nLi">
+            <h3><a class="bs" target="_blank" title="政务服务" href="http://www.gdzwfw.gov.cn/portal/branch-hall?orgCode=006940175">办事</a></h3>
+            <div class="sub">
+                                  <a href="https://smzt.gd.gov.cn/zwfw/sjcx/index.html">数据发布</a>|
+                                  <a href="https://smzt.gd.gov.cn/zwfw/ywzxlxr/index.html">业务咨询联系人</a>|
+                                  <a href="https://smzt.gd.gov.cn/zwfw/jgrx/index.html">机构热线</a>|
+                                  <a href="https://smzt.gd.gov.cn/zwfw/aqsctsjbqd/index.html">安全生产投诉举报渠道</a>|
+                            </div>
+        </li>
+        <li class="nLi">
+            <h3><a class="hd" target="_blank" title="互动交流" href="/hdjlpt">互动</a></h3>
+            <div class="sub" style="display: none;">
+                  <a target="_blank" href="/hdjlpt">厅长信箱</a>|
+                  <a target="_blank" href="/hdjlpt">投诉举报</a>|
+                  <a target="_blank" href="/hdjlpt">网上咨询</a>|
+                  <a target="_blank" href="/hdjlpt">建言献策</a>|
+                  <a target="_blank" href="/hdjlpt">问题列表</a>|
+                  <a target="_blank" href="/znjqr">智能问答</a>|
+                 <a href="/dawenku/">答问库</a>|
+                  <a target="_blank" href="/hdjlpt/suggestion">意见征集</a>|
+                  <a target="_blank" href="/hdjlpt/survey">网上调查</a>|
+                  <a target="_blank" href="/hdjlpt/interview">在线访谈</a>|
+                
+            </div>
+        </li>
+    </ul>
+</div>
+<script>
+jQuery(".Mainnav").slide({ type:"menu", titCell:".nLi", targetCell:".sub",effect:"slideDown",delayTime:0,triggerTime:0,defaultIndex:7,returnDefault:true});
+//判断是否是pc设备
+function IsPC() {
+    var userAgentInfo = navigator.userAgent;
+    var Agents = ["Android", "iPhone","SymbianOS", "Windows Phone", "iPod"];
+    var flag = true;
+    for (var v = 0; v < Agents.length; v++) {
+        if (userAgentInfo.indexOf(Agents[v]) > 0) {
+            flag = false;
+            break;
+        }
+    }
+    if(window.screen.width>=768){
+        flag = true;
+    }
+    return flag;
+}
+if(!IsPC()){
+    jQuery(".Mainnav .nLi").unbind();
+}
+$(function(){
+    try{
+        var str = $(".curb").text(); 
+        var str1 = str.split("-")[1];
+        if($.trim(str1)!=''){
+        $(".Mainnav li").each(function(){
+            if($(this).find("h3").find("a").attr("title").search($.trim(str1))>-1){
+                $(this).addClass("acur")
+                       .next().find("h3").addClass('bgnone');
+            }
+        })
+        }
+    }catch(e){} 
+    
+    //分隔符
+    $(".Mainnav li").each(function() {
+        if($(this).hasClass("acur") == false){
+            $(this).hover(function(){
+                $(this).next().find("h3").addClass('bgnone');
+            },function(){
+                $(this).next().find("h3").removeClass('bgnone');
+            })  
+        }
+    });
+    
+    //最后的li元素宽度
+    $(".Mainnav li").not(".nLi01").hover(function(){
+        $(".Mainnav li:last").addClass("nLi07");
+    },function(){
+        $(".Mainnav li:last").removeClass("nLi07"); 
+    })
+})
+
+</script>
+<!--top end-->
+<div class="Contain">
+  <div class="space15"></div>
+  <div class="Sidebar mobile_sideBar" id="sidebar">
+      <div class="sideMenu" id="sidemenu1" style="display: none;">
+        <div class="sidetop"><b class="zx"></b><h2>佛山市</h2></div>
+        <ul>
+                  </ul>
+      </div>
+      <div class="sideMenu" id="sidemenu0" style="display: none;">
+        <div class="sidetop"><b class="zx"></b><h2></h2></div>
+        <ul></ul>
+      </div>
+      <div class="mobile_sidebar_icon"></div>
+      <div class="mobile_sidebar_mark"></div>
+  </div>
+  <div class="MainContent">
+    <div class="curb curb_borbot">当前位置：<a href="https://smzt.gd.gov.cn/">首页</a>&nbsp;-&nbsp;<a href="https://smzt.gd.gov.cn/qhgk/">区划概况</a>&nbsp;-&nbsp;<a href="https://smzt.gd.gov.cn/qhgk/gsqh/">各市区划详细资料</a>&nbsp;-&nbsp;<a href="https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/">2024年度</a>&nbsp;-&nbsp;<a href="https://smzt.gd.gov.cn/qhgk/gsqh/2024nd/fss/">佛山市</a></div>
+      <div class="SinglePage">
+        <table cellspacing="0" width="639.429px" style="color: rgb(33, 33, 33); font-family: &quot;Helvetica Neue&quot;, Helvetica, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei UI&quot;, &quot;Microsoft YaHei&quot;, &quot;微软雅黑, Arial&quot;, &quot;sans-serif&quot;; font-size: 15px; text-wrap-mode: wrap; background-color: rgb(255, 255, 255); border: 1px solid rgb(0, 0, 0); width: 100%; max-width: 100%; table-layout: fixed; box-sizing: border-box; border-collapse: collapse; margin: 0px auto;"><tbody><tr class="firstRow"><td width="112" valign="center" style="width: 13.8522%; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>佛山市</strong></span></p></td><td width="697" valign="center" colspan="2" style="width: 86.1478%; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>5个区</strong><strong>，</strong><strong>1</strong><strong>1</strong><strong>个</strong><strong>街道</strong><strong>、21个镇</strong></span></p></td></tr><tr><td width="112" valign="center" style="width: 88.1696px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;" height="73"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">※禅城区</span></p></td><td width="349" valign="top" style="width: 275.339px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;" height="73"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>街道：</strong>※祖庙、石湾镇、张槎</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>镇：</strong>南庄</span></p></td><td width="349" valign="top" style="width: 275.348px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;" height="73"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">3个街道</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">1个镇</span></p></td></tr><tr><td width="112" valign="center" style="width: 88.1696px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;" height="77"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">南海区</span></p></td><td width="349" valign="top" style="width: 275.339px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;" height="77"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>街道：</strong>※桂城</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>镇：</strong>里水、九江、丹灶、西樵、大沥、狮山</span></p></td><td width="349" valign="top" style="width: 275.348px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;" height="77"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">1个街道</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">6个镇</span></p></td></tr><tr><td width="112" valign="center" style="width: 88.1696px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">顺德区</span></p></td><td width="349" valign="top" style="width: 275.339px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>街道：</strong>※大良、容桂、伦教、勒流</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>镇：</strong>陈村、北滘、乐从、龙江、均安、杏坛</span></p></td><td width="349" valign="top" style="width: 275.348px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">4个街道</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">6个镇</span></p></td></tr><tr><td width="112" valign="center" style="width: 88.1696px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">高明区</span></p></td><td width="349" valign="top" style="width: 275.339px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>街道：</strong>※荷城</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>镇：</strong>明城、杨和、更合</span></p></td><td width="349" valign="top" style="width: 275.348px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">1个街道&nbsp;</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">3个镇</span></p></td></tr><tr><td width="112" valign="center" style="width: 88.1696px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: middle; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">三水区</span></p></td><td width="349" valign="top" style="width: 275.339px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>街道：</strong>※西南、云东海</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;"><strong>镇：</strong>大塘、乐平、白坭、芦苞、南山</span></p></td><td width="349" valign="top" style="width: 275.348px; padding: 5px 7px; border: 1px solid rgb(0, 0, 0); vertical-align: top; word-break: break-all; overflow: hidden; white-space: pre-wrap; box-sizing: border-box; overflow-wrap: break-word;"><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">2个街道</span></p><p style="text-align: left; line-height: 2em;"><span style="font-family: 宋体, SimSun; font-size: 18px;">5个镇</span></p></td></tr></tbody></table><p><br/></p>      </div>
+  </div>
+</div>
+<!--bottom-->
+<meta charset="utf-8">
+<div class="w1000 footer">
+    <div class="footnav">
+            <a href="https://smzt.gd.gov.cn/gywz/lxff/index.html">联系方法</a>|
+            <a href="https://smzt.gd.gov.cn/gywz/jtzy/index.html">交通指引</a>|
+            <a href="https://smzt.gd.gov.cn/gywz/bqsm/index.html">版权声明</a>|
+            <a href="https://smzt.gd.gov.cn/gywz/lljy/index.html">浏览建议</a>|
+            <a href="https://smzt.gd.gov.cn/gywz/wzdt/index.html">网站地图</a>|
+        </div>
+    <div class="st12 copyright">
+        主办单位：广东省民政厅 地址：广州市越华路118号 邮编：510030<br>
+        <a target="_blank" href="https://beian.miit.gov.cn/">粤ICP备20006028号-1</a> <span class="beian">
+            <a target="_blank" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44010402002074">粤公网安备 44010402002074号</a></span><br>
+        网站标识码：4400000053 技术支持：广东省民政厅事务中心
+    </div>
+    <div class="foot_pic">
+        <script id="_jiucuo_" sitecode='4400000053' src='https://zfwzgl.www.gov.cn/exposure/jiucuo.js'></script>
+        <script type="text/javascript">document.write(unescape("%3Cspan id='_ideConac' %3E%3C/span%3E%3Cscript src='//dcs.conac.cn/js/20/000/0000/60092778/CA200000000600927780001.js' type='text/javascript'%3E%3C/script%3E"));</script>
+    </div>
+</div>
+<script>window.NFCMS_SITE_ID=178;window.NFCMS_PUB_TYPE="page";window.NFCMS_PAGE_ID="750";</script><script src="//statistics.gd.gov.cn/scripts/s.js?t=1794971346" async></script>
+<!--bottom end-->
+</div>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="/css/easybtn.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="/gdmz/js/scrolltopcontrol.js"></script>
+<div class="easybtn st12">
+    <div class="ewm">
+        <div class="pic"><img src="/images/ewm.jpg"><b></b></div>
+        <p>扫描关注<br>广东省民政厅</p>
+    </div>
+    <a target="_blank" href="https://weibo.com/gdsmzt" class="sinawb">新浪微博</a>
+</div>
+<script type="text/javascript" src="/gdmz/js/common.js"></script>
+</body>
+</html>

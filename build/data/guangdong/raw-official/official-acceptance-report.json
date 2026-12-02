@@ -1,0 +1,483 @@
+{
+  "tested_at": "2026-12-01T20:55:20.324919+00:00",
+  "all_passed": true,
+  "checks_total": 116,
+  "checks_passed": 116,
+  "raw_body_records": 38,
+  "raw_body_bytes": 1429353,
+  "http_status_counts": {
+    "200": 32,
+    "404": 5,
+    "502": 1
+  },
+  "checks": [
+    {
+      "name": "2024 state clearly historical",
+      "passed": true
+    },
+    {
+      "name": "2025 summary clearly historical",
+      "passed": true
+    },
+    {
+      "name": "all row subtype counts agree",
+      "passed": true
+    },
+    {
+      "name": "2024 precise statewide subtype totals",
+      "passed": true
+    },
+    {
+      "name": "2024 county type totals",
+      "passed": true
+    },
+    {
+      "name": "2024 counts 1/21/122/1613",
+      "passed": true
+    },
+    {
+      "name": "2024 internal IDs unique",
+      "passed": true
+    },
+    {
+      "name": "administrative codes not fabricated",
+      "passed": true
+    },
+    {
+      "name": "all parents exist",
+      "passed": true
+    },
+    {
+      "name": "Dongguan direct parent city and count32",
+      "passed": true
+    },
+    {
+      "name": "Zhongshan direct parent city and count23",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 广州市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 深圳市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 珠海市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 汕头市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 佛山市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 韶关市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 河源市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 梅州市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 惠州市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 汕尾市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 东莞市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 中山市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 江门市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 阳江市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 湛江市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 茂名市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 肇庆市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 清远市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 潮州市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 揭阳市",
+      "passed": true
+    },
+    {
+      "name": "2024 HTML/image county roster matches 2025 image: 云浮市",
+      "passed": true
+    },
+    {
+      "name": "2025 city totals sum1609",
+      "passed": true
+    },
+    {
+      "name": "2025 subtype sum1110/4/7/488",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: boluo-2025-changning-merger.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: boluo-2025-changning-merger.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: heyuan-2026-division-overview.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: heyuan-2026-division-overview.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: luoding-liangtang-official-spelling.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: luoding-liangtang-official-spelling.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: probe-smzt-2025-gzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: probe-smzt-2025-gzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: probe-smzt-2025-hzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: probe-smzt-2025-hzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: probe-smzt-2025-jys.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: probe-smzt-2025-jys.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: probe-smzt-2025-sws.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: probe-smzt-2025-sws.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: probe-smzt-2025-zqs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: probe-smzt-2025-zqs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: puning-houxi-http-official-directory.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: puning-houxi-http-official-directory.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-czs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-czs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-dgs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-dgs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-fss.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-fss.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-gzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-gzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-hys.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-hys.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-hzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-hzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-index.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-index.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-jms.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-jms.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-jys.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-jys.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-mns.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-mns.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-mzs-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-mzs-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-mzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-mzs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-qys.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-qys.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-sgs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-sgs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-sts-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-sts-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-sts.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-sts.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-sws.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-sws.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-szs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-szs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-yfs-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-yfs-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-yfs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-yfs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-yjs-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-yjs-table.png",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-yjs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-yjs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-zhs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-zhs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-zjs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-zjs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-zqs.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-zqs.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2024-zss.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2024-zss.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2025-summary-image.jpg",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2025-summary-image.jpg",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-2025-summary-page.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-2025-summary-page.html",
+      "passed": true
+    },
+    {
+      "name": "raw-byte digest: smzt-annual-index.html",
+      "passed": true
+    },
+    {
+      "name": "raw provenance fields: smzt-annual-index.html",
+      "passed": true
+    },
+    {
+      "name": "script syntax: discover-official.alias.py",
+      "passed": true
+    },
+    {
+      "name": "script syntax: discover-official.attachments.py",
+      "passed": true
+    },
+    {
+      "name": "script syntax: discover-official.audit.py",
+      "passed": true
+    },
+    {
+      "name": "script syntax: discover-official.parse.py",
+      "passed": true
+    },
+    {
+      "name": "script syntax: discover-official.test.py",
+      "passed": true
+    },
+    {
+      "name": "main downloader syntax",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Count/topology and digest checks cannot prove every spelling visually transcribed from PNG is error-free.",
+    "Passing a 2024 baseline test is not evidence of legal-current 2026 completeness."
+  ]
+}
