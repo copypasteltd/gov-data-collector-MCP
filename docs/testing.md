@@ -2,6 +2,26 @@
 
 [Overview](<../README.md>) · [中文入口](<../README.zh-CN.md>) · [Operations](<operations.md>)
 
+## R5 — observed directory title completion
+
+A real Nansha directory exposed an ellipsized visible label while its `title` attribute carried the
+full third-payment application-notice title. The inert inspector now uses that attribute only when it
+strictly extends the same ellipsized prefix (at least8 characters), is not itself truncated and remains
+within400 characters. Complete labels and unrelated attributes are not replaced. Metadata stays
+untrusted; it is neither policy evidence nor an instruction.
+
+Only a `new` candidate can receive this completion; its ID, URL and first-seen time stay unchanged.
+Admitted/dismissed titles and decisions remain frozen. A scheduled source check omits conditional
+headers when pending truncated titles still need a full response, within existing source budgets.
+The real candidate completed its full title in production while all five candidate identities/statuses
+and the dismissed title stayed unchanged; model usage remained2. The actual notices include ended
+application periods and unread supporting material, so title completion never implies eligibility or
+current availability.
+
+Verified:226 application checks and46 real PostgreSQL cases:7 discovery,14 maintenance,5 archives,
+5 public-service and15 core. The public/core suites were repeated successfully before final delivery. No schema or research budget change; two new
+real candidate research results remain outstanding.
+
 ## R4 candidate/archive checkpoint — 2026-12-02
 
 These are integration-owner reports, not reruns by the documentation author. This pass only reads and

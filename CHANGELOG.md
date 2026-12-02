@@ -2,6 +2,12 @@
 
 ## Continuous service update — 2026-12-02
 
+### R5 — safe completion of observed directory titles
+
+- Recover full observed title attributes only for matching ellipsized visible prefixes, bounded to400 characters; complete labels and unrelated attributes remain unchanged.
+- Complete metadata only for pending `new` candidates, with audit and stable identity/first-seen state; admitted/dismissed decisions remain frozen. Scheduled checks avoid304 starvation within existing source quota, without model calls.
+-226 application checks and real pending/decided PostgreSQL regressions passed; a real official directory title and original production candidate matched. No new publication, schema change or research-budget increase; two fresh candidate studies still await authorized allowance.
+
 ### R4 — candidate documents and private inspection originals
 
 - Appended migration6 for a new/admitted/dismissed candidate queue and migration7 for PostgreSQL bytea source archives; migrations1–5 stay immutable. New-candidate capacity is independent (default30, configurable1–100); decisions free new slots and preserve deduplication history. Optional discovery mode/terms/limit defaults off; exact same-host official HTML/PDF paths, literal terms and policy words exclude lists/statistics/batch subsidy notices.

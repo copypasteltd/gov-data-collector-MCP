@@ -16,7 +16,7 @@ function setup(t,{runs=[freshRun('a')],config={},live=flags,start,lookup,store:e
     attachResearch:async(id,rid)=>{calls.attached.push([id,rid]);runs.find(r=>r.run_id===id).research_id=rid;},
     deferSubmission:async(id,code,failed=false)=>{calls.deferred.push([id,code,failed]);const r=runs.find(r=>r.run_id===id);r.attempted_count++;r.submission_error=code;r.next_attempt_at=new Date(Date.now()+60000).toISOString();if(failed)r.status='failed';},
     completeRun:async(id,record)=>calls.completed.push([id,record.status]),claimSources:async()=>{calls.claims++;return [{source_id:'s',url:watch.seed_urls[0]}];},
-    recordInspection:async(...args)=>calls.inspections.push(args),admitNextDiscovery:async()=>null,reserveRun:async()=>{calls.reserved++;return null;},...extra};
+    recordInspection:async(...args)=>calls.inspections.push(args),hasIncompleteCandidateTitle:async()=>false,admitNextDiscovery:async()=>null,reserveRun:async()=>{calls.reserved++;return null;},...extra};
   const repo={getResearchByKey:lookup??(async()=>found),getInternal:async id=>({research_id:id,status:'completed'}),listUnsettled:async()=>[],nextQueued:async()=>null};
   const research={startResearch:async(p,input)=>{calls.starts.push(structuredClone(input));return start?start(input):{research:{research_id:'created'}};}};
   const service=new MaintenanceService(store,repo,research,{...DEFAULT_MAINTENANCE,...flags,owner_user_id:'owner',research_max_turns:3,...config},async()=>({links:[]}));

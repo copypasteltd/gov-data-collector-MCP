@@ -348,3 +348,9 @@ test('optional raw-body handoff preserves bytes privately without JSON serializa
  const absent=await inspectSource(SOURCE,opts([{body:html,headers:{'content-type':'text/html'}}]));assert.equal(absent.raw_body,undefined);
  const notModified=await inspectSource(SOURCE,opts([{status:304,headers:{},chunks:[]}],[],{capture_body:true}));assert.equal(notModified.raw_body,undefined);
 });
+
+test('directory full titles recover ellipsized labels without changing links or accepting unrelated attributes',async()=>{
+ const full='关于开展2023-2024年南沙区新引进学历人才生活补贴（第三次发放）申请工作的通知',short='关于开展2023-2024年南沙区新引进学历人才生活补贴（第...';const seen=[];
+ const html='<main><a href="/post_123.html" title="'+full+'">'+short+'</a><a href="/post_124.html" title="人才补贴名单公示">完整人才补贴申报通知</a><a href="/post_125.html" title="无关声明">人才生活补贴申请通知...</a></main>';
+ const value=await inspectSource(SOURCE,opts([{body:html}],seen));assert.equal(seen.length,1);assert.equal(value.links[0].title,full);assert.equal(value.links[0].url,'https://synthetic.gov.cn/post_123.html');assert.equal(value.links[1].title,'完整人才补贴申报通知');assert.equal(value.links[2].title,'人才生活补贴申请通知...');
+});

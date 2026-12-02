@@ -41,6 +41,7 @@ export class MaintenanceService {
         if(this.stopped)break;
         let result:InspectionResult;
         try{let useConditional=true;const capturing=this.archives&&this.config.archive_enabled!==false;if(capturing){const saved=await this.archives!.list(source.source_id,10);useConditional=saved.items.some(item=>item.sha256===source.raw_sha256);}
+          if(source.kind==='seed'&&(source.etag||source.last_modified)&&await this.store.hasIncompleteCandidateTitle(source.source_id))useConditional=false;
           result=await this.inspect(source.url,{etag:useConditional?source.etag:null,last_modified:useConditional?source.last_modified:null,...(capturing?{capture_body:true}:{})});}
         catch(error){result={requested_url:source.url,final_url:source.url,status:0,checked_at:new Date().toISOString(),etag:null,last_modified:null,content_type:null,raw_sha256:null,content_sha256:null,title:null,text_excerpt:'',links:[],not_modified:false,error_code:typeof(error as any)?.code==='string'?String((error as any).code).slice(0,80):'source_check_failed'};}
         // The persistent discovery classifier applies the authorized topic rules; do not truncate to legacy source slots first.

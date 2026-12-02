@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { canonicalDiscoveryUrl, extractCandidates, validateDiscoverySettings } from './discovery.js';
+import{isObservedTitleCompletion}from'./source-title.js';
 import type { DiscoveryCandidate, DiscoveryPage, DiscoveryStatus } from './discovery.js';
 import type { Repository } from '../storage/repository.js';
 import { ADVISORY_NAMESPACE } from '../storage/schema.js';
@@ -133,10 +134,12 @@ export class MaintenanceRepository {
       let discovered=0;
       // Candidates are a separate durable queue, never extra policy/source records.
       if (healthy && !notModified && w.enabled && !w.parent_watch_id && w.discovery_mode!=='off' && s.kind==='seed') {
-        const settings=validateDiscoverySettings(w), known=await rows(c,'SELECT url FROM maintenance_discovery_candidates WHERE watch_id=$1 AND url=ANY($2::text[])',[s.watch_id,result.links.slice(0,250).map(link=>canonicalDiscoveryUrl(link.url)).filter((url):url is string=>!!url)]);
+        const settings=validateDiscoverySettings(w), known=await rows(c,'SELECT candidate_id,url,title,status FROM maintenance_discovery_candidates WHERE watch_id=$1 AND url=ANY($2::text[])',[s.watch_id,result.links.slice(0,250).map(link=>canonicalDiscoveryUrl(link.url)).filter((url):url is string=>!!url)]);
         const found=extractCandidates(w,{kind:s.kind,url:s.url},result,known.map(v=>v.url));
         let count=Number(required(await one(c,"SELECT count(*) n FROM maintenance_discovery_candidates WHERE watch_id=$1 AND status='new'",[s.watch_id])).n);
         for (const link of found) {
+          const previous=known.find(item=>item.url===link.url);
+          if(previous?.status==='new'&&isObservedTitleCompletion(previous.title,link.title)){await c.query("UPDATE maintenance_discovery_candidates SET title=$3 WHERE candidate_id=$1 AND watch_id=$2 AND status='new'",[previous.candidate_id,s.watch_id,link.title]);await this.audit(c,'discovery_title_completed',s.watch_id,{candidate_id:previous.candidate_id,source_id:sourceId});}
           const seen=await c.query('UPDATE maintenance_discovery_candidates SET last_seen=now() WHERE watch_id=$1 AND url=$2',[s.watch_id,link.url]);
           if (seen.rowCount || count>=settings.discovery_limit) continue;
           const added=await c.query("INSERT INTO maintenance_discovery_candidates(candidate_id,watch_id,source_id,url,title,document_kind) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(watch_id,url) DO UPDATE SET last_seen=now()",[randomUUID(),s.watch_id,sourceId,link.url,link.title,link.document_kind]);
@@ -148,6 +151,9 @@ export class MaintenanceRepository {
     });
   }
 
+  async hasIncompleteCandidateTitle(sourceId:string):Promise<boolean>{
+    return this.read(async c=>!!(await one(c,"SELECT candidate_id FROM maintenance_discovery_candidates WHERE source_id=$1 AND status='new' AND title ~ '([.]{3}|…{1,2})$' LIMIT 1",[sourceId])));
+  }
   async listCandidates(input:{watch_id?:string;status?:DiscoveryStatus;limit?:number;offset?:number}={}):Promise<DiscoveryPage> {
     if(input.status!==undefined&&!['new','admitted','dismissed'].includes(input.status)) throw new AppError('invalid_input','候选状态无效。');
     const limit=input.limit??30,offset=input.offset??0;

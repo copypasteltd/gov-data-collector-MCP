@@ -10,6 +10,7 @@ import type { ClientRequest, IncomingMessage } from 'node:http';
 import { isIP } from 'node:net';
 import type { LookupFunction } from 'node:net';
 import { createHash } from 'node:crypto';
+import {observedDirectoryTitle}from'./source-title.js';
 
 export interface SourceInspection {
   requested_url: string; final_url: string; status: number; checked_at: string;
@@ -354,7 +355,7 @@ function parseHtml(html: string, base: URL, domains: string[], maxLinks: number)
       const url = sourceUrl(new URL(anchor.href, base).href, domains); if (seen.has(url.href) || url.href === base.href) continue;
       const path = decodeURIComponent(url.pathname).toLowerCase();
       if (/\.(?:zip|rar|exe|js|css|png|jpe?g|gif|webp|xlsx?|docx?|pptx?)(?:$|;)/i.test(path)) continue;
-      links.push({ url: url.href, title: bounded(whitespace(all.slice(anchor.start, anchor.end)) || whitespace(anchor.title), 400), kind: /\.pdf(?:$|;)/i.test(path) ? 'pdf' : 'html' }); seen.add(url.href);
+      links.push({ url: url.href, title: observedDirectoryTitle(all.slice(anchor.start, anchor.end),anchor.title), kind: /\.pdf(?:$|;)/i.test(path) ? 'pdf' : 'html' }); seen.add(url.href);
     } catch { /* Unsafe discovery candidates never become request destinations. */ }
   }
   return { title, text_excerpt: bounded(text, 12000), links, content_sha256: digest(whitespace(text)) };

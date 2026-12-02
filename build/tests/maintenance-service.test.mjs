@@ -13,7 +13,7 @@ const inspected = (extra={}) => ({requested_url:url,final_url:url,status:200,che
 const deferred = () => {let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 function setup(t, {store:storeOverrides={},repo:repoOverrides={},research:researchOverrides={},inspect,config={}}={}) {
   const calls={claims:0,reservations:0,inspections:[],completed:[],attached:[],starts:[],saved:[],published:0};
-  const store={pendingRuns:async()=>[],admitNextDiscovery:async()=>null,claimSources:async()=>{calls.claims++;return [];},reserveRun:async()=>{calls.reservations++;return null;},
+  const store={pendingRuns:async()=>[],hasIncompleteCandidateTitle:async()=>false,admitNextDiscovery:async()=>null,claimSources:async()=>{calls.claims++;return [];},reserveRun:async()=>{calls.reservations++;return null;},
     getWatchFlags:async()=>({enabled:true,auto_research:true}),pinRunInput:async(id,input)=>({run_id:id,run_input:input}),deferSubmission:async()=>{},recordInspection:async(...args)=>calls.inspections.push(args),completeRun:async(...args)=>calls.completed.push(args),attachResearch:async(...args)=>calls.attached.push(args),
     saveWatch:async(...args)=>{calls.saved.push(args);return args[0];},publicStatus:async()=>({watches:0}),adminStatus:async()=>({}),listWatches:async()=>[],...storeOverrides};
   const repo={getResearchByKey:async()=>null,getInternal:async()=>null,listUnsettled:async()=>[],nextQueued:async()=>null,
@@ -88,9 +88,15 @@ describe('MaintenanceService / synthetic isolated collaborators',()=>{
   it('captures non-enumerable raw bytes after a committed inspection, refreshes missing baselines and isolates archive failures',async t=>{
     const raw=Buffer.from('SYNTHETIC private source bytes'),order=[],options=[];const make=()=>{const value=inspected();Object.defineProperty(value,'raw_body',{value:raw,enumerable:false});return value;};let hasBaseline=false,throws=true;
     const archives={list:async()=>({items:hasBaseline?[{sha256:'a'.repeat(64)}]:[]}),record:async(id,value)=>{order.push('archive');assert.equal(value.raw_body,raw);assert.equal(JSON.stringify(value).includes('raw_body'),false);if(throws)throw Error('SYNTHETIC fail');}};
-    const store={pendingRuns:async()=>[],claimSources:async()=>[{...source(1),raw_sha256:'a'.repeat(64)}],recordInspection:async(id,value)=>{order.push('inspection');assert.equal(value.raw_body,undefined);},admitNextDiscovery:async()=>null,reserveRun:async()=>null};
+    const store={pendingRuns:async()=>[],hasIncompleteCandidateTitle:async()=>false,claimSources:async()=>[{...source(1),raw_sha256:'a'.repeat(64)}],recordInspection:async(id,value)=>{order.push('inspection');assert.equal(value.raw_body,undefined);},admitNextDiscovery:async()=>null,reserveRun:async()=>null};
     const repo={listUnsettled:async()=>[],nextQueued:async()=>null},service=new MaintenanceService(store,repo,{}, {...DEFAULT_MAINTENANCE,enabled:true,auto_research:false},async(url,value)=>{options.push(value);return make();},archives);t.after(()=>service.stop());
     await service.start();await service.kick();assert.deepEqual(order,['inspection','archive']);assert.equal(options[0].capture_body,true);assert.equal(options[0].etag,null);assert.equal(service.runtime().archive_error,'archive_write_failed');
     hasBaseline=true;throws=false;order.length=0;await service.kick();assert.equal(options[1].etag,source(1).etag);assert.equal(service.runtime().archive_error,null);await service.stop();
+  });
+
+  it('refreshes a truncated pending candidate at the scheduled source check without creating model work',async t=>{
+    let incomplete=true;const options=[];const current={...source(1),kind:'seed'};
+    const {service,calls}=setup(t,{config:{auto_research:false},store:{claimSources:async()=>[current],hasIncompleteCandidateTitle:async id=>{assert.equal(id,current.source_id);return incomplete;}},inspect:async(url,value)=>{options.push(value);return inspected();}});
+    await service.start();await service.kick();assert.equal(options[0].etag,null);assert.equal(options[0].last_modified,null);incomplete=false;await service.kick();assert.equal(options[1].etag,current.etag);assert.equal(options[1].last_modified,current.last_modified);assert.equal(calls.starts.length,0);await service.stop();
   });
 });

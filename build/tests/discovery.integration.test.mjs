@@ -123,4 +123,12 @@ describe('Document discovery / exact dedicated opt-in PostgreSQL',{concurrency:f
     await repository.close();repository=new Repository(options());await repository.initialize();await repository.acquireRuntimeLock(()=>{});store=new MaintenanceRepository(repository);
     const persisted=await candidates(w);assert.equal(persisted.total,2);assert.ok(persisted.items.every(x=>x.status==='admitted'));assert.deepEqual(new Set(persisted.items.map(x=>x.child_watch_id)),new Set([a.watch_id,b.watch_id]));
   });
+
+  it('completes only pending truncated titles without altering identity, prior decisions or research usage',async t=>{
+    const w=await root(t,{discovery_mode:'review'}),prefix='SYNTHETIC 人才生活补贴申请通知',short=prefix+'...',full=prefix+'（第三次发放）',url=base+'/post_title_'+randomUUID()+'.html';
+    await inspect(w,[{url,title:short,kind:'html'}]);const first=(await candidates(w)).items[0],usage=await day();await inspect(w,[{url,title:full,kind:'html'}]);const completed=(await candidates(w)).items[0];assert.equal(completed.title,full);assert.equal(completed.candidate_id,first.candidate_id);assert.equal(completed.first_seen,first.first_seen);assert.equal(completed.status,'new');assert.deepEqual(await day(),{...usage,checks:usage.checks+1});
+    await inspect(w,[{url,title:'另一人才生活补贴申请通知',kind:'html'}]);assert.equal((await candidates(w)).items[0].title,full);
+    const decision=await store.dismissCandidate(first.candidate_id,principal,'SYNTHETIC freeze observed decision title');await inspect(w,[{url,title:full+'更正',kind:'html'}]);const frozen=(await candidates(w)).items[0];assert.equal(frozen.title,full);assert.equal(frozen.status,'dismissed');assert.equal(frozen.decision_note,decision.decision_note);assert.equal((await day()).research,usage.research);
+    const admittedUrl=base+'/post_admitted_title_'+randomUUID()+'.html';await inspect(w,[{url:admittedUrl,title:short,kind:'html'}]);const v=(await candidates(w)).items.find(x=>x.url===admittedUrl),child=await admit(t,v);await store.setWatchEnabled(child.watch_id,false);await inspect(w,[{url:admittedUrl,title:full,kind:'html'}]);const admitted=(await candidates(w)).items.find(x=>x.url===admittedUrl);assert.equal(admitted.title,short);assert.equal(admitted.child_watch_id,child.watch_id);assert.equal((await store.listWatches()).find(x=>x.watch_id===child.watch_id).name,short);assert.equal((await day()).research,usage.research);
+  });
 });

@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v5.json
+  data/guangdong/system-content/gd-methods-20261202-v6.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -69,10 +69,13 @@ convert runtime success into policy completeness.
 The [frozen delivery revision](<../build/data/guangdong/system-content/gd-methods-20261202-v4.json>)
 adds observed native attachment reads, byte/member identities, persisted-report delivery and independent
 quote checks: 12 principles, 10 workflow steps, 10 workstreams, 5 unchanged administrative changes and
-38 issues. The [current accumulation revision](<../build/data/guangdong/system-content/gd-methods-20261202-v5.json>)
+38 issues. The [frozen accumulation revision](<../build/data/guangdong/system-content/gd-methods-20261202-v5.json>)
 adds bounded per-document discovery, private-original capture and the explicit remaining native-research
 acceptance gate:13 principles,11 workflow steps,12 workstreams,5 unchanged changes and40 issues.
-Older versions are immutable; candidate counts and archived bytes never become policy coverage.
+The [current observed-title revision](<../build/data/guangdong/system-content/gd-methods-20261202-v6.json>)
+keeps the same IDs/counts and records safe full-title completion, actual candidate identity checks and
+unread/expired-period boundaries. Older versions are immutable; candidate counts, labels and archived
+bytes never become completed policy research.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.
