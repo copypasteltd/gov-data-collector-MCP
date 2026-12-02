@@ -19,6 +19,10 @@ function json(res: ServerResponse, status: number, value: unknown): void {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(payload);
 }
+function markdown(res:ServerResponse,value:string,filename:string):void{
+  if(res.destroyed||res.writableEnded)return;
+  const bytes=Buffer.from(value,'utf8');res.writeHead(200,{'Content-Type':'text/markdown; charset=utf-8','Content-Disposition':'attachment; filename="'+filename+'"','Content-Length':bytes.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(bytes);
+}
 async function body(req: IncomingMessage): Promise<unknown> {
   const [mediaType, ...parameters] = (req.headers['content-type'] ?? '').split(';');
   if (mediaType?.trim().toLowerCase() !== 'application/json' || parameters.some(parameter => /^charset\s*=/i.test(parameter.trim()) && !/^charset\s*=\s*(?:utf-8|"utf-8")$/i.test(parameter.trim()))) throw new AppError('invalid_input', '请求体必须是UTF-8 application/json；不支持JSONP。', 415);
@@ -191,6 +195,8 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         const limit = queryInt(q.get('limit'), 'limit', 20, 1, 50), offset = queryInt(q.get('offset'), 'offset', 0, 0, 100000);
         json(res, 200, success(await policies.catalog({ query: q.get('q') ?? '', region: q.get('region') ?? '', topic: q.get('topic') ?? '', window: q.get('window') ?? '', limit, offset }))); return;
       }
+      const publicReport=new RegExp('^/api/catalog/([^/]+)/([^/]+)/report$').exec(path);
+      if(publicReport){method(req,res,['GET']);if(!config.anonymousPublicRead)requirePrincipal(principalFromRequest(req,config));const publicId=pathId(publicReport[1]!,'public_id'),policyId=pathId(publicReport[2]!,'policy_id');const output=await policies.publicReport(publicId,policyId);markdown(res,output.report,'policy-'+publicId+'.md');return;}
       const detail = new RegExp('^/api/catalog/([^/]+)/([^/]+)$').exec(path);
       if (detail) {
         method(req, res, ['GET']); const p = principalFromRequest(req, config); if (!config.anonymousPublicRead) requirePrincipal(p);
@@ -210,11 +216,13 @@ export function createHttpServer(services: ApplicationServices): ApplicationServ
         if (input.confirm_public !== true) throw new AppError('invalid_input', '公开研究须明确confirm_public=true。');
         json(res, 200, success(await policies.publish(principal, researchId, string(input.title, 'title', 500) || undefined,{public_scope:input.public_scope,as_of:input.as_of}))); return;
       }
+      const privateReport=new RegExp('^/api/research/([^/]+)/report$').exec(path);
+      if(privateReport){method(req,res,['GET']);const principal=requirePrincipal(principalFromRequest(req,config));const id=pathId(privateReport[1]!,'research_id'),output=await research.get(principal,id,'report');if(!('report'in output)||typeof output.report!=='string')throw new AppError('not_ready','结构化报告尚未就绪。',409);markdown(res,output.report,id+'.md');return;}
       const privateResult = new RegExp('^/api/research/([^/]+)$').exec(path);
       if (privateResult) {
         method(req, res, ['GET']); const principal = requirePrincipal(principalFromRequest(req, config));
         const view = url.searchParams.get('view') ?? 'status';
-        if (!['status', 'result', 'events'].includes(view)) throw new AppError('invalid_input', 'view不正确。');
+        if (!['status', 'result', 'events','report'].includes(view)) throw new AppError('invalid_input', 'view不正确。');
         json(res, 200, success(await research.get(principal, pathId(privateResult[1]!, 'research_id'), view, queryInt(url.searchParams.get('after_seq'), 'after_seq', 0, 0, Number.MAX_SAFE_INTEGER)))); return;
       }
       if (path === '/api/research') {

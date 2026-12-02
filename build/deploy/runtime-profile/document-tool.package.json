@@ -1,0 +1,13 @@
+{
+  "name": "policy-tool-document",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./document-tool.mjs",
+  "exports": "./document-tool.mjs",
+  "dsh": {
+    "bundle": {
+      "patch": "document.patch.yml"
+    }
+  }
+}

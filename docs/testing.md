@@ -6,6 +6,15 @@
 
 | Check | Evidence and limits |
 | --- | --- |
+| R3 application suite (integration-owner report) | **185 passed**: prior151 +30 report +4 document-provenance checks. This replaces the current total; do not add older totals again. |
+| R3 native document safety/registration (integration-owner report) | **41 passed**, including actual official `defineTool` registration. Windows worker subprocesses were slow but exited0; latency is not a failure or a throughput guarantee. |
+| R3 isolated real PostgreSQL (integration-owner report) | **31 passed**:5 public-service +15 core +11 maintenance. The two new public-service cases cover failed-result export and provenance; all test fixtures remain synthetic. |
+| R3 real official ZIP/core extraction (integration-owner report) | Nansha source251,816 bytes; SHA-256 `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`. Selected DOCX returned58 paragraphs completely, next_offset=null; two reads matched hashes/blocks exactly. Nested two-member selection retained partial5/32 coverage. Opaque legacy filenames were selected exactly, not claimed correctly decoded Chinese. |
+| R3 official SDK bundle and activation (integration-owner report) | Separate session/workdir handshake passed without a model prompt. Original service activated healthy with schema5 and existing stored counts/budgets. First failed probe remains separate; not counted as a pass. |
+| R3 actual native study (integration-owner report) | Completed private study, two observed `read_policy_document` calls, one policy/five quotes at P7/P15/P17/P42/P43; source/member hashes, final URL, exact chain and version persisted. Read58 paragraphs; other attachments/rules unverified, partial retained and unpublished. |
+| R3 direct HTTP reports (integration-owner report) | Public200,45,430 bytes/67 quotes; owner200,29,918 bytes/27 quotes. Attachment/nosniff verified; anonymous private401 and cross-owner404. These do not establish browser or MCP report behavior. |
+| R3 live report UI/MCP (integration-owner report) | **15 checks passed**: seven tools; report view with27 private quotes; public download with67 quotes; owner Blob without Key leakage; button recovery, no browser storage, logout, mobile layout and no browser errors. Bounded observations, not all-client certification. |
+| R3 independent quote check | Five/five native-study quotes matched whole paragraphs and exact locators in a separate core read; source/member hashes and member chains matched. The study stayed private and partial. |
 | R2 implementation DB-free run (integration-owner report) | **151 passed**: prior 97 plus 34 window, 7 TLS, 12 queue and 1 private-window service test. This is the actual reported total, not a projected count; documentation author did not rerun it. |
 | R2 real PostgreSQL runs (integration-owner report) | **29 passed**: 3 public-service cases (including 240 JS/SQL boundary comparisons), 15 core cases rerun with updated expectations, and 11 isolated maintenance cases. The 240 comparisons are within the 3 cases, not 240 additional tests. All fixtures are synthetic, not policy findings. |
 | R2 deployed/browser/live source | Original service migrated to version 5, HTTP health confirmed, UTC budget preserved. Fourteen live desktop/mobile checks passed, including explicit scope publication then withdrawal, unchanged quote and Key-memory/logout. The ordinary strict-TLS source inspector returned 200 on the Linux host; no certificate bypass. |
@@ -43,6 +52,33 @@ including guarded integration suites that skip their DB cases when no explicit t
 For a DB-free run leave all four test-database environment variables below **unset**, not empty.
 No local DB, Docker, WSL, SSH, live Harness, or policy-source fetch is required for that verification.
 Read the test summary's pass/fail/skip counts; do not count skipped cases as executed success.
+
+## Native document and report checks (r3)
+
+From the application directory, the native document tests are:
+
+~~~bash
+node --test deploy/runtime-profile/document-parser.test.mjs deploy/runtime-profile/document-download.test.mjs deploy/runtime-profile/document-tool.test.mjs
+~~~
+
+The parser uses Python3 stdlib only; no pip installation, Docker or WSL. Configure the trusted absolute
+interpreter path where required. Core safety tests and actual official registration are distinct from
+a model-driven native invocation. Inspect the summary and native dependency resolution rather than
+counting a skipped registration as a pass. The supplied patch defaults are45 seconds wall/20 seconds
+network and40,000 characters/100 blocks; extraction coverage is not the same as the response budget.
+The [runtime guide](<runtime-setup.md>) specifies ZIP/XML/DNS/TLS/refusal and Linux CPU/memory limits.
+
+Application report checks cover exact quotes/dynamic fences, status/partial/gaps, source metadata,
+public/private isolation, response headers and absence of a result. The real PG public-service suite
+now has5 cases, with failure/export and provenance exercising persisted public behavior. They do not
+turn synthetic fixtures into authentic policies, nor run a new official research or browser download.
+Reports must come from saved structured data, preserve failed status when applicable, and return409
+without a saved result. Public scope stays confirmed-or-unknown, never inferred from private input.
+
+This documentation pass did not run tests, connect a database, fetch a source, use credentials, SSH
+or a browser. The r3 counts and real-source observations above are reports from the integration owner.
+Actual native invocation, direct HTTP downloads and15 report UI/MCP checks are reported above.
+A separate core read matched all five new native-study quotes at their exact paragraph locator, with identical source/member byte hashes and member chain.
 
 ## Optional PDF checks
 
@@ -100,8 +136,8 @@ source generation/leases, owner review, privacy/gap/source-change acknowledgemen
 replacement and public-only history. Inspect the actual test summary/source before extending claims.
 A fixture tagged origin=real is still synthetic test data, not evidence of an actual policy approval.
 
-The integration owner previously exercised the actual desktop/mobile UI and first explicit approval
-as recorded above; these observations do not validate the new r2 UI. That is not exhaustive accessibility, cross-client, legal-validity or all-scope
+The integration owner exercised the r2 desktop/mobile UI and the earlier first explicit approval
+as recorded above; those observations do not validate the new r3 report download flow. That is not exhaustive accessibility, cross-client, legal-validity or all-scope
 acceptance. Continue checking permission negatives, rejection and further replacement/history cases
 when applicable; an implemented immutable history mechanism is not evidence of every UI test scenario.
 This documentation pass used no browser, SSH, credentials, databases or live requests. A later invalid
@@ -120,8 +156,11 @@ citations, saved partial/result, current-question handling, and explicit publica
 with reviewed non-sensitive output. Do not claim a hard cancellation or hard cost-cap test that the
 native protocol cannot implement. Future CI/results belong in this evidence table only after execution.
 
-中文简注：r2主报告151项DB-free；真PG为公开3（内含240组parity）+核心15+维护11=29通过。
-文档作者未连DB或执行这些测试；r2部署/新UI/普通fetcher真实TLS通过待主最终报告。
+中文简注：r3主报告185项应用、41项文档安全/真实注册、31项真PG（公开5+核心15+维护11）通过；
+真实ZIP指南58段完整、两次哈希/块一致，nested两层5/32为partial。正式SDK握手及原服务健康切换已报告，
+真实原生附件研究已完成、两次工具调用、5引文且仍partial未公开；HTTP报告200与匿名401/跨人404通过。
+报告MCP/UI15项已通过；新原生研究5处引文的独立对照仍待主补证。文档作者未连DB、运行测试、取源或操作浏览器。
+r2的151/29（内含240组parity）为历史，不累加本轮。
 旧97/9、桌面移动与0请求/4确认1批准、独立非admin客户端、67/67引用和版本1均为历史，仍partial、效力未知。
 旧12geo/7content亦是历史，不累加冒充本轮。
 PDF缺原生依赖时10 core＋1 skip，不是11全过。四个DB变量须为显式隔离测试库；skip不算通过，CI未执行不称绿。

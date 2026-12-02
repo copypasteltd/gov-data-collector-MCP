@@ -22,6 +22,8 @@
 - 版本化保存广东行政快照、来源 provenance、方法、变更和待核事项。
 - 根据地区完整路径附加线索，不把历史观察升级为本次已核事实。
 - 对获授权官方来源做有界持续检查、增量研究、人工待审及公开版本留痕。
+- 原生 `read_policy_document` 有界读取公网 DOCX、XLSX、ZIP 精确成员，保留定位、字节哈希和覆盖缺口。
+- 从已存结构化结果或公开详情下载 Markdown 报告，不重跑模型。
 
 ## 架构
 
@@ -119,7 +121,7 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 | `policy_search` | query、region、topic、window、collection、research_id、limit、offset | 仅查已有事项 |
 | `policy_get` | **policy_id**、collection、research_id | 详情与证据 |
 | `research_start` | **objective**、**idempotency_key**、region、as_of、seed_urls、limits | 创建私有持久任务 |
-| `research_get` | **research_id**、view、after_seq | 状态/结果/事件 |
+| `research_get` | **research_id**、view、after_seq | 状态/结果/事件/报告 |
 | `research_list` | status、limit、offset | 当前拥有者任务 |
 | `research_reply` | **research_id**、**question_id**、**answer**、**idempotency_key** | 答复当前原生问题 |
 | `research_cancel` | **research_id** | 请求取消，不保证硬停止 |
@@ -154,6 +156,28 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 普通发布可显式传 `public_scope`、`as_of`，绝不自动复制私人研究 `scope`；旧公开范围为NULL表示
 “未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
+
+## 文档读取、来源信息与报告下载（r3）
+
+`read_policy_document` 注册在独立官方 Harness 内，是原生工具；对外仍为**七个 MCP 工具**。
+DOCX 的 `paragraph#P` 包含空段和表格内段落，按文档顺序定位。XLSX 返回单元格原始字符串及公式文本，
+不计算公式；省略 `sheet` 只读首张表并保留警告，可用确切工作表名称显式选择。通用 ZIP 默认只列中央目录，
+不读取成员 payload；`member_path` 必须逐层选已观察到的精确名称，最多两层成员链。非 UTF-8 文件名保留
+观察到的 CP437 名称并提示，不能声称中文名称已正确解码。不提供 OCR、旧 DOC/XLS 转换，
+不执行宏、公式、嵌入对象或来源脚本。安全上限及独立 Python 配置见[运行时指南](<docs/runtime-setup.md>)。
+
+文档可选字段 `final_url`、`source_sha256`、`member_sha256`、`member_path`、`extractor_version`
+贯通严格校验、PostgreSQL、公开白名单、历史及报告；旧记录不猜填、不自动回填。哈希只标识观察到的字节，
+不证明政府真伪、法定效力或当前仍有效；原文的信任标记为 `external-untrusted`。
+
+拥有者可用 `research_get` 的 `view:"report"`、HTTP JSON 的 `?view=report`，或携 Bearer Key 下载
+**GET /api/research/{research_id}/report**。公开详情提供
+**GET /api/catalog/{public_id}/{policy_id}/report**，沿用原匿名公开读取策略。报告从 PostgreSQL
+已存结构化结果渲染，不读原生报告文件、不重跑模型；无结果返回409。failed但保存有合法partial结果时
+也能导出，保留实际失败状态，不冒充成功。公开报告仅使用已确认 `public_scope`，否则说明未知，
+不含私人目标/input、user、workdir、research ID及私有研究摘要。下载响应为Markdown附件，
+含 `nosniff`、`no-store`；引文用动态反引号围栏逐字保留、不trim。Markdown不是可直接插入网页的安全HTML。
+拥有者下载使用内存Key及Blob、退出清理和Object URL回收，不把Key放URL或浏览器存储。详见[API](<docs/api.md>)。
 
 ## 当前申报窗口（r2）
 
@@ -233,7 +257,19 @@ node deploy/guangdong/import_system_content.mjs \
 
 ## 验证与文档导航
 
-r2主集成已报告 **151项DB-free通过**；隔离真PG为 **3项公开服务（含240组JS/SQL窗口对照）+
+r3主集成已报告 **185项应用测试**（151+30报告+4来源元数据）、**41项文档安全/真实原生注册测试**、
+**31项隔离真PG**（5公开服务+15核心+11维护）通过。真实南沙官方ZIP为251,816字节，
+SHA-256 `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`；选中DOCX完整返回58段、
+next为空，两次哈希/块逐项一致。两层nested成员链仅返回5/32，明确保留partial。正式原生bundle的官方SDK
+已完成独立session/workdir握手，未发模型prompt；原服务已健康切换，schema仍5，原计数和预算保留，
+此前失败probe单独留证。真实私有附件研究已completed，实际两次调用文档工具，形成1事项、
+5处引文（P7/P15/P17/P42/P43），保存来源/成员元数据；实读58段但未核其他附件规则，仍partial且未公开。
+公开/拥有者HTTP报告下载200及attachment/nosniff、私有匿名401/跨拥有者404已报告通过。
+**15项真实报告UI/MCP检查已通过**：仍为七工具、私有27/公开67引文、拥有者Blob不泄露Key、
+按钮恢复、无浏览器存储、退出、移动布局及无浏览器错误。新原生研究的5处引文单独独立对照仍待主补证，
+不冒称已匹配。不隐含新增公开或覆盖数量；以上为主集成报告，文档作者未重跑测试。
+
+r2历史证据：**151项DB-free通过**；隔离真PG为 **3项公开服务（含240组JS/SQL窗口对照）+
 15项核心+11项维护=29项通过**。原服务已迁移第5版并保留预算，14项桌面/手机范围、窗口、凭据与撤下检查及严格TLS实读通过。
 新零URL私有研究自主完成，**27/27引文独立对照匹配**；保持partial和未知统一截止日期，未自动公开。
 原97项DB-free、9项维护PG（含ETag回滚）及以下真实操作均为上一轮历史证据，不累加冒充本轮。

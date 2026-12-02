@@ -1,4 +1,5 @@
 import { AppError } from './errors.js';
+import {documentProvenance} from './provenance.js';
 import type { Evidence, Limits, Policy, PolicyDocument, PolicyQuery, PolicyWindow, ResearchInput, ResearchResult } from './types.js';
 export const statuses = ['queued', 'starting', 'running', 'needs_input', 'cancel_pending', 'interrupted', 'completed', 'failed', 'cancelled'] as const;
 export function object(value: unknown, name = 'input'): Record<string, unknown> {
@@ -100,7 +101,7 @@ export function policyQuery(value: unknown): PolicyQuery {
 }
 function doc(value: unknown): PolicyDocument {
   const v = object(value, 'document');
-  return { document_id: id(v.document_id, 'document_id'), title: string(v.title, 'document.title', 1000, true), kind: string(v.kind, 'document.kind', 80) || 'unknown', source_url: sourceUrl(v.source_url), read_at: dateValue(v.read_at, 'read_at'), parent_document_id: v.parent_document_id ? id(v.parent_document_id, 'parent_document_id') : null, relation: string(v.relation, 'relation', 200) || null };
+  return {...documentProvenance(v),document_id: id(v.document_id, 'document_id'), title: string(v.title, 'document.title', 1000, true), kind: string(v.kind, 'document.kind', 80) || 'unknown', source_url: sourceUrl(v.source_url), read_at: dateValue(v.read_at, 'read_at'), parent_document_id: v.parent_document_id ? id(v.parent_document_id, 'parent_document_id') : null, relation: string(v.relation, 'relation', 200) || null };
 }
 function evidence(value: unknown): Evidence {
   const v = object(value, 'evidence');

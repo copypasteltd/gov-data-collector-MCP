@@ -13,7 +13,7 @@ export const toolDefinitions = [
   { name: 'policy_search', description: '在已有公开库或自己的研究中检索事项；不隐式启动新研究。', read_only: true },
   { name: 'policy_get', description: '读取政策事项、条件、窗口、文档关系与引用。', read_only: true },
   { name: 'research_start', description: '向独立DeepSeek Harness提交研究目标。URL可空；必须给幂等键，不要重复创建以查询进度。', read_only: false },
-  { name: 'research_get', description: '读取自己的研究状态、结构化结果或业务事件。关闭Chat不会取消任务。', read_only: true },
+  { name: 'research_get', description: '读取自己的研究状态、结构化结果、Markdown报告或业务事件。view=report由已存PG结果生成，不执行新研究。关闭Chat不会取消任务。', read_only: true },
   { name: 'research_list', description: '列出当前Key归属用户的任务，用于跨Chat取回。', read_only: true },
   { name: 'research_reply', description: '回答原生Harness会话的当前问题，复用原会话且按幂等键去重。', read_only: false },
   { name: 'research_cancel', description: '请求停止研究；只有Harness确认后才cancelled，不能确认返回cancel_pending。', read_only: false },
@@ -43,7 +43,7 @@ export async function handleMcp(req: IncomingMessage, res: ServerResponse, body:
     return services.policies.get(principal, id(args.policy_id, 'policy_id'), collection, args.research_id ? id(args.research_id, 'research_id') : undefined);
   }));
   server.registerTool('research_start', { description: toolDefinitions[2].description, annotations: annotations(false), inputSchema: { objective: text(6000).min(1), idempotency_key: text(128).min(1), region: text(200).optional(), as_of: text(80).optional(), seed_urls: z.array(text(3000).min(1)).max(20).optional(), limits: z.object({ max_runtime_seconds: z.number().int().min(30).max(86400).optional(), max_turns: z.number().int().min(1).max(1000).optional() }).strict().optional() } }, async (args) => wrap(() => services.research.startResearch(requirePrincipal(principal), args)));
-  server.registerTool('research_get', { description: toolDefinitions[3].description, annotations: annotations(true), inputSchema: { research_id: entity, view: z.enum(['status', 'result', 'events']).optional(), after_seq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional() } }, async (args) => wrap(() => services.research.get(requirePrincipal(principal), id(args.research_id, 'research_id'), args.view ?? 'status', integer(args.after_seq, 'after_seq', 0, 0, Number.MAX_SAFE_INTEGER))));
+  server.registerTool('research_get', { description: toolDefinitions[3].description, annotations: annotations(true), inputSchema: { research_id: entity, view: z.enum(['status', 'result', 'events','report']).optional(), after_seq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional() } }, async (args) => wrap(() => services.research.get(requirePrincipal(principal), id(args.research_id, 'research_id'), args.view ?? 'status', integer(args.after_seq, 'after_seq', 0, 0, Number.MAX_SAFE_INTEGER))));
   server.registerTool('research_list', { description: toolDefinitions[4].description, annotations: annotations(true), inputSchema: { status: z.enum(['queued', 'starting', 'running', 'needs_input', 'cancel_pending', 'interrupted', 'completed', 'failed', 'cancelled']).optional(), ...pagination } }, async (args) => wrap(async () => {
     const user = requirePrincipal(principal); const page = await services.repository.listResearch(user.user_id, { status: args.status, limit: args.limit ?? 20, offset: args.offset ?? 0 });
     return { ...page, items: page.items.map(task => { const { user_id: _u, input_hash: _h, idempotency_key: _k, workdir: _w, submit_started: _s, result_path: _p, result: _r, ...view } = task; return view; }) };

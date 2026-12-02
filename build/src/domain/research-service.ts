@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { AppError } from './errors.js';
 import { buildResearchPrompt } from './prompt.js';
+import {renderResearchReport} from './report.js';
 import { researchResult, startInput } from './validation.js';
 import type { AppConfig } from '../config.js';
 import type { Repository } from '../storage/repository.js';
@@ -70,6 +71,7 @@ export class ResearchService {
   async get(principal: Principal, researchId: string, view: string, afterSequence = 0) {
     const record = await this.repository.getResearch(principal.user_id, researchId);
     if (view === 'events') return { research_id: record.research_id, ...await this.repository.events(principal.user_id, researchId, afterSequence) };
+    if(view==='report'){if(!record.result)throw new AppError('not_ready','尚无可生成报告的结构化结果；原生完成或失败状态不冒充可读交付。',409);return{research:researchView(record),format:'markdown',report:renderResearchReport({research:researchView(record),result:record.result})};}
     if (view === 'result') {
       if (!record.result) throw new AppError('not_ready', '尚无结构化研究结果。请查询status；未返回空数组冒充无政策。', 409);
       return { research: researchView(record), result: record.result };

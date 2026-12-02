@@ -21,7 +21,7 @@ Required arguments are bold. Text is bounded and validated. Collection defaults 
 | `policy_search` | query ≤500, region/topic ≤200, window = empty/open/closed/upcoming/unknown/not_applicable; collection = public/research; research_id required only for research; limit 1–50 (20), offset 0–100000 (0) |
 | `policy_get` | **policy_id**; collection; research_id required for research, forbidden for public |
 | `research_start` | **objective** ≤6000, **idempotency_key** ≤128; region ≤200; as_of; seed_urls ≤20 HTTP(S) URLs without embedded credentials, each ≤3000; optional limits |
-| `research_get` | **research_id**; view = status/result/events (status); after_seq = nonnegative safe integer (0), used for events |
+| `research_get` | **research_id**; view = status/result/events/report (status); after_seq = nonnegative safe integer (0), used for events |
 | `research_list` | status from the lifecycle set below; limit 1–50 (20), offset 0–100000 (0) |
 | `research_reply` | **research_id**, **question_id** ≤500, **answer** ≤10000, **idempotency_key** ≤128 |
 | `research_cancel` | **research_id** |
@@ -47,6 +47,7 @@ changing payload under an existing key conflicts. Never issue new starts just to
 {"name":"research_reply","arguments":{"research_id":"RETURNED_ID","question_id":"RETURNED_QUESTION_ID","answer":"Limit the scope to the named district; keep unsupported conclusions unknown.","idempotency_key":"CLIENT_UNIQUE_REPLY_KEY"}}
 {"name":"research_cancel","arguments":{"research_id":"RETURNED_ID"}}
 {"name":"research_get","arguments":{"research_id":"RETURNED_ID","view":"result"}}
+{"name":"research_get","arguments":{"research_id":"RETURNED_ID","view":"report"}}
 {"name":"policy_search","arguments":{"collection":"public","query":"support","limit":20,"offset":0}}
 {"name":"policy_get","arguments":{"collection":"research","research_id":"RETURNED_ID","policy_id":"RETURNED_POLICY_ID"}}
 ~~~
@@ -65,13 +66,67 @@ Results retain summary, scope, as_of, policies, evidence, gaps, partial, origin,
 Policy records carry conditions, exceptions, windows, document relationships, evidence quotations,
 next steps, and item-level gaps. A saved partial result may exist before a terminal state. Public
 policy_search/policy_get and HTTP catalogue reads additionally return nullable maintenance metadata
-for managed publications; the original seven tools and their arguments remain unchanged.
+for managed publications. R3 extends the existing `research_get.view` enum with `report`; the count
+remains seven tools.
 
 Lifecycle: queued → starting → running/needs_input → completed/failed/cancelled, with
 `cancel_pending` and `interrupted` representing unresolved native effects. Queued cancellation can
 be confirmed; submitted cancellation is not a hard stop. Natural completion is not relabeled cancelled.
 For events advance `after_seq` from `next_seq` and respect `has_more`; sequence numbers are business events.
 List/status views omit internal storage paths and secrets. One unresolved interval can hold the single slot.
+
+## Document provenance and native attachment reading (r3)
+
+`PolicyDocument` accepts optional observed metadata; absence on an old record stays absence:
+
+| Field | Validation and meaning |
+| --- | --- |
+| `final_url` | Credential-free HTTP(S) URL, ≤3000 characters, or null; original `source_url` remains separate |
+| `source_sha256` | 64 lowercase hexadecimal characters or null; original downloaded bytes |
+| `member_sha256` | Same hash format; selected archive/document bytes |
+| `member_path` | Array of at most 2 exact observed safe relative member names, each 1–1024 characters; no traversal, absolute path, backslash or control characters |
+| `extractor_version` | Text ≤100 characters without control characters, or null |
+
+Validation, private persistence, public whitelists, managed public history and report rendering retain
+these fields. They are not recovered from URLs or invented for previous records. A matching hash is
+byte identity, not government authenticity, current legal effect or complete document coverage.
+
+`read_policy_document` belongs to the independent official Harness, not this MCP endpoint. Its inputs
+are required `url` and optional `member_path`, `sheet`, zero-based `offset`, `limit`, `max_chars`.
+A generic ZIP without member selection lists central-directory metadata only. Select exact returned
+names for at most two levels; do not guess a differently decoded name. DOCX paragraphs include empty
+and table paragraphs; XLSX cells are raw strings/formula text without calculation, with first-sheet-only
+warning unless an exact `sheet` is selected. Keep returned coverage, warnings, locators and
+`sourceTrust:"external-untrusted"`. Full setup and resource/refusal limits: [runtime setup](<runtime-setup.md>).
+
+## Saved Markdown reports (r3)
+
+`research_get` with `view:"report"` and owner `GET /api/research/{research_id}?view=report` return
+`{research, format:"markdown", report:"..."}` within the usual successful data envelope.
+`GET /api/research/{research_id}/report` downloads the same Markdown under the existing owner
+authentication; use `Authorization: Bearer <your-service-key>`, never a URL credential.
+`GET /api/catalog/{public_id}/{policy_id}/report` downloads the selected public policy under the
+existing anonymous-public-read setting. Turning anonymous reads off requires the usual authentication.
+
+All report views render PostgreSQL-saved structured data. They do not read a native report file, rerun
+a model, re-fetch sources, publish a result or change execution state. No saved structured result gives
+`not_ready` / HTTP **409**. A failed task with a valid saved partial result remains downloadable,
+showing the actual failed state and gaps. Completed execution still does not mean research completeness.
+
+Private reports include the owner’s request and saved research context. Public reports use public
+whitelisted detail only: no private input/objective, user/workdir/research identifiers or private package
+summary. Only separately confirmed `public_scope`/`as_of` are used; missing public context stays unknown.
+Source metadata, exact evidence, recorded/current windows, notices, partial and gaps remain visible.
+Quotes use dynamic backtick fences without trimming original whitespace. Markdown is not sanitized HTML.
+
+Download responses use `Content-Type: text/markdown; charset=utf-8`,
+`Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`.
+The public detail uses a download anchor. Owner list downloads use a same-origin authenticated Blob
+request with no-store, an in-memory Key, abort/cleanup, 401 logout and Object URL revocation.
+The integration owner reports direct public/owner HTTP downloads returned200, with private anonymous401
+and cross-owner404. Fifteen live report UI/MCP checks also passed, including the existing seven-tool
+interface, report quotes, public download, private Blob/Key isolation, cleanup/logout and mobile use.
+These are integration-owner observations; they do not certify every client or policy’s legal validity.
 
 ## Read-only current-window assessment (r2)
 
@@ -104,11 +159,13 @@ do not imply a repealed policy; open is not a live acceptance guarantee.
 | GET /api/service, /api/health | Service/runtime metadata; no proof every tool works |
 | GET /api/catalog | Public query: q, region, topic, window, limit, offset; list/facets/charts share one read snapshot |
 | GET /api/catalog/{public_id}/{policy_id} | Public detail, citations, partial and package/item gaps |
+| GET /api/catalog/{public_id}/{policy_id}/report | Public-read policy; public-only Markdown attachment |
 | GET /api/areas/summary | Selected/active snapshot counts, source coverage, versioned methods; optional dataset_id |
 | GET /api/areas | dataset_id, parent_id, area_id, q, level 1–4, administrative_only=true/false; limit 1–200 (100), offset |
 | GET /api/areas/{area_id} | Area detail, hierarchy, sources, policy links, scoped methods; optional dataset_id |
 | GET /api/research | Authenticated owner's list; limit/offset |
-| GET /api/research/{research_id} | Owner; view=status/result/events, after_seq |
+| GET /api/research/{research_id} | Owner; view=status/result/events/report, after_seq for events |
+| GET /api/research/{research_id}/report | Owner; saved structured Markdown attachment; missing result 409 |
 | POST /api/research/{research_id}/publication | Owner; JSON **confirm_public:true**, optional title ≤500, public_scope ≤20000 and as_of (both nullable) |
 | DELETE /api/research/{research_id}/publication | Owner; withdraw public copy, keep private task |
 
@@ -124,7 +181,7 @@ Omitted fields preserve existing confirmed values on republication, or stay null
 explicit null clears them. A historical/null scope means “not separately confirmed for publication”,
 not exhaustive coverage. No automatic backfill occurs. Public detail returns `public_scope`, `as_of`
 and `scope_notice`; managed approval below deliberately supplies the privacy-checked approved result’s
-scope/as_of. Neither pathway exposes a private objective or changes the seven MCP tool contracts.
+scope/as_of. Neither pathway exposes a private objective or adds an MCP tool.
 HTTP JSON request bodies must be uncompressed UTF-8 application/json and ≤128 KiB.
 Contract evidence: [MCP registrations](<../build/src/mcp.ts>), [HTTP routing](<../build/src/http.ts>),
 [validation](<../build/src/domain/validation.ts>), [result types](<../build/src/domain/types.ts>).

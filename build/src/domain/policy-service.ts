@@ -1,6 +1,7 @@
 import { AppError } from './errors.js';
 import { policyQuery, sourceText, dateValue } from './validation.js';
 import { deriveWindow } from './window-assessment.js';
+import {renderPublicPolicyReport} from './report.js';
 import type { Evidence, Page, Policy, PolicyListItem, PolicyQuery, Principal, Publication } from './types.js';
 import type { Repository } from '../storage/repository.js';
 import type { MaintenanceRepository } from '../maintenance/repository.js';
@@ -52,6 +53,7 @@ export class PolicyService {
     if (publication.origin !== 'real') throw new AppError('not_found', '公开事项不存在。', 404);
     return this.publicView(publication, policy);
   }
+  async publicReport(publicId:string,policyId:string){return{format:'markdown',report:renderPublicPolicyReport(await this.publicDetail(publicId,policyId))};}
   private async withMaintenance<T extends {items:PolicyListItem[]}>(page:T):Promise<T> {
     if (!this.maintenance) return page;
     const statuses = await this.maintenance.publicationStatus([...new Set(page.items.map(item=>item.public_id).filter((value):value is string=>!!value))]);

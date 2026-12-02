@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg';
 import type { Repository } from '../storage/repository.js';
 import { ADVISORY_NAMESPACE } from '../storage/schema.js';
 import { AppError } from '../domain/errors.js';
+import {documentProvenance} from '../domain/provenance.js';
 import type { Principal, Publication, ResearchRecord, ResearchResult, Policy, Evidence, StartInput } from '../domain/types.js';
 import { DEFAULT_MAINTENANCE, maintenanceRunInput, submissionCode } from './types.js';
 import type { MaintenanceConfig, WatchInput, MaintenanceWatch, WatchedSource, InspectionResult, MaintenanceRun, MaintenanceReview, ApproveReviewInput, PublicationMaintenance, PendingMaintenanceRun, SubmissionError } from './types.js';
@@ -33,7 +34,7 @@ function source(r: Row): WatchedSource {
 function run(r: Row): MaintenanceRun { return {run_id:r.run_id,watch_id:r.watch_id,run_key:r.run_key,generation:Number(r.generation),basis_sha256:r.basis_sha256,status:r.status,research_id:r.research_id,created_at:iso(r.created_at)!,updated_at:iso(r.updated_at)!,attempt_count:Number(r.attempted_count??r.attempt_count??0),next_attempt_at:iso(r.next_attempt_at),submission_error:r.submission_error?submissionCode(r.submission_error):null,error_code:r.error_code?safeCode(r.error_code):null,run_input:r.run_input_json??null}; }
 function review(r: Row): MaintenanceReview { return {review_id:r.review_id,run_id:r.run_id,watch_id:r.watch_id,research_id:r.research_id,status:r.status,result_sha256:r.result_sha256,result:r.result_json,created_at:iso(r.created_at)!,reviewed_at:iso(r.reviewed_at),review_note:r.review_note,public_id:r.public_id}; }
 function publicPolicy(p: Policy): Policy {
-  return {policy_id:p.policy_id,title:p.title,region:p.region,topics:p.topics,summary:p.summary,conditions:p.conditions,exceptions:p.exceptions,window:{status:p.window.status,start:p.window.start,end:p.window.end,note:p.window.note},next_step:p.next_step,documents:p.documents.map(d=>({document_id:d.document_id,title:d.title,kind:d.kind,source_url:d.source_url,read_at:d.read_at,parent_document_id:d.parent_document_id,relation:d.relation})),evidence:p.evidence.map(publicEvidence),gaps:p.gaps,as_of:p.as_of,checked_at:p.checked_at};
+  return {policy_id:p.policy_id,title:p.title,region:p.region,topics:p.topics,summary:p.summary,conditions:p.conditions,exceptions:p.exceptions,window:{status:p.window.status,start:p.window.start,end:p.window.end,note:p.window.note},next_step:p.next_step,documents:p.documents.map(d=>({...documentProvenance(d as unknown as Record<string,unknown>),document_id:d.document_id,title:d.title,kind:d.kind,source_url:d.source_url,read_at:d.read_at,parent_document_id:d.parent_document_id,relation:d.relation})),evidence:p.evidence.map(publicEvidence),gaps:p.gaps,as_of:p.as_of,checked_at:p.checked_at};
 }
 function publicEvidence(e: Evidence): Evidence { return {evidence_id:e.evidence_id,document_id:e.document_id,quote:e.quote,locator:e.locator}; }
 function snapshot(p: Publication): PublicSnapshot { return {public_id:p.public_id,title:p.title,published_at:p.published_at,updated_at:p.updated_at,origin:p.origin,policies:p.policies.map(publicPolicy),evidence:p.evidence.map(publicEvidence),review_note:p.review_note,partial:p.partial,gaps:p.gaps,...(p.public_scope!==undefined?{public_scope:p.public_scope}:{}),...(p.as_of!==undefined?{as_of:p.as_of}:{})}; }

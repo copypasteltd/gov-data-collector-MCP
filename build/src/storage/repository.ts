@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Pool, type PoolClient, type QueryResult } from 'pg';
 import { AppError } from '../domain/errors.js';
+import {documentProvenance} from '../domain/provenance.js';
 import type {
   DataOrigin, Evidence, HarnessEvent, Page, Policy, PolicyDocument, PolicyListItem,
   PolicyQuery, PolicyWindow, Publication, Question, ResearchEvent, ResearchInput,
@@ -172,6 +173,7 @@ function windowValue(value: unknown): PolicyWindow {
 function documentValue(value: unknown): PolicyDocument {
   const source = publicObject(value);
   return {
+    ...documentProvenance(source),
     document_id: text(source.document_id, 'document_id'),
     title: text(source.title, 'document.title'),
     kind: text(source.kind, 'document.kind'),

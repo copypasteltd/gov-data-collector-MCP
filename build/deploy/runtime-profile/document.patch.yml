@@ -1,0 +1,13 @@
+# Native policy document reader; not an agent runtime or search loop.
+- insert:
+    - id: policy-tool-document
+      name: policy-tool-document
+      config:
+        pythonPath: /usr/bin/python3
+        maxBytes: 8388608
+        maxUncompressedBytes: 33554432
+        maxEntries: 200
+        maxMemberBytes: 16777216
+        maxChars: 40000
+        maxBlocks: 100
+        timeoutMs: 45000

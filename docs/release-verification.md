@@ -1,5 +1,38 @@
 # Repository publication verification / 仓库发布验证
 
+## R3 document and report delivery — 2026-12-02
+
+The following results are the integration owner’s reports. This documentation pass only read local
+files and edited the eight authorized documentation files; it did not run Git, databases, SSH, network,
+browser, credential, Docker or WSL operations. Private IDs/hosts/credentials are omitted.
+
+| R3 check | Reported result / remaining boundary |
+| --- | --- |
+| Application suite | **185 passed**:151 prior +30 report +4 provenance. Supersedes the151 total below; not an additional185 plus151. |
+| Native document safety/registration | **41 passed**, including actual official `defineTool` registration. Windows workers were slow but exit0. Standard-library Python3 only; no new pip dependencies. |
+| Isolated PostgreSQL | **31 passed**:5 public-service +15 core +11 maintenance. Original29 reran successfully; two new failure/provenance cases passed. All fixtures are synthetic, not authentic policies. |
+| Real official ZIP/core read | Nansha ZIP251,816 bytes, SHA-256 `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`. Selected DOCX returned all58 paragraphs with no next page; repeated reads matched byte hashes and blocks exactly. |
+| Nested coverage/name handling | Two-member nested chain read with explicit partial5/32 coverage. Legacy names retained their observed opaque CP437 form; no claim of correct Chinese decoding. |
+| Official bundle preflight | Independent SDK session/workdir handshake passed without a model prompt. Earlier failed probe retained separately; no automatic replay or retroactive pass. |
+| Original service activation | Health confirmed after r3 activation; schema remains5, stored counts/budgets preserved. No new publication or coverage count implied. |
+| Actual native attachment study | Private study completed with two observed `read_policy_document` calls, one policy/five quotes at P7/P15/P17/P42/P43, and persisted source/member hashes, final URL, exact member chain/version. Only selected58-paragraph text read; other attachments/rules stay unverified, partial retained and no publication. |
+| Direct HTTP reports | Public200,45,430 bytes/67 quotes; owner200,29,918 bytes/27 quotes. Attachment/nosniff verified, private anonymous401 and cross-owner404. |
+| Live report UI/MCP | **15 checks passed**: seven MCP tools, report27 private quotes, public download67 quotes, owner Blob without Key leakage, button recovery, no browser storage, logout, mobile layout and no browser errors. Bounded acceptance, not universal client certification. |
+| Independent native evidence check | Five of five quotes matched whole paragraphs at the exact locator in a separate trusted core read; source/member SHA-256 and the exact member chain also matched. The real study remained private and partial. |
+| Delivery backup restore | A fresh dump restored to an independent verification DB with 5 migrations, 9 research tasks, 3 publications, 104 watches, 1 managed version, identical UTC240/2 usage and the retained document-provenance record. Reports remain derived from the restored structured results. |
+| Hosted CI | No new green-CI claim without observed execution. |
+
+Implemented scope: native `read_policy_document` for bounded DOCX/XLSX/ZIP reads; optional observed
+source/member hashes, final URL, member chain and extractor version; saved-structure Markdown export
+through existing `research_get(view:"report")`, owner HTTP download and public detail download.
+The public MCP count remains seven; existing PDF support remains separate. Reports do not rerun a model
+or read a native report file. Failed partial results retain their failed state, missing results return409,
+and public exports use whitelisted public context only. No automatic publication, schema6, data-scope
+backfill, service TLS or Cloudflare change is part of this update.
+
+[API](<api.md>), [runtime setup](<runtime-setup.md>) and [testing](<testing.md>) retain the exact
+selection, provenance, safe-download and evidence boundaries. Earlier sections below are historical.
+
 ## R2 reliability verification — 2026-12-02
 
 Implementation descriptions are source-backed; results below are reports from the integration owner,

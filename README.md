@@ -23,6 +23,8 @@ This project does not implement another agent reasoning loop or ship a national 
 - Version Guangdong snapshots, source provenance, methods, recorded changes, and unresolved issues.
 - Match regions to registered context without turning historical leads into newly verified facts.
 - Maintain approved official sources with bounded checks, incremental research, a review inbox, and managed public-version history.
+- Read public DOCX/XLSX and selected ZIP members through the native `read_policy_document` tool, retaining exact locators, byte hashes and explicit coverage.
+- Download Markdown from saved structured research or a public policy detail, without rerunning a model.
 
 ## Architecture
 
@@ -127,7 +129,7 @@ must be configured and verified independently; this repository does not supply w
 | `policy_search` | query, region, topic, window, collection, research_id, limit, offset | Existing content; never starts research |
 | `policy_get` | **policy_id**, collection, research_id | Detail and evidence |
 | `research_start` | **objective**, **idempotency_key**, region, as_of, seed_urls, limits | Durable private task |
-| `research_get` | **research_id**, view, after_seq | Status/result/events |
+| `research_get` | **research_id**, view, after_seq | Status/result/events/report |
 | `research_list` | status, limit, offset | Current owner's tasks |
 | `research_reply` | **research_id**, **question_id**, **answer**, **idempotency_key** | Answer the live question |
 | `research_cancel` | **research_id** | Request cancellation, not a hard stop |
@@ -165,6 +167,32 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 `{"confirm_public":true,"title":"Reviewed public title"}`; **DELETE** on the same route withdraws it.
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
+
+## Documents, provenance and report downloads (r3)
+
+`read_policy_document` is a native tool inside the independent official Harness; the public MCP
+interface remains **seven tools**. DOCX paragraph locators count empty paragraphs and table paragraphs
+in document order. XLSX returns raw cell strings and formula text without evaluation; select an exact
+`sheet` explicitly, otherwise only the first worksheet is read and the warning remains. Generic ZIP
+reads list central-directory metadata only; an exact observed `member_path` chain selects up to two
+archive levels. Legacy non-UTF-8 names remain the observed CP437 names with a warning, not a claim of
+correct Chinese decoding. No OCR, old DOC/XLS conversion, macro/formula execution or source-code
+execution is provided. Bounds and independent Python setup: [runtime setup](<docs/runtime-setup.md>).
+
+Optional document `final_url`, `source_sha256`, `member_sha256`, `member_path` and `extractor_version`
+are validated and preserved through PostgreSQL, public whitelists/history and reports. Old records are
+not guessed or backfilled. Hashes identify observed bytes, not government authenticity or current legal
+effect; source text remains `external-untrusted`.
+
+Owners use `research_get` with `view:"report"`, HTTP JSON `?view=report`, or download
+**GET /api/research/{research_id}/report** with their bearer key. Public details offer
+**GET /api/catalog/{public_id}/{policy_id}/report** under the existing public-read policy. Reports use
+saved structured PostgreSQL data; they do not read the native report file or call a model again.
+A missing structured result yields 409; a failed task with a valid saved partial result can be exported
+with its actual failed status. Public reports contain confirmed `public_scope` or an unknown notice,
+never private input/objective/user/workdir/research IDs or the private research summary. Markdown is
+delivered as an attachment with `nosniff`/`no-store`; exact quotes use dynamic backtick fences without
+trimming. It is text, not safe HTML to insert into a webpage. [API](<docs/api.md>) explains all three views.
 
 ## Current application windows (r2)
 
@@ -254,7 +282,25 @@ console is intentionally not a full RBAC platform. See [coverage](<docs/data-cov
 
 ## Verification and navigation
 
-The integration owner reports **151 DB-free checks passed** for r2 and **29 isolated PostgreSQL
+For r3 the integration owner reports **185 application checks** (151 + 30 report + 4 provenance),
+**41 document safety/native-registration checks**, and **31 isolated PostgreSQL cases**
+(5 public-service + 15 core + 11 maintenance) passed. The real official Nansha ZIP was 251,816 bytes,
+SHA-256 `eca573ee78b1f6e69778135653057e0988415221b66b09c93a7e5808c25089a4`; its selected DOCX
+returned all 58 paragraphs with no next page, and two reads matched byte hashes and blocks exactly.
+A two-member nested chain exposed partial coverage (5 of 32), not a complete read. The official SDK
+bundle session/workdir handshake passed without a model prompt, and the original service was activated
+with health confirmed, schema still 5 and stored counts/budgets preserved. A prior failed probe remains
+recorded separately. A real private attachment study completed with two observed native document-tool
+calls, one policy and five quotes at P7/P15/P17/P42/P43; it retained source/member identity and partial
+coverage because other attachments/rules were not checked. It remained unpublished. Direct public
+and owner HTTP reports returned200 with attachment/nosniff headers; anonymous private access returned401
+and cross-owner access404. **Fifteen live report UI/MCP checks passed**, covering the seven-tool
+interface,27 private/67 public quotes, owner Blob/no-Key-leak, restored buttons, no browser storage,
+logout, mobile layout and no browser errors. The five new native-study quotes remain recorded source
+observations pending separate independent matching. No new publication or coverage count is implied. These are integration-owner reports, not reruns by
+the documentation author.
+
+Historical r2 evidence: **151 DB-free checks passed** and **29 isolated PostgreSQL
 cases passed**: 3 public-service (including 240 JS/SQL window comparisons), 15 core and 11 maintenance.
 The original service applied migration 5 with budgets intact; 14 desktop/mobile scope/window/Key
 checks and strict live source retrieval passed. A new URL-free private study completed autonomously

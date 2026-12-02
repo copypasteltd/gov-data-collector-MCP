@@ -49,6 +49,15 @@
 !/build/deploy/runtime-profile/pdf-tool.package.json
 !/build/deploy/runtime-profile/pdf-tool.test.mjs
 !/build/deploy/runtime-profile/pdf.patch.yml
+!/build/deploy/runtime-profile/document-download.core.mjs
+!/build/deploy/runtime-profile/document-download.test.mjs
+!/build/deploy/runtime-profile/document-parser.py
+!/build/deploy/runtime-profile/document-parser.test.mjs
+!/build/deploy/runtime-profile/document-tool.core.mjs
+!/build/deploy/runtime-profile/document-tool.mjs
+!/build/deploy/runtime-profile/document-tool.test.mjs
+!/build/deploy/runtime-profile/document-tool.package.json
+!/build/deploy/runtime-profile/document.patch.yml
 !/build/deploy/runtime-profile/sdk.package.json
 !/build/deploy/runtime-profile/search.patch.yml
 !/build/deploy/runtime-profile/model.example.patch.yml

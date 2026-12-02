@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v3.json
+  data/guangdong/system-content/gd-methods-20261202-v4.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -62,10 +62,14 @@ The [earlier service-progress revision](<../build/data/guangdong/system-content/
 adds observed service progress: **10 principles, 8 workflow steps, 8 workstreams, 5 unchanged
 administrative changes, and 36 issues**. The original version is immutable; importing v2 does not
 turn unresolved administrative/policy gaps into completed coverage.
-The [current reliability revision](<../build/data/guangdong/system-content/gd-methods-20261202-v3.json>)
+The [frozen reliability revision](<../build/data/guangdong/system-content/gd-methods-20261202-v3.json>)
 preserves these entries and adds read-time window, paused submission, safe retry, budget/backlog and
 actual URL-free private-research verification. It does not alter the administrative snapshot or
 convert runtime success into policy completeness.
+The [current delivery revision](<../build/data/guangdong/system-content/gd-methods-20261202-v4.json>)
+adds observed native attachment reads, byte/member identities, persisted-report delivery and independent
+quote checks: 12 principles, 10 workflow steps, 10 workstreams, 5 unchanged administrative changes and
+38 issues. Older content versions are immutable; unknown or unread material stays explicit.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.

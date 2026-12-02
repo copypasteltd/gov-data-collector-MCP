@@ -8,7 +8,7 @@
     ['policy_search', '搜索政策内容，按查询条件返回匹配事项。'],
     ['policy_get', '读取一条政策及其原始文档、引用与缺口。'],
     ['research_start', '发起异步研究；结果默认私有。'],
-    ['research_get', '通过 view=status / result / events 读取研究状态、结果或事件。'],
+    ['research_get', '通过 view=status / result / events / report 读取研究状态、结果、事件或完整报告。'],
     ['research_list', '列出当前用户的研究记录。'],
     ['research_reply', '在研究需要补充信息时提交回答。'],
     ['research_cancel', '请求取消研究；受理请求不等于底层运行已停止。']
@@ -826,6 +826,7 @@
         + (doc.relation ? ' · 关系：' + text(doc.relation) : '') + '</div><div class="relation-actions">'
         + (href ? '<a class="relation-link" href="' + href + '" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a>' : '<span class="relation-meta">没有可打开的原文链接</span>')
         + (evidenceLinks ? '<a class="relation-link" href="' + documentEvidenceHref(route, doc.document_id) + '" data-document-link="' + escapeHtml(doc.document_id) + '">查看引用 ' + count(evidenceCount) + ' 条 ↓</a>' : '') + '</div>'
+        + '<dl class="document-fingerprints"><dt>来源 SHA-256</dt><dd>' + text(doc.source_sha256, '未提供') + '</dd><dt>成员 SHA-256</dt><dd>' + text(doc.member_sha256, '未提供') + '</dd><dt>嵌套成员名称 / 路径</dt><dd>' + text(doc.member_path, '未提供') + '</dd></dl><p class="muted small">哈希仅为留存来源的核对元数据，不是法律认证。</p>'
         + '<details class="document-metadata"><summary>原始文档字段</summary><dl><dt>document_id</dt><dd>' + text(doc.document_id) + '</dd><dt>parent_document_id</dt><dd>' + text(doc.parent_document_id, 'null')
         + '</dd><dt>relation</dt><dd>' + text(doc.relation, 'null') + '</dd><dt>read_at</dt><dd>' + text(doc.read_at, 'null') + '</dd><dt>source_url</dt><dd>' + text(doc.source_url, 'null') + '</dd></dl></details></div></li>';
     }).join('') + '</ol>';
@@ -1022,6 +1023,7 @@
         + '<header class="detail-header"><div><p class="eyebrow">' + text(policy.region, '地区未标注') + '</p><h1>' + text(policy.title) + '</h1><p class="lead preserve-lines">' + text(policy.summary, '尚未提供摘要。') + '</p>' + chipsMarkup(policy.topics)
         + '</div><dl class="detail-aside"><dt>最近标注时间</dt><dd>' + dateMarkup(policy.checked_at, '未标注时间') + '</dd><dt>适用时点 as_of</dt><dd>' + dateMarkup(policy.as_of, '未标注适用时点')
         + '</dd><dt>发布于</dt><dd>' + dateMarkup(data.published_at) + '</dd><dt>更新于</dt><dd>' + dateMarkup(data.updated_at) + '</dd></dl></header>'
+        + '<section class="panel detail-tools"><a class="button button-secondary" href="/api/catalog/' + encodePart(route.publicId) + '/' + encodePart(route.policyId) + '/report" download>下载完整核验报告</a><p class="muted small">由已保存结果生成，不代替官方原件。</p></section>'
         + publicScopeMarkup(data) + maintenanceMetadata(data.maintenance || policy.maintenance) + detailCopyMarkup() + '<div class="detail-grid"><div class="detail-main"><section class="content-block panel"><h2>条件与例外</h2><h3>适用条件</h3>' + bulletMarkup(policy.conditions, '未提供条件说明；不代表没有适用限制。')
         + '<h3>例外情况</h3>' + bulletMarkup(policy.exceptions, '未提供例外说明；不代表不存在例外。') + '<h3>办理与下一步</h3><div class="callout preserve-lines">' + nextStepMarkup + '</div></section>'
         + '<section class="content-block panel"><h2>主文、细则、通知与附件</h2><p class="muted small">只连接文档中实际声明的父子关系。缩进表示关系层级；未提供的文件与关系不会被补造。</p>' + documentsMarkup(policy, route) + '</section>'
@@ -1072,6 +1074,26 @@
     if (epoch !== ownerEpoch) throw new DOMException('Owner session ended', 'AbortError');
     if (payload?.ok !== true || !payload.data || typeof payload.data !== 'object') throw new ApiError('运营 API 响应契约不完整，不能确认操作结果。');
     return Object.assign({}, payload.data, { _warnings: array(payload.warnings) });
+  };
+  const downloadOwnerReport = async (researchId, request) => {
+    if (!ownerKey) throw new ApiError('请重新输入拥有者 API Key。', 401);
+    if (typeof researchId !== 'string' || !researchId || ['.', '..'].includes(researchId)) throw new ApiError('研究标识无效，未发送下载请求。');
+    const epoch = ownerEpoch;
+    let blobUrl = '', link;
+    try {
+      const response = await fetch('/api/research/' + encodePart(researchId) + '/report', { method: 'GET', mode: 'same-origin', credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal: request.controller.signal,
+        headers: { Accept: 'text/markdown', Authorization: 'Bearer ' + ownerKey } });
+      if (epoch !== ownerEpoch || !isCurrent(request)) throw new DOMException('Owner session ended', 'AbortError');
+      if ([401, 403].includes(response.status)) { clearOwner(); throw new ApiError('拥有者权限已失效，已清空本页凭据。请重新输入拥有者 API Key。', response.status); }
+      if (!response.ok) throw new ApiError(response.status === 409 ? '报告尚未就绪：暂无可导出的已保存结果，请稍后刷新研究状态。' : response.status === 404 ? '未找到可访问的研究报告。' : '报告下载失败（HTTP ' + response.status + '），请稍后重试。', response.status);
+      const blob = await response.blob();
+      if (epoch !== ownerEpoch || !isCurrent(request)) throw new DOMException('Owner session ended', 'AbortError');
+      if (!/^text\/markdown(?:;|$)/i.test(blob.type)) throw new ApiError('服务未返回 Markdown 报告，未下载。');
+      blobUrl = URL.createObjectURL(blob); link = document.createElement('a'); link.href = blobUrl;
+      link.download = 'research-' + (researchId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 96) || 'report') + '.md';
+      document.body.appendChild(link); link.click();
+    } catch (error) { if (error.name === 'AbortError' || error instanceof ApiError) throw error; throw new ApiError('报告下载连接失败，请稍后重试。'); }
+    finally { if (link) link.remove(); if (blobUrl) window.setTimeout(() => URL.revokeObjectURL(blobUrl), 0); }
   };
   const maintenanceLabel = (value) => ({ current_review: '最近复核', review_due: '到期复核', source_changed: '来源变化待复核', sources_unavailable: '来源异常' }[value] || '维护状态未标注');
   const maintenanceBadge = (info) => info && typeof info === 'object' ? '<span class="maintenance-badge">' + text(maintenanceLabel(info.freshness)) + '</span>' : '';
@@ -1171,7 +1193,14 @@
       form.addEventListener('submit', event => { event.preventDefault(); const values = new FormData(form); const seedUrls = String(values.get('seed_urls')).split(/\r?\n/).map(value => value.trim()).filter(Boolean); if (seedUrls.length < 1 || seedUrls.length > 12 || seedUrls.some(value => { const url = safeUrl(value); return !url || !/(^|\.)gov\.cn$/i.test(url.hostname) || (url.port && !['80','443'].includes(url.port)); })) { feedback('请输入 1–12 条无凭据、标准端口的官方 gov.cn 来源 URL。'); return; } const body = { name: String(values.get('name')).trim(), region: String(values.get('region')).trim(), objective: String(values.get('objective')).trim(), seed_urls: seedUrls, enabled: values.has('enabled'), auto_research: values.has('auto_research'), interval_hours: Number(values.get('interval_hours')), freshness_days: Number(values.get('freshness_days')), dataset_id: String(values.get('dataset_id') || '').trim() || null, area_id: String(values.get('area_id') || '').trim() || null }; perform(event.submitter, '/api/admin/maintenance/watches' + (editWatch ? '/' + encodePart(editWatch.watch_id) : ''), editWatch ? 'PUT' : 'POST', body); });
       main.querySelectorAll('[data-watch-check]').forEach(button => button.addEventListener('click', () => perform(button, '/api/admin/maintenance/watches/' + encodePart(watches[Number(button.dataset.watchCheck)].watch_id) + '/check', 'POST', {})));
       main.querySelectorAll('[data-watch-stop]').forEach(button => button.addEventListener('click', () => { const watch = watches[Number(button.dataset.watchStop)]; const body = {}; for (const key of ['name','region','objective','seed_urls','auto_research','interval_hours','freshness_days','dataset_id','area_id']) if (watch[key] !== undefined) body[key] = watch[key]; body.enabled = false; perform(button, '/api/admin/maintenance/watches/' + encodePart(watch.watch_id), 'PUT', body); }));
-      main.querySelector('[data-owner-research]').addEventListener('click', async event => { const button = event.currentTarget; button.disabled = true; try { const tasks = await privateApi('/api/research', request.controller); if (isCurrent(request)) main.querySelector('#owner-research').innerHTML = '<section class="panel panel-pad"><h2>拥有者研究状态</h2>' + warningsMarkup(tasks._warnings) + (methodRows(tasks.items || tasks.researches).map(item => '<p>' + text(item.research_id) + ' · ' + text(item.status) + ' · ' + text(item.stage) + '</p>').join('') || '<p>没有返回可展示任务；不代表已穷尽研究。</p>') + '</section>'; } catch (error) { failure(error); } finally { if (button.isConnected) button.disabled = false; } });
+      main.querySelector('[data-owner-research]').addEventListener('click', async event => { const button = event.currentTarget; if (button.disabled) return; button.disabled = true; try { const tasks = await privateApi('/api/research', request.controller); if (isCurrent(request)) main.querySelector('#owner-research').innerHTML = '<section class="panel panel-pad"><h2>拥有者研究状态</h2><p class="muted small">由已保存结果生成，不代替官方原件。是否就绪由下载接口判断，任务状态不代表有无留存结果。</p>' + warningsMarkup(tasks._warnings) + ((methodRows(tasks.items || tasks.researches).map(item => '<p class="owner-research-row"><span>' + text(item.research_id) + ' · ' + text(item.status) + ' · ' + text(item.stage) + '</span>' + (typeof item.research_id === 'string' && item.research_id ? ' <button type="button" class="button button-secondary" data-owner-report="' + escapeHtml(item.research_id) + '">下载我的报告</button>' : '') + '</p>').join('')) || '<p>没有返回可展示任务；不代表已穷尽研究。</p>') + '</section>'; } catch (error) { failure(error); } finally { if (button.isConnected) button.disabled = false; } });
+      main.querySelector('#owner-research').addEventListener('click', async event => {
+        const button = event.target.closest('[data-owner-report]'); if (!button || button.disabled) return;
+        button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = '正在准备报告…'; feedback('正在准备已保存的研究报告…');
+        try { await downloadOwnerReport(button.dataset.ownerReport, request); feedback('已提交 Markdown 下载；报告由已保存结果生成，不代替官方原件。'); }
+        catch (error) { failure(error); }
+        finally { if (button.isConnected) { button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = '下载我的报告'; } }
+      });
       main.querySelectorAll('[data-run-recover]').forEach(button=>button.addEventListener('click',()=>perform(button,'/api/admin/maintenance/runs/'+encodePart(button.dataset.runRecover)+'/recover-result','POST',{confirm_recover:true})));
       let reviewSelection = 0;
       main.querySelectorAll('[data-review-id]').forEach(button => button.addEventListener('click', async () => {
@@ -1195,11 +1224,11 @@
     const connection = JSON.stringify({ url: endpoint || '<服务尚未返回端点>', transport: 'streamable-http', headers: { Authorization: 'Bearer ********' } }, null, 2);
     const input = JSON.stringify({ objective: '<你的研究问题>', idempotency_key: '<你生成的唯一请求标识>', region: '<可选地区>' }, null, 2);
     const output = JSON.stringify({ research_id: '<服务返回的研究标识>', status: '<服务当前返回的状态>' }, null, 2);
-    const views = 'research_get({ research_id: "<research_id>", view: "status" })\nresearch_get({ research_id: "<research_id>", view: "result" })\nresearch_get({ research_id: "<research_id>", view: "events" })';
+    const views = 'research_get({ research_id: "<research_id>", view: "status" })\nresearch_get({ research_id: "<research_id>", view: "result" })\nresearch_get({ research_id: "<research_id>", view: "events" })\nresearch_get({ research_id: "<research_id>", view: "report" })';
     return '<section class="content-block panel"><h2>接入参数示意</h2><p class="muted small">在自己的 MCP 客户端中填写。客户端字段因实现而异，以下不是特定产品兼容承诺。API Key 仅以占位字符展示。</p><pre class="code-block"><code>' + escapeHtml(connection) + '</code></pre></section>'
       + '<section class="content-block panel"><h2>异步研究输入 / 输出</h2><h3>research_start 的输入示意</h3><pre class="code-block"><code>' + escapeHtml(input) + '</code></pre><p class="muted small">从返回结果中取 research_id，再按需要选择 view。示例中的尖括号是占位符，不是真实任务。</p>'
       + '<h3>输出读取示意</h3><pre class="code-block"><code>' + escapeHtml(output) + '</code></pre><p class="muted small">这里只摘录后续调用所需字段；占位符不是实际响应，也不是完整的 MCP 消息封装。</p>'
-      + '<pre class="code-block"><code>' + escapeHtml(views) + '</code></pre><p class="muted small">status 用于确认状态与待回答问题；result 用于获取已产生的研究结果；events 用于查看过程记录。返回字段以服务工具契约为准。</p></section>';
+      + '<pre class="code-block"><code>' + escapeHtml(views) + '</code></pre><p class="muted small">status 用于确认状态与待回答问题；result 用于获取已产生的研究结果；events 用于查看过程记录；report 返回由已保存结果生成的完整报告，不代替官方原件。返回字段以服务工具契约为准。</p></section>';
   };
   const runtimeCapabilitiesMarkup = (runtime) => {
     const capability = (key, supported, unsupported) => !runtime || typeof runtime[key] !== 'boolean'
