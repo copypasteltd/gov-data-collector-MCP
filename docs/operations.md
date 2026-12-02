@@ -1,5 +1,54 @@
 # Operations and failure semantics
 
+## R10 — operate a request-scoped public snapshot
+
+Public detail/get, catalog/search and public-report DTO loading use
+`Repository.readPublicSnapshot`: one PoolClient, one `BEGIN REPEATABLE READ READ ONLY`, and a
+same-repository AsyncLocalStorage context through base policy/catalog rows, maintenance/source facts
+and declaration target/ledger. Nested reads reuse it. Catalog count/page/facets already used RR;
+keep their existing filters and sort order rather than introducing another selection algorithm.
+Private branches and **seven MCP tools** remain unchanged, with no HTTP transaction/client input.
+
+1. Bind `MaintenanceRepository` and `PublicReviewDeclarationStore` to the constructor's exact
+   Repository via `usesRepository`. A mismatch must fail `invalid_state`, not merge data from
+   different pools/repositories. Never use a global cache to imitate snapshot consistency.
+2. Default to one captured database transaction timestamp for SQL `policy_window_assessment`, JS
+   `deriveWindow` and source freshness. A process-only test clock can provide a copied Date; no
+   HTTP field lets a caller set this instant. Keep the fixed Asia/Shanghai calendar semantics.
+3. On scope exit, including errors, mark context inactive, complete rollback when needed and release
+   the client. Reject late callbacks/expired clients and nested write/migration attempts; keep PG
+   READ ONLY protection. Concurrent requests must stay isolated, even with the same policy ID.
+4. Load a public report's full DTO, leave the scope and release the connection **before** rendering.
+   Do not hold a database-read context across model work, browser work or network calls.
+5. Verify declaration statements/hashes against the exact original stored public-safe snapshot,
+   not the dynamically assessed window DTO. Replacement approval keeps all gap/source-change gates;
+   new B never automatically inherits A's declaration, and old A follows its history scope.
+
+A response whose old snapshot was established before a withdrawal/replacement commit may complete
+with the complete old data. New snapshots see committed changes: withdrawn detail 404, catalog/search
+empty where appropriate. Do not promise retroactive erasure of already returned data or permanent
+consistency across separate HTTP or pagination requests. Do not label withdrawal fail-closed as a
+vulnerability. The reproduced old behavior was mixed-time reading, not cross-policy declaration
+binding or private disclosure.
+
+Confirmed R10 integration: the old `1ce416c` behavior was reproduced in an independent TEST DB
+before repair; **8 public-read real-PG cases** then passed. Current totals are **276 application
+PASS**, ordinary **292** with **16 PG skips** excluded, and **83 real-PG PASS** (**8 public-read +
+28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service +
+15 core**). Unit coverage has six snapshot cases; details are in [testing](<testing.md>).
+
+Schema stays **10**, with no migration. The public-read-snapshot service is healthy and **57 final
+live HTTP/MCP/browser/report checks passed**. Its independent restore matched active content v11,
+both declaration chains, public/version/private-revision/source manifests and all 38 payload hashes.
+Recorded accounting 438 checks / 4 admissions and routine cap 2/day matched. Check hosted CI on the
+exact delivered commit; historical runs are not substitutes.
+
+No new model research or evidence supplement ran: **0**. Actual UTC-day research usage remains
+**4**, configured **2 research/day + 600 checks/day + pending 10**, with no reset or increase. Preserve
+all **5 public copies**, including **2 of the same national tax benefit**, the earlier **71 new-study /
+149 total quotations**, original content and declaration history; final live preservation checks
+passed. No Docker/WSL/TLS/Cloudflare change. R9/R8/R7 below retain their historical scope.
+
 ## R9 — diagnose an inspection limit without inventing source loss
 
 At **2026-12-03 Asia/Taipei / 2026-12-02 UTC**, the integration owner reports schema **10** deployed.

@@ -1,5 +1,67 @@
 # Testing and verification evidence
 
+## R10 — public-read consistency evidence, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+The integration run reproduced the old production baseline `1ce416c` in an independent TEST DB
+**before repair**, then ran the repaired public-read regressions against real PostgreSQL. The old
+detail could combine a previously read base policy with later source HTTP 404 / valid declaration
+revision 2; catalog/search could fail hydration after withdrawal. This was mixed-time reading, **not
+B's declaration incorrectly bound to A or private-data leakage**. Withdrawal fail-closed is not
+itself a vulnerability. Same-ID unmanaged concurrency is a positive control, not a reproduced old bug.
+
+| Current suite | Confirmed result |
+| --- | --- |
+| Application | **276 PASS**. Ordinary suite has **292 entries**, including **16 PG skips**, which are not passes. |
+| Isolated real PostgreSQL | **83 PASS**: **8 public-read + 28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. These replace, not add to, historical totals below. |
+| Six snapshot unit cases | One client / one read-only BEGIN and nested reuse; write rejection; rollback plus late/expired context rejection; parallel request isolation; immutable single-Date copy; cross-repository refusal. |
+| Schema / activation | Schema **10**, no new migration; activated public-read-snapshot service returned **health 200**. Health is not final public-delivery acceptance. |
+
+### Eight real-PG public-read cases
+
+Each race uses a separate connection to commit the change after the initial read has established
+its snapshot, rather than assuming a concurrent Promise alone proves the database interleaving.
+
+| Case | Confirmed repaired behavior |
+| --- | --- |
+| 1. Detail source / declaration race | After the base policy read, an external transaction atomically changes source **200 → 404** and adds valid declaration **revision 2**. In-flight detail remains the complete old policy / 200 / revision 1; the next request has the complete new facts. |
+| 2. Catalog withdrawal race | Withdraw after the base catalog read. In-flight old page/count/facets and declaration can finish together; the next catalog is empty and old detail is 404. |
+| 3. Search withdrawal race | Withdraw after the base search read. Old results and their hydrated metadata/declaration remain coherent; new search is empty and old detail is 404. |
+| 4. MCP service get | The service `getById` path used by MCP keeps the same old/new snapshot boundary. This test is service-level evidence, not final live MCP transport acceptance. |
+| 5. Public report race | Old report contains the old quotation, revision-1 snapshot/declaration hashes and source 200, never a new-state mixture; the next report reflects the new facts. DTO loading completes and releases the connection before render. |
+| 6. Same-ID unmanaged positive control | Concurrent independent unmanaged reads with the same policy ID remain isolated. This guards context leakage; it does not invent another pre-fix defect. |
+| 7. Actual approval replacement | Approve B to replace A while A is in flight. A finishes with its complete old snapshot; new B does not inherit A's declaration. Old declarations retain their original history scope, and gap/source-change acknowledgement gates remain required. |
+| 8. Asia/Shanghai day boundary | At **15:59:59.999 UTC** and **16:00:00.000 UTC**, SQL/JS use the same fixed instant across the local day change; the injected clock is called once per scope. Source freshness uses that same instant. |
+
+The implementation reuses one PoolClient and one `BEGIN REPEATABLE READ READ ONLY` through base
+policy/catalog, maintenance/source facts and declaration target/ledger. Existing catalog
+count/page/facets were RR already; metadata is extended into that scope without changing ordering or
+filters. Nested same-repository reads do not borrow/BEGIN again. Constructor `usesRepository`
+binding failures produce `invalid_state`; expired contexts, nested writes/migrations and PG writes
+are refused. Exact stored snapshots, not dynamic-window DTOs, remain statement/hash subjects.
+
+An old established read may finish after withdrawal; new snapshots see committed changes. No test
+asserts retroactive erasure of delivered data or perpetual consistency across HTTP/page requests.
+Private branches are unchanged; MCP remains **7**, with no new API/HTTP transaction/client field,
+global cache or database context held across model/browser/network work.
+
+### R10 final live delivery and recovery
+
+**57 final live checks passed:** all 5 public copies and 149 quotations, original policy/model notes,
+scopes, public histories, declarations and source facts remained unchanged. HTTP and ordinary MCP get
+and search matched; catalogue summaries/facets and one assessment instant, reports, desktop/mobile
+layouts and privacy boundaries passed.
+
+The final **schema-10 independent restore passed** with active system content v11, both declaration
+chains, all public/version/private-revision/source manifests and all 38 original payload hashes.
+Recorded accounting 438 checks / 4 admissions and routine cap 2/day matched. Hosted CI is checked
+on the exact delivered commit, independently of these local and server checks.
+
+This round has **0 new model research or supplements**, no reset/increase: actual UTC-day research
+**4**, configured **2 research/day**, **600 checks/day**, **pending 10**. Preserve **5 public copies**
+(including **2 of the same national tax benefit**), all earlier **71 new-study / 149 total quotations**,
+original content and declaration history. Their final production delivery comparison passed.
+No Docker/WSL/TLS/Cloudflare change. See [release verification](<release-verification.md>).
+
 ## R9 — response-aware inspection evidence, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 The following checks were executed for this release. Current totals replace historical R8/R7 totals;

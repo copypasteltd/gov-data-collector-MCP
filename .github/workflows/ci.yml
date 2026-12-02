@@ -57,6 +57,7 @@ jobs:
         env:
           POLICY_MAINTENANCE_TEST_DATABASE_URL: postgresql://policy_ci:synthetic-ci-only@127.0.0.1:5432/policy_harness_verify_maintenance
         run: |
+          node --test build/tests/public-read-snapshot.integration.test.mjs
           node --test build/tests/review-declarations.integration.test.mjs
           node --test build/tests/evidence-supplement.integration.test.mjs
           node --test build/tests/discovery.integration.test.mjs

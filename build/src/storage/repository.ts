@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import{AsyncLocalStorage}from'node:async_hooks';
 import { Pool, type PoolClient, type QueryResult } from 'pg';
 import { AppError } from '../domain/errors.js';
 import {documentProvenance} from '../domain/provenance.js';
@@ -39,6 +40,7 @@ type ResearchPatch = Partial<Pick<ResearchRecord,
   'finished_at' | 'result_path' | 'result' | 'error' | 'submit_started' | 'cancel_reason'
 >>;
 type TransactionMode = 'write' | 'snapshot' | 'migration';
+interface PublicReadScope {client:PoolClient;active:boolean;at:Date;}
 
 const STATUSES = new Set<ResearchStatus>([
   'queued', 'starting', 'running', 'needs_input', 'cancel_pending', 'interrupted', 'completed', 'failed', 'cancelled',
@@ -219,7 +221,7 @@ function publicPolicy(value: unknown, publicId: string, index: number): Policy {
 const POLICY_BASE = `
   WITH policies AS (
     SELECT publication.public_id, publication.origin, publication.updated_at,
-           jsonb_set(item.policy,'{window}',policy_window_assessment(item.policy->'window',CURRENT_TIMESTAMP),true) AS policy, item.ordinality AS policy_index,
+           jsonb_set(item.policy,'{window}',policy_window_assessment(item.policy->'window',__PUBLIC_READ_AT__),true) AS policy, item.ordinality AS policy_index,
            'pub-policy-' || publication.public_id || '-' || (item.ordinality - 1)::text AS policy_id
     FROM publications AS publication
     CROSS JOIN LATERAL jsonb_array_elements(publication.policies_json) WITH ORDINALITY AS item(policy, ordinality)
@@ -287,6 +289,7 @@ function names(rows: Row[]): string[] { return rows.map(row => text(row.name, 'n
 
 export class Repository {
   private readonly pool: Pool;
+  private readonly publicReadScope=new AsyncLocalStorage<PublicReadScope>();
   private initialized = false;
   private initializing: Promise<void> | null = null;
   private closed = false;
@@ -670,6 +673,31 @@ export class Repository {
   }
 
 
+  /** A public response reads its policy, source facts and declaration from one bounded PG snapshot.
+   * The context belongs to this repository only; it is never a caller-supplied client or an HTTP input.
+   */
+  public async readPublicSnapshot<T>(fn:(at:Date)=>Promise<T>,at?:Date):Promise<T>{
+    if(at!==undefined&&(!(at instanceof Date)||!Number.isFinite(at.getTime())))throw new AppError('invalid_input','公开读取时点必须是有效日期。');
+    const fixedAt=at===undefined?undefined:new Date(at.getTime());
+    const existing=this.publicReadScope.getStore();
+    if(existing){this.assertPublicReadScope(existing);return fn(new Date(existing.at.getTime()));}
+    return this.transaction(async client=>{
+      const observed=fixedAt??(await client.query('SELECT CURRENT_TIMESTAMP AS public_read_at')).rows[0]?.public_read_at;
+      const captured=observed instanceof Date?new Date(observed.getTime()):new Date(String(observed));
+      if(!Number.isFinite(captured.getTime()))throw new AppError('invalid_state','无法确认公开读取时点。');
+      const scope:PublicReadScope={client,active:true,at:captured};
+      return this.publicReadScope.run(scope,async()=>{try{return await fn(new Date(scope.at.getTime()));}finally{scope.active=false;}});
+    },'snapshot');
+  }
+  public publicSnapshotTime():Date|undefined{
+    const scope=this.publicReadScope.getStore();if(!scope)return undefined;
+    this.assertPublicReadScope(scope);return new Date(scope.at.getTime());
+  }
+  private assertPublicReadScope(scope:PublicReadScope):void{
+    this.assertReady();
+    if(!scope.active)throw new AppError('invalid_state','公开读取快照已结束，拒绝继续使用已释放连接。');
+  }
+
   public readGeography<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
     return this.transaction(fn, 'snapshot');
   }
@@ -793,6 +821,12 @@ export class Repository {
   }
 
   private transaction<T>(fn: (client: PoolClient) => Promise<T>, mode: TransactionMode = 'write'): Promise<T> {
+    const scope=this.publicReadScope.getStore();
+    if(scope)return Promise.resolve().then(()=>{
+      this.assertPublicReadScope(scope);
+      if(mode!=='snapshot')throw new AppError('invalid_state','公开读取快照不接受写入或迁移操作。');
+      return fn(scope.client);
+    });
     const operation = this.performTransaction(fn, mode);
     const settled = operation.then(() => undefined, () => undefined);
     this.transactions.add(settled);
@@ -851,6 +885,17 @@ export class Repository {
   }
 
   private async execute(sql: string, params: unknown[] = [], client?: PoolClient): Promise<QueryResult<Row>> {
+    const scope=this.publicReadScope.getStore();
+    // This marker exists only in our fixed public-policy SQL, never in caller SQL or values.
+    if(sql.includes('__PUBLIC_READ_AT__')){
+      if(scope){this.assertPublicReadScope(scope);params=[...params,scope.at.toISOString()];sql=sql.replaceAll('__PUBLIC_READ_AT__','$'+params.length+'::timestamptz');}
+      else sql=sql.replaceAll('__PUBLIC_READ_AT__','CURRENT_TIMESTAMP');
+    }
+    if(scope){
+      this.assertPublicReadScope(scope);
+      if(client&&client!==scope.client)throw new AppError('invalid_state','公开读取不接受其他事务连接。');
+      return scope.client.query<Row>(sql,params);
+    }
     if (client) return client.query<Row>(sql, params);
     this.assertReady();
     return this.pool.query<Row>(sql, params);

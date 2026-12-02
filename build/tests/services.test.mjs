@@ -27,7 +27,7 @@ test('policy summary counts distinct nonempty URLs and retains gap/origin metada
 
 test('public policy search passes normalized query to repository without private lookups', async () => {
   const expected = { items: [], total: 0, limit: 20, offset: 0, next_offset: null };
-  const service = new PolicyService({ searchPublic: async q => { assert.equal(q.collection, 'public'); assert.equal(q.query, 'Policy'); return expected; } });
+  const service = new PolicyService({readPublicSnapshot:fn=>fn(new Date()), searchPublic: async q => { assert.equal(q.collection, 'public'); assert.equal(q.query, 'Policy'); return expected; } });
   assert.strictEqual(await service.search(null, { query: ' Policy ' }), expected);
 });
 
@@ -64,7 +64,7 @@ test('detail merges only citations for the policy documents without changing the
 });
 
 test('public detail does not present synthetic publications as real public policy', async () => {
-  const service = new PolicyService({ getPublicPolicy: async () => ({ publication: { origin: 'demo' }, policy: item() }) });
+  const service = new PolicyService({readPublicSnapshot:fn=>fn(new Date()), getPublicPolicy: async () => ({ publication: { origin: 'demo' }, policy: item() }) });
   await assert.rejects(() => service.publicDetail('publication_1', 'policy_1'), error => error instanceof AppError && error.code === 'not_found');
 });
 

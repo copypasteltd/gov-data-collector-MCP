@@ -1,5 +1,30 @@
 # Repository publication verification / 仓库发布验证
 
+## R10 — public-read snapshot, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+This checkpoint records isolated PostgreSQL race regressions, final live delivery and independent
+restore evidence. R9/R8/R7 below retain their historical results and are not added to current totals.
+
+| Gate | Confirmed evidence or explicit pending boundary |
+| --- | --- |
+| Pre-fix real reproduction | Old production baseline `1ce416c`, independent TEST DB, reproduced **before repair**: base policy plus later source 404 / valid declaration rev 2 could mix; catalog/search after withdrawal could fail hydration 404. This is mixed-time reading, not B declaration misbinding/private leakage; withdrawal fail-closed itself is not a vulnerability. |
+| Application | **276 PASS**; ordinary **292** contains **16 PG skips**, not passes. Do not add historical counts. |
+| Isolated real PostgreSQL | **83 PASS** = **8 public-read + 28 maintenance + 8 declarations + 7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. Fixtures do not certify authentic policy facts or legal completeness. |
+| Eight public-read races | Detail atomic source 200 → 404 / valid rev 2; catalog withdrawal; search withdrawal; MCP service `getById`; report old quote / rev-1 hashes / 200 versus next new report; same-ID unmanaged concurrent positive control; actual approval B replacing A with existing gap/source-change gates; Asia/Shanghai 15:59:59.999 / 16:00:00.000 UTC boundary with one clock call. All eight real-PG cases passed. |
+| Six unit cases | One client and one read-only BEGIN / nested reuse; write rejection; rollback/late-context rejection; parallel isolation; immutable Date copy; cross-repository refusal. |
+| Snapshot contract | `Repository.readPublicSnapshot` callback uses same-repository AsyncLocalStorage through base policy/catalog, maintenance/source facts and declaration target/ledger. Existing catalog count/page/facets keep RR filters/order. Constructor `usesRepository` mismatch is `invalid_state`; inactive/expired contexts, nested writes/migrations and PG writes are rejected. |
+| Time / hash / lifetime | One default DB transaction timestamp feeds SQL window assessment, JS window derivation and source freshness; process-only copied-Date test clock, no HTTP input. Compare statement/hash to exact stored snapshot, not dynamic window DTO. Report releases the client after DTO loading and before rendering. No global cache or model/browser/network-held read context. |
+| Replacement / withdrawal boundary | Established old snapshot may finish coherently; new read sees committed withdrawal/replacement. New B does not inherit A's declaration; A retains original history scope. No retroactive erasure or cross-HTTP/pagination permanent snapshot promise. |
+| Schema / healthy activation | Schema remains **10**, **no migration**. Activated public-read-snapshot service returned **health 200**; this does not imply final transport/UI/report acceptance. |
+| Final real HTTP / MCP / browser / report | **57 checks passed:** all 5 copies and 149 verbatim quotations retained; policy/model note/scope/version/declaration/source facts unchanged; one catalogue assessment instant with matching summary/facets; seven MCP tools and matching public get/search; full reports, desktop/mobile layouts and no browser errors. |
+| Schema 10 backup / independent restore; system-content v11 | **Passed:** active content v11, 11 tasks, 5 public copies, 3 public versions, 1 private original revision/once flag, 2 declaration chains, 3 size observations, all manifests and 38 payload hashes / 2,845,171 bytes matched. Recorded accounting 438 checks / 4 admissions and routine cap 2/day matched. No migration was needed. |
+| Hosted CI | Verify the workflow on the exact delivered commit; local results or earlier hosted runs do not substitute. |
+| Capacity / content preservation | **0 new model research or supplements**; actual UTC-day research **4**, configured **2 research/day + 600 source checks/day + pending 10**, unchanged. Preserve **5 public copies**, including **2 of the same national tax benefit**, **71 new-study / 149 total quotes**, content and declaration history. Final live preservation comparison passed. |
+| Deployment boundary | No Docker/WSL, service TLS or Cloudflare change; **seven MCP tools** and private branches unchanged. No new API/HTTP transaction/client field. |
+
+Detailed reproduction and race expectations are in [testing](<testing.md>); the public contract is in
+[API](<api.md>) and scope lifecycle guidance is in [operations](<operations.md>).
+
 ## R9 — response-aware inspection, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 This release records observed application, isolated PostgreSQL and live public-delivery results.

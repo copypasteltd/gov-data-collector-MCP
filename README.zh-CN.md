@@ -157,6 +157,43 @@ node --input-type=module -e 'import {realpathSync} from "node:fs"; console.log(r
 “未单独确认”，不能推定全面覆盖，不自动回填。经隐私检查的受管审核才发布批准结果的范围/基准时点。
 详见[运行维护](<docs/operations.md>)。
 
+## R10 — 单次公开读取使用同一快照
+
+检查点：**2026-12-03 Asia/Taipei / 2026-12-02 UTC**。公开 detail/get、catalog、search 的基础政策、
+维护／来源事实和声明 target／ledger 进入同一仓储快照。`Repository.readPublicSnapshot` callback
+内，同 repo 的 AsyncLocalStorage 复用一个 PoolClient、一次 `BEGIN REPEATABLE READ READ ONLY`；
+嵌套读取不另借连接、不另 BEGIN。原 catalog 的 count/page/facets 已有 RR，本轮只是把 metadata 纳入
+同 scope，不重造排序或筛选。公开报告取完 DTO、释放连接后再 render，私有分支不变，MCP 仍 **7 个**，
+不新增 API，也不增加 HTTP transaction/client 参数。
+
+默认只取一次数据库 transaction timestamp，供 SQL `policy_window_assessment`、JS `deriveWindow`
+和来源 freshness 共用；进程内 test clock 可注入单个 Date 的副本，不是 HTTP 字段。并发请求隔离，
+不使用全局 cache，不跨模型、浏览器或网络工作持有数据库读取 context。scope 退出（包括 error）后
+active 为 false，拒绝迟到 callback／过期 client、嵌套 write／migration，PG READ ONLY 也防写。
+`MaintenanceRepository`、`PublicReviewDeclarationStore` 必须通过 `usesRepository` 绑定 constructor
+的同一 repo，否则 `invalid_state`，不跨仓储拼接。statement／hash 始终比对原 stored snapshot，
+不拿动态 window DTO 充当 digest 主体。
+
+旧生产基线 `1ce416c` 已在独立 TEST DB 先真实复现：基础政策之后才读到来源 HTTP 404 和声明 rev 2
+会混合成功，catalog/search 在基础读取后遇撤下会 hydration 404。这是不同时间读拼接，**不是 B 声明
+错绑 A，也不是私有泄露**；原 withdrawal fail-closed 不写成漏洞。已经建立旧 snapshot 的请求可完整
+返回旧数据；新请求看到已提交变化。撤下不承诺追溯抹掉已经返回的数据，也不承诺跨 HTTP 请求／分页
+永远同一 snapshot。
+
+集成实测 **276 项应用 PASS**；普通 suite **292 项**含 **16 项 PG skip，不计 pass**。
+**83 项真实 PG 全 PASS**：**8 公开读取 + 28 维护 + 8 声明 + 7 补证 + 7 发现 + 5 归档 +
+5 公开可靠性 + 15 核心**。新 8 例覆盖 source／声明旧新快照、撤下、MCP service get、report、同 ID
+非受管并发 positive control、真实审批 B 替换 A 和 Asia/Shanghai 日界；schema 仍 **10**，无新迁移。
+public-read-snapshot 已健康部署，**57 项真实 HTTP／MCP／页面／报告验收通过**：5 份副本、149 条引文、
+原内容／历史／声明／来源事实均保持，目录同一评估时点及手机布局已核。schema 10 独立恢复已匹配
+第十一版台账、两条声明链、全部清单和 38 份原件哈希；CI 以实际交付提交的工作流为准。
+
+本轮 **0 新模型研究／补证**，无增预算：实际 UTC 日研究 **4**，配置 **2 次研究/日 + 600 次巡检/日 +
+pending 10** 不改。**5 份公开副本**（含同一国家税收优惠 **2 份**）、前轮新增研究 **71 条**／全部
+**149 条引文**及原内容、声明历史已通过生产交付前后对照，不等同法律效力或全国覆盖认证。
+不改 Docker／WSL／TLS／Cloudflare。下方 R9／R8／R7 保留历史口径；详见[测试](<docs/testing.md>)和
+[发布验收](<docs/release-verification.md>)。
+
 ## R9 — 区分真实响应、巡检受限与来源异常
 
 检查点：**2026-12-03 Asia/Taipei / 2026-12-02 UTC**。主流程报告已部署 **schema 10**，

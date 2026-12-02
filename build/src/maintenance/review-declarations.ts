@@ -45,6 +45,7 @@ const publicId=(id:string)=>{if(!idSchema.safeParse(id).success)missing();return
 const admin=(p:Principal)=>{if(!p.admin)throw new AppError('not_found','此操作需要管理员权限。',403);};
 export class PublicReviewDeclarationStore {
  constructor(private readonly repo:Repository) {}
+ usesRepository(repository:Repository):boolean{return this.repo===repository;}
  private async target(c:PoolClient,id:string,lock=false):Promise<Row|undefined> {
   const row=await one(c,"SELECT v.*,w.current_public_id,row_to_json(current_public) live_publication FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) JOIN publications current_public ON current_public.public_id=w.current_public_id WHERE v.public_id=$1 AND current_public.origin='real'"+(lock?' FOR UPDATE OF w,current_public,v':''),[id]);
   if(row&&row.current_public_id===id){const p=row.live_publication,s=row.snapshot_json;const live={public_id:p.public_id,title:p.title,published_at:iso(p.published_at),updated_at:iso(p.updated_at),origin:p.origin,policies:p.policies_json,evidence:p.evidence_json,review_note:p.review_note,partial:p.partial,gaps:p.gaps_json,...(s.public_scope!==undefined||p.public_scope!=null?{public_scope:p.public_scope??null}:{}),...(s.as_of!==undefined||p.as_of!=null?{as_of:p.as_of??null}:{})};if(canonicalPublicSnapshotSha256(live)!==canonicalPublicSnapshotSha256(s))invalid();}

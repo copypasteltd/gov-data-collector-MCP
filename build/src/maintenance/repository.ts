@@ -79,6 +79,7 @@ const admin = (p: Principal) => { if (!p.admin) throw new AppError('not_found','
 
 export class MaintenanceRepository {
   constructor(private readonly repo: Repository) {}
+  usesRepository(repository:Repository):boolean{return this.repo===repository;}
   private read<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> { return this.repo.readGeography(fn); }
   private write<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
     return this.repo.writeGeography(async c => { await c.query('SELECT pg_advisory_xact_lock($1::int,$2::int)',[ADVISORY_NAMESPACE,40]); return fn(c); });
@@ -442,7 +443,8 @@ export class MaintenanceRepository {
     if (!publicIds.length) return {};
     return this.read(async c=>{
       // Both queries share the repository's read-only REPEATABLE READ transaction.
-      const data=await rows(c,"SELECT v.*,w.current_public_id,w.source_generation,w.freshness_days,now() observed_at,now()>v.reviewed_at+w.freshness_days*interval '1 day' review_due FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) WHERE v.public_id=ANY($1::text[])",[publicIds.slice(0,250)]);
+      const at=this.repo.publicSnapshotTime();
+      const data=await rows(c,"SELECT v.*,w.current_public_id,w.source_generation,w.freshness_days,COALESCE($2::timestamptz,now()) observed_at,COALESCE($2::timestamptz,now())>v.reviewed_at+w.freshness_days*interval '1 day' review_due FROM maintenance_publication_versions v JOIN maintenance_watches w USING(watch_id) WHERE v.public_id=ANY($1::text[])",[publicIds.slice(0,250),at?.toISOString()??null]);
       const ids=[...new Set(data.map(r=>r.watch_id))];
       const sourceRows=ids.length?await rows(c,"SELECT * FROM (SELECT s.watch_id,s.url,s.kind,s.enabled,s.last_checked_at,s.last_changed_at,s.last_http_status,s.error_code,s.content_sha256,s.digest_kind,s.gap_code,s.last_byte_limit,s.last_declared_bytes,count(*) OVER(PARTITION BY s.watch_id) source_count,max(s.last_checked_at) OVER(PARTITION BY s.watch_id) last_check,max(s.last_changed_at) OVER(PARTITION BY s.watch_id) last_change,row_number() OVER(PARTITION BY s.watch_id ORDER BY s.source_id) position FROM maintenance_sources s WHERE s.enabled AND s.watch_id=ANY($1::text[])) selected WHERE position<=$2 ORDER BY watch_id,position",[ids,MAX_SOURCES]):[];
       const grouped=new Map<string,Row[]>();for(const s of sourceRows){const bucket=grouped.get(s.watch_id)??[];bucket.push(s);grouped.set(s.watch_id,bucket);}

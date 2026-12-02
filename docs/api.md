@@ -1,5 +1,55 @@
 # MCP and HTTP API
 
+## R10 — public-read snapshot contract (schema 10, no new API)
+
+`Repository.readPublicSnapshot` owns a callback-scoped, same-repository AsyncLocalStorage context.
+Its outer read borrows **one PoolClient** and begins **one** `BEGIN REPEATABLE READ READ ONLY`.
+Nested reads on that repository reuse the client and transaction without another borrow or BEGIN.
+The scope covers base policies/catalog rows, maintenance/source facts and declaration target/ledger;
+these layers must not be composed from unrelated repository instances.
+
+`PolicyService` public detail/get/catalog/search paths enter this scope; private branches do not
+change. Catalog count, page and facets were already repeatable-read: R10 extends their scope through
+metadata hydration, preserving existing filters and ordering. The public report path obtains its
+complete DTO in the scope, releases the connection, then renders. There are still **seven MCP tools**;
+there is **no new endpoint, public API, HTTP transaction input or client parameter**.
+
+| Invariant | Required behavior |
+| --- | --- |
+| Dependency binding | Constructor dependencies `MaintenanceRepository` and `PublicReviewDeclarationStore` must satisfy `usesRepository` for the exact same Repository. A mismatch is `invalid_state`; never stitch repositories together. |
+| One assessment instant | By default, capture database `transaction_timestamp()` once and use it for SQL `policy_window_assessment`, JS `deriveWindow` and source freshness. A process-only injectable test clock supplies one defensively copied Date, not an HTTP field. |
+| Lifecycle | Mark context inactive on every scope exit, including exceptions. Reject late callbacks or expired-client access; errors roll back and release the connection. Nested reads cannot extend an expired scope. |
+| Read-only | Reject nested writes and migrations. PostgreSQL READ ONLY also rejects database writes; an application guard is not the only protection. |
+| Isolation | Independent concurrent requests have independent contexts, including equal policy IDs in separate unmanaged data. No global cache, cross-repository composition or model/browser/network-held context. |
+| Stored identity | Compare statement/hash integrity against the exact stored public-safe snapshot and verify the ledger chain. Runtime window DTOs are derived output, never digest subjects or replacement stored snapshots. |
+
+### Visibility and withdrawal boundary
+
+Once a read has established its old snapshot, a later committed source check, declaration revision,
+withdrawal or approved replacement does not require that in-flight response to mix in the new state.
+It may finish with the complete old policy, metadata and declaration. A new read sees changes
+committed before its snapshot: a withdrawn detail is 404 and catalog/search omit it. Withdrawal
+retains the existing public-history visibility gate; it is not a promise to erase previously delivered
+data or to keep separate HTTP/page requests on one permanent snapshot.
+
+Approved replacement A → B still requires the existing gap/source-change acknowledgements. New B
+does not inherit A's declaration automatically; A's old declaration remains subject to the original
+history scope. These are temporal consistency rules, not a relaxation of approval or privacy gates.
+
+The isolated pre-fix baseline `1ce416c` reproduced mixed-time detail data after an atomic source
+200 → 404 / valid declaration revision 2 commit, and catalog/search hydration 404 after withdrawal.
+This was not B's declaration incorrectly bound to A or private-data leakage; withdrawal fail-closed
+itself is not classified as a vulnerability. The same-ID unmanaged concurrency case is a positive
+control, not a claimed old defect.
+
+Integration results: **276 application PASS**, ordinary **292** with **16 PG skips** excluded; **83
+real-PG PASS** = **8 public-read + 28 maintenance + 8 declarations + 7 supplement + 7 discovery +
+5 archives + 5 public-service + 15 core**. Schema remains **10**, no migration. **57 final live
+HTTP/MCP/browser/report checks passed**, preserving all five copies, 149 quotations, histories and
+declarations. The schema-10 restore matched content v11, both declaration chains and all 38 payload
+hashes; hosted CI is checked on the exact delivered commit. R9/R8/R7 below are historical; see
+[testing](<testing.md>) and [release verification](<release-verification.md>).
+
 ## R9 — response-aware inspection contract (schema 10)
 
 Only after a real HTTP response, `KnownFetchError` may carry the fixed safe `response_observation`

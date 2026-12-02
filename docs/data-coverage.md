@@ -46,7 +46,7 @@ node deploy/guangdong/import_dataset.mjs \
   data/guangdong/public-release/gd-2024-annual.json \
   data/guangdong/public-release/gd-2026-observed.json
 node deploy/guangdong/import_system_content.mjs \
-  data/guangdong/system-content/gd-methods-20261202-v10.json
+  data/guangdong/system-content/gd-methods-20261202-v11.json
 ~~~
 
 Topology import accepts one to four explicit bounded JSON paths; the **last** imported dataset is active.
@@ -86,11 +86,16 @@ adds a public-safe operator-declaration ledger bound to immutable public snapsho
 historical notes from later self-described reviews, and records two tested scheduling fixes. It retains
 all administrative IDs/changes and data gaps: 14 principles, 12 workflow steps, 13 workstreams and 40 issues.
 No new model work or enlarged allowance is implied.
-The [current source-facts revision](<../build/data/guangdong/system-content/gd-methods-20261202-v10.json>)
+The [frozen source-facts revision](<../build/data/guangdong/system-content/gd-methods-20261202-v10.json>)
 records real HTTP responses separately from local read limits, retained baselines and text/OCR/legal
 verification. A normal budgeted source check, 37 live delivery checks and the schema 10 restore verified
 the bounded ZIP case without changing policy content or operator declarations. It preserves all earlier
 IDs and gaps: 15 principles, 13 workflow steps, 14 workstreams, 5 unchanged administrative changes and 40 issues.
+The [current coherent-read revision](<../build/data/guangdong/system-content/gd-methods-20261202-v11.json>)
+records a single public-read snapshot and assessment instant, eight real PostgreSQL race checks,
+57 live preservation/delivery checks and an independent restore. It retains all earlier IDs and
+administrative changes: 16 principles, 14 workflow steps, 15 workstreams and 40 issues.
+Request-level consistency does not establish nationwide policy or legal completeness.
 It is validated, hashed, and persisted in PostgreSQL, with one active content version per dataset.
 The historical builder depended on private evidence outside the public package; use the frozen JSON
 for import, not an undocumented rebuild that silently substitutes missing material.

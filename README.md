@@ -168,6 +168,49 @@ The owner publishes with **POST /api/research/{research_id}/publication** and
 Publication is not an eighth MCP tool. Public copies exclude private objectives and session events,
 but result text/evidence still needs a privacy review. See [operations](<docs/operations.md>).
 
+## R10 — one snapshot per public read, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
+
+Public detail/get, catalog and search now read base policy data, maintenance/source facts and
+review-declaration target/ledger within one repository-bound snapshot. Nested reads reuse one
+PoolClient and one `BEGIN REPEATABLE READ READ ONLY`; catalog count/page/facets keep their existing
+repeatable-read sorting and filtering, with metadata extended into the same scope. Public reports
+finish the DTO and release the connection before rendering. Private branches and all **seven MCP
+tools** are unchanged; no API, HTTP transaction field or client parameter is added.
+
+The default assessment instant is captured once from the database transaction timestamp for SQL
+`policy_window_assessment`, JavaScript `deriveWindow` and source freshness. A process-only test clock
+can supply one copied Date; it is not an HTTP input. Same-repository AsyncLocalStorage context is
+request-isolated, not a global cache. Late/expired use, nested writes/migrations and cross-repository
+composition are rejected; PostgreSQL read-only enforcement also prevents writes. Maintenance and
+declaration stores must bind the constructor's exact repository or fail `invalid_state`. Stored
+snapshot comparison and statement/hash verification never use a dynamically assessed window DTO.
+
+The old production baseline `1ce416c` was reproduced in an independent TEST DB before repair: a base
+policy could be combined with later source HTTP 404 / declaration revision 2, while catalog/search
+could fail hydration after withdrawal. This is time-mixed reading, **not policy B's declaration bound
+to A or private-data leakage**; withdrawal fail-closed itself is not a vulnerability. An already
+established old snapshot may complete coherently after a commit; a new read observes the committed
+change. Withdrawal does not retroactively erase delivered data, and no consistency across separate
+HTTP requests or pagination requests is promised.
+
+Confirmed integration results: **276 application PASS**; ordinary **292** contains **16 PG skips**,
+not passes. **83 isolated real-PG PASS** = **8 public-read + 28 maintenance + 8 declarations +
+7 supplement + 7 discovery + 5 archives + 5 public-service + 15 core**. The eight public-read cases
+cover old/new source and declarations, withdrawal, MCP service get, reports, concurrent same-ID
+positive controls, approved replacement and the Asia/Shanghai day boundary. Schema stays **10**, with
+no migration. **57 final live checks passed** across all five copies and 149 quotations, unchanged
+content/histories/declarations/source facts, HTTP/MCP, reports and desktop/mobile layouts. The final
+schema-10 independent restore matched system content v11, both declaration chains, all manifests and
+all 38 payload hashes. Hosted CI is checked on the exact delivered commit.
+
+This round adds **0 model research or supplements** and no allowance: actual UTC-day research **4**,
+routine **2 research/day**, **600 source checks/day**, **pending 10**. The **5 public copies**, including
+**2 copies of the same national tax benefit**, and existing **71 new-study / 149 total quotations**,
+content and declaration history passed the final preservation comparison. This does not certify
+policy validity or nationwide coverage. No Docker, WSL, TLS or Cloudflare change. R9/R8/R7 below
+are historical. See
+[testing](<docs/testing.md>) and [release gates](<docs/release-verification.md>).
+
 ## R9 — response-aware source inspection, 2026-12-03 Asia/Taipei / 2026-12-02 UTC
 
 The integration owner reports deployed **schema 10**, **270 application checks passed** and
